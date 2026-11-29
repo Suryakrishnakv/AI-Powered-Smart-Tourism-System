@@ -2619,6 +2619,242 @@ class KannurDestinationsTests(TestCase):
         self.assertContains(list_admin_res, "St. Angelo Fort")
 
 
+class KasaragodDestinationsTests(TestCase):
+    """Comprehensive verification for Kasaragod District (39 audited records, 627 Kerala-wide across 14 districts)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.contrib.auth.models import User
+        for cmd in (
+            'import_thiruvananthapuram_destinations',
+            'import_kollam_destinations',
+            'import_pathanamthitta_destinations',
+            'import_alappuzha_destinations',
+            'import_kottayam_destinations',
+            'import_idukki_destinations',
+            'import_ernakulam_destinations',
+            'import_thrissur_destinations',
+            'import_palakkad_destinations',
+            'import_malappuram_destinations',
+            'import_kozhikode_destinations',
+            'import_wayanad_destinations',
+            'import_kannur_destinations',
+            'import_kasaragod_destinations',
+        ):
+            call_command(cmd)
+        cls.ksd_district = District.objects.get(slug='kasaragod')
+        cls.admin_user = User.objects.create_superuser(
+            username='ksd_admin', email='ksdadmin@smarttourism.local', password='StrongPass!123'
+        )
+
+    def setUp(self):
+        self.client = Client()
+
+    def test_01_all_14_districts_preserved_and_kasaragod_counts_verified(self):
+        """1. Confirm all 588 previous records stay untouched and Kasaragod completes all 14 districts (627 total)."""
+        expected_prior = {
+            'thiruvananthapuram': 50,
+            'kollam': 50,
+            'pathanamthitta': 50,
+            'alappuzha': 50,
+            'kottayam': 43,
+            'idukki': 43,
+            'ernakulam': 50,
+            'thrissur': 45,
+            'palakkad': 35,
+            'malappuram': 32,
+            'kozhikode': 44,
+            'wayanad': 41,
+            'kannur': 55,
+        }
+        for slug, count in expected_prior.items():
+            self.assertEqual(Destination.objects.filter(district__slug=slug).count(), count)
+
+        ksd_qs = Destination.objects.filter(district=self.ksd_district)
+        self.assertEqual(ksd_qs.count(), 39)
+        self.assertEqual(ksd_qs.filter(verification_status=VerificationStatus.VERIFIED).count(), 37)
+        self.assertEqual(ksd_qs.filter(verification_status=VerificationStatus.PENDING).count(), 2)
+        self.assertEqual(ksd_qs.filter(verification_status=VerificationStatus.EXPIRED).count(), 0)
+        self.assertEqual(District.objects.count(), 14)
+        self.assertEqual(Destination.objects.count(), 627)
+
+    def test_02_exclusions_consolidations_and_geojson_bounds(self):
+        """2. Verify exclusions, consolidations, GeoJSON bounds, and PENDING default on draft coordinates."""
+        import json
+        ksd_qs = Destination.objects.filter(district=self.ksd_district)
+        self.assertFalse(ksd_qs.filter(name__icontains='Kanchan Ganga').exists())
+        self.assertFalse(ksd_qs.filter(slug='kumbla-fort').exists())
+
+        consolidated_slugs = [
+            'bekal-beach-park',
+            'kappil-beach-kasaragod',
+            'kanhangad-hosdurg-beach',
+            'arikady-fort-kumbla',
+            'ranipuram-hills',
+            'posadi-gumpe',
+            'valiyaparamba-backwaters',
+            'kottappuram-backwaters-nileshwar',
+            'edayilakkad-island',
+            'kammadam-sacred-grove',
+        ]
+        for slug in consolidated_slugs:
+            self.assertTrue(ksd_qs.filter(slug=slug).exists(), f"Missing consolidated record: {slug}")
+        self.assertEqual(ksd_qs.filter(name__icontains='Bekal Fort').count(), 1)
+        self.assertEqual(ksd_qs.filter(name__icontains='Arikady').count(), 1)
+        self.assertEqual(ksd_qs.filter(name__icontains='Ranipuram').count(), 1)
+        self.assertEqual(ksd_qs.filter(name__icontains='Valiyaparamba').count(), 1)
+
+        with open('static/data/kerala_districts.geojson', 'r', encoding='utf-8') as f:
+            gj = json.load(f)
+        ksd_feat = [ft for ft in gj['features'] if ft['properties'].get('slug') == 'kasaragod'][0]
+        geom = ksd_feat['geometry']
+        polys = [geom['coordinates']] if geom['type'] == 'Polygon' else geom['coordinates']
+
+        def point_in_ring(lon, lat, ring):
+            inside = False
+            j = len(ring) - 1
+            for i in range(len(ring)):
+                xi, yi = ring[i][0], ring[i][1]
+                xj, yj = ring[j][0], ring[j][1]
+                if ((yi > lat) != (yj > lat)) and (lon < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi):
+                    inside = not inside
+                j = i
+            return inside
+
+        for dest in ksd_qs:
+            lat, lon = float(dest.latitude), float(dest.longitude)
+            self.assertGreaterEqual(lat, 12.10)
+            self.assertLessEqual(lat, 12.80)
+            self.assertGreaterEqual(lon, 74.85)
+            self.assertLessEqual(lon, 75.45)
+            self.assertTrue(
+                any(point_in_ring(lon, lat, p[0]) for p in polys),
+                f"{dest.slug} ({lat}, {lon}) fell outside Kasaragod GeoJSON polygon",
+            )
+
+        draft = Destination.objects.create(
+            name="Test Kasaragod Unverified Draft",
+            slug="test-ksd-pending-draft",
+            district=self.ksd_district,
+            category=Category.objects.first(),
+            short_description="Draft",
+            detailed_description="Draft details",
+            latitude=12.499600,
+            longitude=74.986900,
+            source_name="Manual Draft",
+        )
+        self.assertEqual(draft.verification_status, VerificationStatus.PENDING)
+
+    def test_03_kasaragod_filters_search_and_detail_warnings(self):
+        """3. Verify district page, all 8 category API filters, search, autocomplete, and PENDING pages."""
+        list_res = self.client.get(reverse('destinations:kasaragod_list'))
+        self.assertEqual(list_res.status_code, 200)
+        self.assertContains(list_res, "Kasaragod")
+        self.assertContains(list_res, "Bekal Fort")
+
+        api_ksd = self.client.get(reverse('destinations:api_destinations_list'), {'district': 'kasaragod'})
+        self.assertEqual(api_ksd.status_code, 200)
+        self.assertEqual(api_ksd.json()['count'], 39)
+
+        cat_counts = {
+            'beaches-and-coastal': 10,
+            'dams-lakes-and-backwaters': 3,
+            'hill-stations-and-nature': 3,
+            'historical-places-and-museums': 5,
+            'parks-culture-and-entertainment': 3,
+            'temples-and-religious': 12,
+            'waterfalls': 1,
+            'wildlife-and-ecotourism': 2,
+        }
+        for cat_slug, expected_count in cat_counts.items():
+            res = self.client.get(
+                reverse('destinations:api_destinations_list'),
+                {'district': 'kasaragod', 'category': cat_slug},
+            )
+            self.assertEqual(res.json()['count'], expected_count, f"Category {cat_slug} count mismatch")
+
+        api_search = self.client.get(reverse('destinations:api_destinations_list'), {'q': 'Kottancheri'})
+        self.assertEqual(api_search.status_code, 200)
+        matches = [d for d in api_search.json()['destinations'] if 'Kottancheri' in d['name']]
+        self.assertEqual(len(matches), 1)
+        self.assertIn('FOREST CHECK MANDATORY', matches[0]['permit_requirements'])
+
+        auto_res = self.client.get(reverse('destinations:api_autocomplete'), {'q': 'Ananthapura'})
+        self.assertEqual(auto_res.status_code, 200)
+        self.assertTrue(any('Ananthapura' in s['name'] for s in auto_res.json()['results']))
+
+        bekal = Destination.objects.get(slug='bekal-fort')
+        bekal_res = self.client.get(bekal.get_absolute_url())
+        self.assertEqual(bekal_res.status_code, 200)
+        self.assertContains(bekal_res, "1650")
+        self.assertContains(bekal_res, "add_to_trip=1")
+        self.assertContains(bekal_res, "VERIFIED")
+
+        for pending_slug in ('maipady-palace', 'kottancheri-hills'):
+            pend_dest = Destination.objects.get(slug=pending_slug)
+            pend_res = self.client.get(pend_dest.get_absolute_url())
+            self.assertEqual(pend_res.status_code, 200)
+            self.assertContains(pend_res, "PENDING")
+
+    def test_04_map_clusters_nearby_gps_routing_and_mobile_css(self):
+        """4. Verify Kerala map 627-place clusters, GPS nearby suggestions, routing proxy, and mobile CSS."""
+        map_res = self.client.get(reverse('destinations:kerala_map'))
+        self.assertEqual(map_res.status_code, 200)
+        self.assertContains(map_res, "627 Places")
+        self.assertContains(map_res, "drawerPermitBox")
+        self.assertContains(map_res, "@media (max-width: 991px)")
+
+        nearby = self.client.get(reverse('destinations:api_nearby_destinations'), {
+            'lat': '12.3900', 'lng': '75.0350', 'radius': '10', 'limit': '8'
+        })
+        self.assertEqual(nearby.status_code, 200)
+        names = [d['name'] for d in nearby.json()['destinations']]
+        self.assertIn("Bekal Fort (ASI Monument)", names)
+        self.assertIn("Bekal Beach Park & Pallikere Coast", names)
+
+        route = self.client.get(reverse('destinations:api_route_proxy'), {
+            'coordinates': '74.9869,12.4996;75.0325,12.3922', 'profile': 'driving'
+        })
+        self.assertEqual(route.status_code, 200)
+        self.assertEqual(route.json()['status'], 'success')
+        self.assertGreater(route.json()['distance_km'], 10.0)
+
+    def test_05_duplicate_prevention_idempotency_and_admin_management(self):
+        """5. Verify import idempotency, DB unique_together duplicate prevention, and Admin CRUD + map picker."""
+        from django.db import IntegrityError, transaction
+        call_command('import_kasaragod_destinations')
+        self.assertEqual(Destination.objects.filter(district=self.ksd_district).count(), 39)
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Destination.objects.create(
+                    name="Bekal Fort (ASI Monument)",
+                    slug="bekal-fort-dup",
+                    district=self.ksd_district,
+                    category=Category.objects.first(),
+                    short_description="Duplicate",
+                    detailed_description="Duplicate",
+                    latitude=12.392222,
+                    longitude=75.032500,
+                    source_name="Test",
+                )
+
+        self.client.force_login(self.admin_user)
+        bekal = Destination.objects.get(slug='bekal-fort')
+        change_res = self.client.get(reverse('admin:destinations_destination_change', args=[bekal.id]))
+        self.assertEqual(change_res.status_code, 200)
+        self.assertContains(change_res, "permit_requirements")
+        self.assertContains(change_res, "map_picker.js")
+
+        list_admin_res = self.client.get(
+            reverse('admin:destinations_destination_changelist'),
+            {'district__id__exact': self.ksd_district.id, 'verification_status__exact': VerificationStatus.VERIFIED},
+        )
+        self.assertEqual(list_admin_res.status_code, 200)
+        self.assertContains(list_admin_res, "Bekal Fort")
+
+
+
 
 
 

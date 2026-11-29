@@ -26,6 +26,7 @@ urlpatterns = [
     path('kozhikode/', views.district_destinations_view, {'district_slug': 'kozhikode'}, name='kozhikode_list'),
     path('wayanad/', views.district_destinations_view, {'district_slug': 'wayanad'}, name='wayanad_list'),
     path('kannur/', views.district_destinations_view, {'district_slug': 'kannur'}, name='kannur_list'),
+    path('kasaragod/', views.district_destinations_view, {'district_slug': 'kasaragod'}, name='kasaragod_list'),
     path('<slug:district_slug>/', views.district_destinations_view, name='district_list'),
     path('<slug:district_slug>/<slug:slug>/', views.destination_detail_view, name='destination_detail'),
 ]
