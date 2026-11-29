@@ -150,6 +150,39 @@ class DestinationAdmin(admin.ModelAdmin):
     def update_verification_date_today(self, request, queryset):
         queryset.update(last_verified_date=timezone.now().date(), verified_by=request.user)
 
+    def get_urls(self):
+        from django.urls import path
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                'audit-report/',
+                self.admin_site.admin_view(self.audit_report_view),
+                name='destinations_destination_audit_report',
+            ),
+        ]
+        return custom_urls + urls
+
+    def audit_report_view(self, request):
+        from django.shortcuts import render
+        from .audit import build_destination_audit_report
+
+        district_slug = request.GET.get('district', '').strip()
+        verification_status = request.GET.get('verification_status', '').strip()
+        issue_type = request.GET.get('issue_type', 'all').strip()
+
+        report = build_destination_audit_report(
+            district_slug=district_slug,
+            verification_status=verification_status,
+            issue_type=issue_type,
+        )
+        context = {
+            **self.admin_site.each_context(request),
+            'title': 'Kerala Destinations Complete Data Quality Audit Report',
+            'opts': self.model._meta,
+            'report': report,
+        }
+        return render(request, 'admin/destinations/destination/audit_report.html', context)
+
 
 @admin.register(DestinationReview)
 class DestinationReviewAdmin(admin.ModelAdmin):

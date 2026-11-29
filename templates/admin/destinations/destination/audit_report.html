@@ -1,0 +1,235 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url 'admin:destinations_destination_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; Complete Data Audit Report
+</div>
+{% endblock %}
+
+{% block content %}
+<style>
+  .audit-wrap { max-width: 1380px; font-family: system-ui, -apple-system, sans-serif; }
+  .audit-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .audit-card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .audit-card h4 { margin: 0 0 4px 0; font-size: 12px; color: #4b5563; text-transform: uppercase; letter-spacing: .04em; }
+  .audit-card .val { font-size: 24px; font-weight: 700; color: #111827; }
+  .audit-card .sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .audit-card.warn .val { color: #b45309; }
+  .audit-card.bad .val { color: #b91c1c; }
+  .audit-card.ok .val { color: #047857; }
+  .audit-filter-bar { background: #f9fafb; border: 1px solid #d1d5db; border-radius: 8px; padding: 14px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  .audit-filter-bar label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+  .audit-filter-bar select { min-width: 210px; padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1; }
+  .audit-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d1d5db; margin-bottom: 24px; }
+  .audit-table th, .audit-table td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 13px; vertical-align: top; }
+  .audit-table th { background: #f3f4f6; font-weight: 600; color: #1f2937; position: sticky; top: 0; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 12px; font-size: 11px; font-weight: 600; margin: 1px 2px 1px 0; }
+  .badge-VERIFIED { background: #d1fae5; color: #065f46; }
+  .badge-PENDING { background: #fef3c7; color: #92400e; }
+  .badge-ESTIMATED { background: #e0e7ff; color: #3730a3; }
+  .badge-EXPIRED { background: #fee2e2; color: #991b1b; }
+  .badge-flag { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; }
+</style>
+
+<div class="audit-wrap">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+    <div>
+      <p style="margin: 0; color: #4b5563;">
+        Read-only integrity scan across all <strong>{{ report.districts_count }}</strong> districts of Kerala (generated {{ report.generated_at|date:"M d, Y H:i" }}). Zero database records were altered during this audit.
+      </p>
+    </div>
+    <div>
+      <a class="button" href="{% url 'admin:destinations_destination_changelist' %}">&larr; Back to Destinations List</a>
+    </div>
+  </div>
+
+  <div class="audit-kpi-grid">
+    <div class="audit-card ok">
+      <h4>Total Destinations</h4>
+      <div class="val">{{ report.total_destinations }}</div>
+      <div class="sub">Across all {{ report.districts_count }} Kerala districts</div>
+    </div>
+    <div class="audit-card ok">
+      <h4>Verified Records</h4>
+      <div class="val">{{ report.kpis.verified }}</div>
+      <div class="sub">Confirmed against sources</div>
+    </div>
+    <div class="audit-card warn">
+      <h4>Pending Verification</h4>
+      <div class="val">{{ report.kpis.pending }}</div>
+      <div class="sub">Awaiting approval / permit check</div>
+    </div>
+    <div class="audit-card">
+      <h4>Estimated Status</h4>
+      <div class="val">{{ report.kpis.estimated }}</div>
+      <div class="sub">Approximate labeled records</div>
+    </div>
+    <div class="audit-card bad">
+      <h4>Expired / Closed</h4>
+      <div class="val">{{ report.kpis.expired }}</div>
+      <div class="sub">Closed or needing update</div>
+    </div>
+    <div class="audit-card {% if report.kpis.missing_gps %}bad{% else %}ok{% endif %}">
+      <h4>Missing GPS</h4>
+      <div class="val">{{ report.kpis.missing_gps }}</div>
+      <div class="sub">Null or zero coordinates</div>
+    </div>
+    <div class="audit-card {% if report.kpis.out_of_district_gps %}warn{% else %}ok{% endif %}">
+      <h4>GeoJSON Boundary Flags</h4>
+      <div class="val">{{ report.kpis.out_of_district_gps }}</div>
+      <div class="sub">{{ report.kpis.cross_district_overlap }} cross-district, coastal/border slivers</div>
+    </div>
+    <div class="audit-card {% if report.kpis.exact_duplicate_coords %}warn{% else %}ok{% endif %}">
+      <h4>Duplicate GPS / URLs</h4>
+      <div class="val">{{ report.kpis.exact_duplicate_coords }} / {{ report.kpis.duplicate_images }}</div>
+      <div class="sub">Exact coord pairs / shared image URLs</div>
+    </div>
+    <div class="audit-card {% if report.kpis.missing_images %}warn{% else %}ok{% endif %}">
+      <h4>SVG Fallback (No Photo)</h4>
+      <div class="val">{{ report.kpis.missing_images }}</div>
+      <div class="sub">Missing Source URLs: {{ report.kpis.missing_source_urls }} | Descriptions: {{ report.kpis.missing_descriptions }}</div>
+    </div>
+    <div class="audit-card {% if report.kpis.missing_verified_dates %}warn{% else %}ok{% endif %}">
+      <h4>Missing Verified Dates</h4>
+      <div class="val">{{ report.kpis.missing_verified_dates }}</div>
+      <div class="sub">Manual Review Queue: {{ report.kpis.manual_verification_total }}</div>
+    </div>
+  </div>
+
+  <h2>14-District Integrity Matrix</h2>
+  <table class="audit-table">
+    <thead>
+      <tr>
+        <th>District</th>
+        <th>Total</th>
+        <th>Verified</th>
+        <th>Pending</th>
+        <th>Estimated</th>
+        <th>Expired</th>
+        <th>Missing GPS</th>
+        <th>Boundary Flags</th>
+        <th>SVG Fallback (No Photo)</th>
+        <th>Missing Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in report.district_summary %}
+      <tr>
+        <td>
+          <a href="?district={{ row.district.slug }}&verification_status={{ report.selected_status }}&issue_type={{ report.selected_issue }}">
+            <strong>{{ row.district.name }}</strong>
+          </a>
+        </td>
+        <td>{{ row.total }}</td>
+        <td>{{ row.verified }}</td>
+        <td>{% if row.pending %}<strong style="color:#b45309;">{{ row.pending }}</strong>{% else %}0{% endif %}</td>
+        <td>{{ row.estimated }}</td>
+        <td>{% if row.expired %}<strong style="color:#b91c1c;">{{ row.expired }}</strong>{% else %}0{% endif %}</td>
+        <td>{{ row.missing_gps }}</td>
+        <td>{% if row.out_of_district %}<strong style="color:#b45309;">{{ row.out_of_district }}</strong>{% else %}0{% endif %}</td>
+        <td>{{ row.missing_image }}</td>
+        <td>{{ row.missing_ver_date }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Filterable Record Audit Queue ({{ report.filtered_count }} matching records)</h2>
+  <form method="get" class="audit-filter-bar">
+    <div>
+      <label for="id_district">District</label>
+      <select id="id_district" name="district">
+        <option value="">All 14 Districts ({{ report.total_destinations }})</option>
+        {% for d in report.all_districts %}
+        <option value="{{ d.slug }}" {% if report.selected_district == d.slug %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="id_verification_status">Verification Status</label>
+      <select id="id_verification_status" name="verification_status">
+        <option value="">All Statuses</option>
+        {% for val, label in report.status_choices %}
+        <option value="{{ val }}" {% if report.selected_status == val %}selected{% endif %}>{{ val }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="id_issue_type">Audit Check / Issue Filter</label>
+      <select id="id_issue_type" name="issue_type">
+        <option value="all" {% if report.selected_issue == 'all' %}selected{% endif %}>All Records</option>
+        <option value="any_flag" {% if report.selected_issue == 'any_flag' %}selected{% endif %}>Any Audit Flag Only</option>
+        <option value="non_verified" {% if report.selected_issue == 'non_verified' %}selected{% endif %}>Requires Manual Verification (Pending / Expired / Estimated)</option>
+        <option value="cross_district" {% if report.selected_issue == 'cross_district' %}selected{% endif %}>Cross-District Polygon Mismatch</option>
+        <option value="out_of_district" {% if report.selected_issue == 'out_of_district' %}selected{% endif %}>All GeoJSON Boundary Flags</option>
+        <option value="duplicate_coords" {% if report.selected_issue == 'duplicate_coords' %}selected{% endif %}>Exact Duplicate Coordinates</option>
+        <option value="close_coords" {% if report.selected_issue == 'close_coords' %}selected{% endif %}>Proximity Coordinates (&lt;80 m)</option>
+        <option value="duplicate_image" {% if report.selected_issue == 'duplicate_image' %}selected{% endif %}>Shared Image URL</option>
+        <option value="missing_image" {% if report.selected_issue == 'missing_image' %}selected{% endif %}>Fallback SVG Only (Missing Photo)</option>
+        <option value="missing_ver_date" {% if report.selected_issue == 'missing_ver_date' %}selected{% endif %}>Missing Last Verified Date</option>
+        <option value="missing_source" {% if report.selected_issue == 'missing_source' %}selected{% endif %}>Missing Source URL</option>
+        <option value="restricted_access" {% if report.selected_issue == 'restricted_access' %}selected{% endif %}>Permit / Restriction / Closure Notes</option>
+      </select>
+    </div>
+    <div>
+      <button type="submit" class="button default">Apply Audit Filters</button>
+      <a href="{% url 'admin:destinations_destination_audit_report' %}" class="button" style="margin-left: 6px;">Reset</a>
+    </div>
+  </form>
+
+  <table class="audit-table">
+    <thead>
+      <tr>
+        <th>Destination</th>
+        <th>District & Locality</th>
+        <th>Status & Last Verified</th>
+        <th>GPS Coordinates</th>
+        <th>Audit Findings</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in report.filtered_rows %}
+      <tr>
+        <td>
+          <strong>{{ row.destination.name }}</strong><br>
+          <small style="color:#6b7280;">{{ row.destination.category.name }}</small>
+        </td>
+        <td>
+          {{ row.destination.district.name }}<br>
+          <small style="color:#6b7280;">{{ row.destination.village_locality }}</small>
+        </td>
+        <td>
+          <span class="badge badge-{{ row.destination.verification_status }}">{{ row.destination.verification_status }}</span><br>
+          <small style="color:#6b7280;">
+            {% if row.destination.last_verified_date %}{{ row.destination.last_verified_date|date:"Y-m-d" }}{% else %}Not verified{% endif %}
+          </small>
+        </td>
+        <td><code>{{ row.destination.latitude }}, {{ row.destination.longitude }}</code></td>
+        <td>
+          {% if row.issues %}
+            {% for iss in row.issues %}
+              <span class="badge badge-flag">{{ iss }}</span>
+            {% endfor %}
+          {% else %}
+            <span style="color:#047857; font-size:12px;">Clean (No Flags)</span>
+          {% endif %}
+        </td>
+        <td style="white-space: nowrap;">
+          <a href="{{ row.admin_edit_url }}">Edit</a> |
+          <a href="{{ row.detail_url }}" target="_blank">View</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" style="text-align:center; padding: 20px; color: #6b7280;">No destinations match the selected audit filters.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

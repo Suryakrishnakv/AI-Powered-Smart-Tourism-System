@@ -2854,6 +2854,83 @@ class KasaragodDestinationsTests(TestCase):
         self.assertContains(list_admin_res, "Bekal Fort")
 
 
+class DataQualityAuditReportTests(TestCase):
+    """Verify the read-only 14-district Data Quality Audit dashboard and filters inside Django Admin."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.contrib.auth.models import User
+        for cmd in (
+            'import_thiruvananthapuram_destinations',
+            'import_kollam_destinations',
+            'import_pathanamthitta_destinations',
+            'import_alappuzha_destinations',
+            'import_kottayam_destinations',
+            'import_idukki_destinations',
+            'import_ernakulam_destinations',
+            'import_thrissur_destinations',
+            'import_palakkad_destinations',
+            'import_malappuram_destinations',
+            'import_kozhikode_destinations',
+            'import_wayanad_destinations',
+            'import_kannur_destinations',
+            'import_kasaragod_destinations',
+        ):
+            call_command(cmd)
+        cls.admin_user = User.objects.create_superuser(
+            username='audit_admin', email='audit@smarttourism.local', password='StrongPass!123'
+        )
+
+    def setUp(self):
+        self.client = Client()
+
+    def test_01_audit_route_requires_admin_and_renders_all_14_districts(self):
+        """Ensure audit report is restricted to staff/admins and displays exact 627 Kerala KPIs."""
+        audit_url = reverse('admin:destinations_destination_audit_report')
+        anon_res = self.client.get(audit_url)
+        self.assertEqual(anon_res.status_code, 302)
+
+        self.client.force_login(self.admin_user)
+        changelist_res = self.client.get(reverse('admin:destinations_destination_changelist'))
+        self.assertEqual(changelist_res.status_code, 200)
+        self.assertContains(changelist_res, audit_url)
+
+        report_res = self.client.get(audit_url)
+        self.assertEqual(report_res.status_code, 200)
+        self.assertContains(report_res, "627")
+        self.assertContains(report_res, "603")
+        self.assertContains(report_res, "Kasaragod")
+        self.assertContains(report_res, "Thiruvananthapuram")
+
+    def test_02_audit_filters_for_district_status_and_anomalies(self):
+        """Verify district, verification_status, and issue_type filters pinpoint exact flagged records without DB writes."""
+        self.client.force_login(self.admin_user)
+        audit_url = reverse('admin:destinations_destination_audit_report')
+
+        dup_coord_res = self.client.get(audit_url, {'district': 'thiruvananthapuram', 'issue_type': 'duplicate_coords'})
+        self.assertEqual(dup_coord_res.status_code, 200)
+        self.assertContains(dup_coord_res, "Poovar Backwaters")
+        self.assertContains(dup_coord_res, "Poovar Island")
+
+        cross_res = self.client.get(audit_url, {'issue_type': 'cross_district'})
+        self.assertEqual(cross_res.status_code, 200)
+        self.assertContains(cross_res, "Kumbhavurutty Waterfalls")
+        self.assertContains(cross_res, "Kappil Beach")
+
+        exp_res = self.client.get(audit_url, {'verification_status': VerificationStatus.EXPIRED})
+        self.assertEqual(exp_res.status_code, 200)
+        self.assertContains(exp_res, "Thalassery Historic Pier")
+        self.assertContains(exp_res, "Kodanad Elephant Training Centre")
+
+        pend_res = self.client.get(audit_url, {'verification_status': VerificationStatus.PENDING})
+        self.assertEqual(pend_res.status_code, 200)
+        self.assertContains(pend_res, "Maipady Palace")
+        self.assertContains(pend_res, "Pakshipathalam Bird Sanctuary")
+
+        self.assertEqual(Destination.objects.count(), 627)
+
+
+
 
 
 
