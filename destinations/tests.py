@@ -2137,6 +2137,245 @@ class KozhikodeDestinationsTests(TestCase):
         self.assertContains(list_admin_res, "Thusharagiri")
 
 
+class WayanadDestinationsTests(TestCase):
+    """Comprehensive verification for Wayanad District (41 audited records, 533 Kerala-wide total)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.contrib.auth.models import User
+        for cmd in (
+            'import_thiruvananthapuram_destinations',
+            'import_kollam_destinations',
+            'import_pathanamthitta_destinations',
+            'import_alappuzha_destinations',
+            'import_kottayam_destinations',
+            'import_idukki_destinations',
+            'import_ernakulam_destinations',
+            'import_thrissur_destinations',
+            'import_palakkad_destinations',
+            'import_malappuram_destinations',
+            'import_kozhikode_destinations',
+            'import_wayanad_destinations',
+        ):
+            call_command(cmd)
+        cls.wyd_district = District.objects.get(slug='wayanad')
+        cls.admin_user = User.objects.create_superuser(
+            username='wyd_admin', email='wydadmin@smarttourism.local', password='StrongPass!123'
+        )
+
+    def setUp(self):
+        self.client = Client()
+
+    def test_01_prior_districts_preserved_and_wayanad_counts_verified(self):
+        """1. Confirm all 492 previous district records stay untouched and Wayanad loads 41 audited places."""
+        expected_prior = {
+            'thiruvananthapuram': 50,
+            'kollam': 50,
+            'pathanamthitta': 50,
+            'alappuzha': 50,
+            'kottayam': 43,
+            'idukki': 43,
+            'ernakulam': 50,
+            'thrissur': 45,
+            'palakkad': 35,
+            'malappuram': 32,
+            'kozhikode': 44,
+        }
+        for slug, count in expected_prior.items():
+            self.assertEqual(Destination.objects.filter(district__slug=slug).count(), count)
+
+        wyd_qs = Destination.objects.filter(district=self.wyd_district)
+        self.assertEqual(wyd_qs.count(), 41)
+        self.assertEqual(wyd_qs.filter(verification_status=VerificationStatus.VERIFIED).count(), 37)
+        self.assertEqual(wyd_qs.filter(verification_status=VerificationStatus.PENDING).count(), 3)
+        self.assertEqual(wyd_qs.filter(verification_status=VerificationStatus.EXPIRED).count(), 1)
+        self.assertEqual(Destination.objects.count(), 533)
+
+    def test_02_exclusions_consolidations_and_geojson_bounds(self):
+        """2. Verify out-of-district exclusions, consolidations, GeoJSON bounds, and PENDING default."""
+        import json
+        wyd_qs = Destination.objects.filter(district=self.wyd_district)
+        self.assertFalse(wyd_qs.filter(name__icontains='Brahmagiri').exists())
+        self.assertFalse(wyd_qs.filter(name__icontains='Ripon Tea Estate').exists())
+
+        consolidated_slugs = [
+            'banasura-sagar-dam',
+            'pookode-lake',
+            'kuruva-island',
+            'muthanga-wildlife-sanctuary',
+            'tholpetty-wildlife-sanctuary',
+            'pakshipathalam-sanctuary-trek',
+            'karlad-lake',
+            'karapuzha-dam',
+            'edakkal-caves',
+            'pazhassi-raja-tomb-mananthavady',
+            'valliyoorkavu-temple',
+            'puliyarmala-jain-temple',
+            'wayanad-heritage-museum',
+        ]
+        for slug in consolidated_slugs:
+            self.assertTrue(wyd_qs.filter(slug=slug).exists(), f"Missing consolidated record: {slug}")
+        self.assertEqual(wyd_qs.filter(name__icontains='Banasura Sagar').count(), 1)
+        self.assertEqual(wyd_qs.filter(name__icontains='Kuruva Island').count(), 1)
+        self.assertEqual(wyd_qs.filter(name__icontains='Edakkal').count(), 1)
+        self.assertEqual(wyd_qs.filter(name__icontains='Karapuzha').count(), 1)
+
+        with open('static/data/kerala_districts.geojson', 'r', encoding='utf-8') as f:
+            gj = json.load(f)
+        wyd_feat = [ft for ft in gj['features'] if ft['properties'].get('slug') == 'wayanad'][0]
+        geom = wyd_feat['geometry']
+        polys = [geom['coordinates']] if geom['type'] == 'Polygon' else geom['coordinates']
+
+        def point_in_ring(lon, lat, ring):
+            inside = False
+            j = len(ring) - 1
+            for i in range(len(ring)):
+                xi, yi = ring[i][0], ring[i][1]
+                xj, yj = ring[j][0], ring[j][1]
+                if ((yi > lat) != (yj > lat)) and (lon < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi):
+                    inside = not inside
+                j = i
+            return inside
+
+        for dest in wyd_qs:
+            lat, lon = float(dest.latitude), float(dest.longitude)
+            self.assertGreaterEqual(lat, 11.44)
+            self.assertLessEqual(lat, 11.98)
+            self.assertGreaterEqual(lon, 75.78)
+            self.assertLessEqual(lon, 76.45)
+            self.assertTrue(
+                any(point_in_ring(lon, lat, p[0]) for p in polys),
+                f"{dest.slug} ({lat}, {lon}) fell outside Wayanad GeoJSON polygon",
+            )
+
+        draft = Destination.objects.create(
+            name="Test Wayanad Unverified Draft",
+            slug="test-wyd-pending-draft",
+            district=self.wyd_district,
+            category=Category.objects.first(),
+            short_description="Draft",
+            detailed_description="Draft details",
+            latitude=11.610000,
+            longitude=76.083000,
+            source_name="Manual Draft",
+        )
+        self.assertEqual(draft.verification_status, VerificationStatus.PENDING)
+
+    def test_03_wayanad_filters_search_and_detail_warnings(self):
+        """3. Verify district page, API filters, search, autocomplete, and detail pages including PENDING/EXPIRED."""
+        list_res = self.client.get(reverse('destinations:wayanad_list'))
+        self.assertEqual(list_res.status_code, 200)
+        self.assertContains(list_res, "Wayanad")
+        self.assertContains(list_res, "Edakkal Caves")
+
+        api_wyd = self.client.get(reverse('destinations:api_destinations_list'), {'district': 'wayanad'})
+        self.assertEqual(api_wyd.status_code, 200)
+        self.assertEqual(api_wyd.json()['count'], 41)
+
+        cat_counts = {
+            'hill-stations-and-nature': 7,
+            'waterfalls': 6,
+            'dams-lakes-and-backwaters': 4,
+            'wildlife-and-ecotourism': 4,
+            'historical-places-and-museums': 6,
+            'temples-and-religious': 9,
+            'parks-culture-and-entertainment': 5,
+        }
+        for cat_slug, expected_count in cat_counts.items():
+            res = self.client.get(
+                reverse('destinations:api_destinations_list'),
+                {'district': 'wayanad', 'category': cat_slug},
+            )
+            self.assertEqual(res.json()['count'], expected_count, f"Category {cat_slug} count mismatch")
+
+        api_search = self.client.get(reverse('destinations:api_destinations_list'), {'q': 'Pakshipathalam'})
+        self.assertEqual(api_search.status_code, 200)
+        matches = [d for d in api_search.json()['destinations'] if 'Pakshipathalam' in d['name']]
+        self.assertEqual(len(matches), 1)
+        self.assertIn('North Wayanad DFO Office', matches[0]['permit_requirements'])
+
+        auto_res = self.client.get(reverse('destinations:api_autocomplete'), {'q': 'Thirunelli'})
+        self.assertEqual(auto_res.status_code, 200)
+        self.assertTrue(any('Thirunelli' in s['name'] for s in auto_res.json()['results']))
+
+        chembra = Destination.objects.get(slug='chembra-peak')
+        chem_res = self.client.get(chembra.get_absolute_url())
+        self.assertEqual(chem_res.status_code, 200)
+        self.assertContains(chem_res, "Hridaya Thadakam")
+        self.assertContains(chem_res, "add_to_trip=1")
+        self.assertContains(chem_res, "VERIFIED")
+
+        for pending_slug in ('pakshipathalam-sanctuary-trek', 'banasura-hill', 'aranamala-meppadi'):
+            pend_dest = Destination.objects.get(slug=pending_slug)
+            pend_res = self.client.get(pend_dest.get_absolute_url())
+            self.assertEqual(pend_res.status_code, 200)
+            self.assertContains(pend_res, "PENDING")
+
+        meenmutty = Destination.objects.get(slug='meenmutty-waterfalls-vaduvanchal')
+        meen_res = self.client.get(meenmutty.get_absolute_url())
+        self.assertEqual(meen_res.status_code, 200)
+        self.assertContains(meen_res, "EXPIRED")
+        self.assertContains(meen_res, "CLOSED BY KERALA FOREST DEPARTMENT")
+
+    def test_04_map_clusters_nearby_gps_routing_and_mobile_css(self):
+        """4. Verify Kerala map 533-place clusters, GPS nearby suggestions, routing proxy, and mobile CSS."""
+        map_res = self.client.get(reverse('destinations:kerala_map'))
+        self.assertEqual(map_res.status_code, 200)
+        self.assertContains(map_res, "533 Places")
+        self.assertContains(map_res, "drawerPermitBox")
+        self.assertContains(map_res, "@media (max-width: 991px)")
+
+        nearby = self.client.get(reverse('destinations:api_nearby_destinations'), {
+            'lat': '11.6193', 'lng': '76.2106', 'radius': '10', 'limit': '8'
+        })
+        self.assertEqual(nearby.status_code, 200)
+        names = [d['name'] for d in nearby.json()['destinations']]
+        self.assertIn("Wayanad Heritage Museum, Ambalavayal", names)
+        self.assertIn("Edakkal Caves (Ambukuthi Mala)", names)
+
+        route = self.client.get(reverse('destinations:api_route_proxy'), {
+            'coordinates': '76.0830,11.6100;76.2358,11.6247', 'profile': 'driving'
+        })
+        self.assertEqual(route.status_code, 200)
+        self.assertEqual(route.json()['status'], 'success')
+        self.assertGreater(route.json()['distance_km'], 10.0)
+
+    def test_05_duplicate_prevention_idempotency_and_admin_management(self):
+        """5. Verify import idempotency, DB unique_together duplicate prevention, and Admin CRUD + map picker."""
+        from django.db import IntegrityError, transaction
+        call_command('import_wayanad_destinations')
+        self.assertEqual(Destination.objects.filter(district=self.wyd_district).count(), 41)
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Destination.objects.create(
+                    name="Edakkal Caves (Ambukuthi Mala)",
+                    slug="edakkal-caves-dup",
+                    district=self.wyd_district,
+                    category=Category.objects.first(),
+                    short_description="Duplicate",
+                    detailed_description="Duplicate",
+                    latitude=11.624669,
+                    longitude=76.235800,
+                    source_name="Test",
+                )
+
+        self.client.force_login(self.admin_user)
+        edakkal = Destination.objects.get(slug='edakkal-caves')
+        change_res = self.client.get(reverse('admin:destinations_destination_change', args=[edakkal.id]))
+        self.assertEqual(change_res.status_code, 200)
+        self.assertContains(change_res, "permit_requirements")
+        self.assertContains(change_res, "map_picker.js")
+
+        list_admin_res = self.client.get(
+            reverse('admin:destinations_destination_changelist'),
+            {'district__id__exact': self.wyd_district.id, 'verification_status__exact': VerificationStatus.VERIFIED},
+        )
+        self.assertEqual(list_admin_res.status_code, 200)
+        self.assertContains(list_admin_res, "Edakkal Caves")
+
+
+
 
 
 
