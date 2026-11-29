@@ -63,6 +63,7 @@ def serialize_destination(d, user_lat=None, user_lng=None):
         
         # Photographs & Media
         'image_url': d.display_image_url,
+        'fallback_image_url': d.fallback_image_url,
         'image_caption': d.image_caption or d.name,
         'image_attribution': d.image_attribution or 'Verified Official / Wikimedia Commons',
         'gallery': gallery_list,
@@ -162,6 +163,7 @@ def district_destinations_view(request, district_slug='thiruvananthapuram'):
             'category': d.category.name,
             'locality': d.village_locality,
             'image_url': d.display_image_url,
+            'fallback_image_url': d.fallback_image_url,
             'url': d.get_absolute_url(),
         }
         for d in destinations
@@ -536,6 +538,7 @@ def api_autocomplete(request):
             'category': d.category.name,
             'category_icon': d.category.icon or 'bi-geo-alt',
             'image_url': d.display_image_url,
+            'fallback_image_url': d.fallback_image_url,
             'lat': float(d.latitude),
             'lng': float(d.longitude),
             'url': d.get_absolute_url()

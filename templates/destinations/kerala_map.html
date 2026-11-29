@@ -905,7 +905,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const popupContent = `
                 <div style="font-family: 'Plus Jakarta Sans', sans-serif; min-width: 220px;">
-                    <img src="${dest.image_url}" alt="${dest.name}" style="width: 100%; height: 110px; object-fit: cover; border-radius: 6px; margin-bottom: 6px;" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80';">
+                    <img src="${dest.image_url}" alt="${dest.name}" referrerpolicy="no-referrer" style="width: 100%; height: 110px; object-fit: cover; border-radius: 6px; margin-bottom: 6px;" onerror="this.onerror=null;this.src='${dest.fallback_image_url || '/static/images/fallbacks/default-kerala.svg'}';">
                     <span style="font-size: 0.72rem; background: #0b6e4f; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 600;">${dest.category}</span>
                     <h6 style="margin: 6px 0 2px 0; font-weight: 700; font-size: 0.95rem;">${dest.name}</h6>
                     <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 6px;"><i class="bi bi-geo-alt text-danger me-1"></i>${dest.locality}</p>
@@ -948,7 +948,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             html += `
                 <div class="dest-mini-card" onclick="window.selectDestinationById(${dest.id})">
-                    <img class="dest-mini-thumb" src="${dest.image_url}" alt="${dest.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80';">
+                    <img class="dest-mini-thumb" src="${dest.image_url}" alt="${dest.name}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${dest.fallback_image_url || '/static/images/fallbacks/default-kerala.svg'}';">
                     <div class="flex-grow-1 overflow-hidden">
                         <div class="d-flex align-items-center justify-content-between mb-1">
                             <span class="badge bg-success bg-opacity-10 text-success" style="font-size: 0.72rem;">${dest.category}</span>
@@ -972,7 +972,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // 7. Complete Destination Details Drawer
     function openDestinationDrawer(dest) {
         selectedDestination = dest;
-        document.getElementById('drawerImage').src = dest.image_url;
+        const drawerImg = document.getElementById('drawerImage');
+        drawerImg.referrerPolicy = 'no-referrer';
+        drawerImg.onerror = function () {
+            this.onerror = null;
+            this.src = dest.fallback_image_url || '/static/images/fallbacks/default-kerala.svg';
+        };
+        drawerImg.src = dest.image_url;
         document.getElementById('drawerTitle').textContent = dest.name;
         document.getElementById('drawerCategory').textContent = dest.category;
         document.getElementById('drawerDistrict').textContent = dest.district;
@@ -1104,7 +1110,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         data.results.forEach(item => {
                             itemsHtml += `
                                 <div class="autocomplete-item" onclick="window.selectDestinationById(${item.id}); document.getElementById('searchAutocompleteList').style.display='none';">
-                                    <img src="${item.image_url}" class="autocomplete-thumb" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=400&q=80';">
+                                    <img src="${item.image_url}" class="autocomplete-thumb" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${item.fallback_image_url || '/static/images/fallbacks/default-kerala.svg'}';">
                                     <div class="overflow-hidden">
                                         <strong class="d-block text-truncate small text-dark">${item.name}</strong>
                                         <span class="text-muted" style="font-size:0.75rem;">${item.category} &bull; ${item.locality || item.district}</span>
@@ -1294,7 +1300,7 @@ document.addEventListener('DOMContentLoaded', function () {
         nearby.forEach(dest => {
             html += `
                 <div class="dest-mini-card" onclick="window.selectDestinationById(${dest.id})">
-                    <img class="dest-mini-thumb" src="${dest.image_url}" alt="${dest.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80';">
+                    <img class="dest-mini-thumb" src="${dest.image_url}" alt="${dest.name}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${dest.fallback_image_url || '/static/images/fallbacks/default-kerala.svg'}';">
                     <div class="flex-grow-1 overflow-hidden">
                         <div class="d-flex align-items-center justify-content-between mb-1">
                             <span class="badge bg-success bg-opacity-10 text-success" style="font-size: 0.72rem;">${dest.category}</span>

@@ -57,10 +57,14 @@ class ThiruvananthapuramDestinationsTests(TestCase):
             self.assertGreater(d_count, 0, f"Category {cat.name} has no destinations assigned")
 
     def test_06_display_image_url_returns_valid_url(self):
-        """6. Verify display_image_url returns a valid string/url."""
+        """6. Verify display_image_url returns a valid url/fallback and never uses the generic Unsplash boat image."""
         for dest in Destination.objects.all():
             img_url = dest.display_image_url
-            self.assertTrue(img_url.startswith('http') or img_url.startswith('/media/'))
+            self.assertTrue(
+                img_url.startswith('http') or img_url.startswith('/media/') or img_url.startswith('/static/'),
+                f"Invalid display_image_url for {dest.slug}: {img_url}",
+            )
+            self.assertNotIn('photo-1602216056096', img_url)
 
     def test_07_thiruvananthapuram_list_view_loads_with_markers(self):
         """7. Verify Explore Thiruvananthapuram page loads with HTTP 200 and map markers."""

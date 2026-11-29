@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#be185d"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <path d="M180 390 L620 390 L600 350 L200 350 Z" fill="#fef3c7" opacity="0.22"/><polygon points="400,95 275,185 525,185" fill="#fde68a" opacity="0.92"/><polygon points="400,150 245,250 555,250" fill="#fcd34d" opacity="0.88"/><rect x="290" y="250" width="220" height="100" rx="6" fill="#fef3c7" opacity="0.9"/><rect x="372" y="282" width="56" height="68" rx="28" fill="#7c2d12"/><circle cx="400" cy="222" r="14" fill="#b45309"/>
+  <rect x="0" y="395" width="800" height="55" fill="rgba(15,23,42,0.55)"/>
+  <text x="400" y="428" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#fef3c7" text-anchor="middle">Sacred Temple & Heritage Shrine</text>
+</svg>

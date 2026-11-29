@@ -9,7 +9,7 @@
 <style>
     .district-hero {
         background: linear-gradient(135deg, rgba(7, 71, 50, 0.92) 0%, rgba(11, 110, 79, 0.88) 100%),
-                    url('{{ district.cover_image_url|default:"https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1920&q=80" }}') center/cover no-repeat;
+                    url('{{ district.cover_image_url|default:"/static/images/fallbacks/default-kerala.svg" }}') center/cover no-repeat;
         color: #ffffff;
         padding: 60px 0 50px 0;
     }
@@ -195,7 +195,7 @@
             <div class="col-xl-4 col-md-6">
                 <div class="dest-card">
                     <div class="dest-img-wrapper">
-                        <img src="{{ dest.display_image_url }}" alt="{{ dest.name }}" class="dest-img" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80';">
+                        <img src="{{ dest.display_image_url }}" alt="{{ dest.name }}" class="dest-img" loading="lazy" referrerpolicy="no-referrer" decoding="async" onerror="this.onerror=null;this.src='{{ dest.fallback_image_url }}';">
                         <span class="category-badge">
                             <i class="bi {{ dest.category.icon }} me-1"></i>{{ dest.category.name }}
                         </span>
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const popupContent = `
                 <div style="max-width: 220px; font-family: 'Plus Jakarta Sans', sans-serif;">
-                    <img src="${item.image_url}" alt="${item.name}" style="width: 100%; height: 110px; object-fit: cover; border-radius: 6px; margin-bottom: 8px;" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80';">
+                    <img src="${item.image_url}" alt="${item.name}" referrerpolicy="no-referrer" style="width: 100%; height: 110px; object-fit: cover; border-radius: 6px; margin-bottom: 8px;" onerror="this.onerror=null;this.src='${item.fallback_image_url || '/static/images/fallbacks/default-kerala.svg'}';">
                     <span style="font-size: 0.75rem; background: #0b6e4f; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 600;">${item.category}</span>
                     <h6 style="margin: 6px 0 2px 0; font-weight: 700;">${item.name}</h6>
                     <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 8px;"><i class="bi bi-geo-alt text-danger me-1"></i>${item.locality}</p>

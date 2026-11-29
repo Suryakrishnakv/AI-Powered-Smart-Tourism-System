@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a2e05"/>
+      <stop offset="100%" stop-color="#3f6212"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="240" cy="240" r="85" fill="#4d7c0f" opacity="0.85"/><circle cx="400" cy="195" r="105" fill="#65a30d" opacity="0.9"/><circle cx="565" cy="245" r="80" fill="#4d7c0f" opacity="0.85"/><rect x="385" y="275" width="30" height="120" fill="#713f12"/><rect x="230" y="295" width="20" height="100" fill="#713f12"/>
+  <rect x="0" y="395" width="800" height="55" fill="rgba(15,23,42,0.55)"/>
+  <text x="400" y="428" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#ecfccb" text-anchor="middle">Protected Forest & Eco-Reserve</text>
+</svg>

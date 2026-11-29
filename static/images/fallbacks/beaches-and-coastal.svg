@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c4a6e"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="620" cy="140" r="46" fill="#fde047" opacity="0.9"/><path d="M0 320 Q200 280 400 320 T800 315 L800 450 L0 450 Z" fill="#38bdf8" opacity="0.65"/><path d="M0 360 Q220 325 440 360 T800 355 L800 450 L0 450 Z" fill="#0ea5e9" opacity="0.85"/><path d="M120 385 Q145 220 190 155" stroke="#451a03" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M190 155 Q120 130 95 170 M190 155 Q255 120 275 168 M190 155 Q175 105 225 100" stroke="#16a34a" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <rect x="0" y="395" width="800" height="55" fill="rgba(15,23,42,0.55)"/>
+  <text x="400" y="428" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#fef08a" text-anchor="middle">Arabian Sea Coastal Shoreline</text>
+</svg>

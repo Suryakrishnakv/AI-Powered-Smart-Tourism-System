@@ -116,13 +116,30 @@ class Destination(VerifiableDataModel):
         return reverse('destinations:destination_detail', kwargs={'district_slug': self.district.slug, 'slug': self.slug})
 
     @property
+    def fallback_image_url(self):
+        """Returns a category-matched local SVG fallback asset (never an unrelated photo)."""
+        valid_categories = {
+            'beaches-and-coastal',
+            'hill-stations-and-nature',
+            'waterfalls',
+            'wildlife-and-ecotourism',
+            'dams-lakes-and-backwaters',
+            'temples-and-religious',
+            'historical-places-and-museums',
+            'parks-culture-and-entertainment',
+        }
+        cat_slug = self.category.slug if self.category_id and self.category else 'default-kerala'
+        fname = cat_slug if cat_slug in valid_categories else 'default-kerala'
+        return f'/static/images/fallbacks/{fname}.svg'
+
+    @property
     def display_image_url(self):
-        """Returns uploaded image URL if available, else external verified URL, else placeholder."""
+        """Returns uploaded image URL if available, else external verified URL, else category fallback."""
         if self.main_image:
             return self.main_image.url
         if self.main_image_url:
             return self.main_image_url
-        return 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80'
+        return self.fallback_image_url
 
     @property
     def activities_list(self):
