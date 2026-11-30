@@ -24,3 +24,7 @@ ENV/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Database Backups (keep local dumps/secrets out of Git)
+/backups/
+*.dump
