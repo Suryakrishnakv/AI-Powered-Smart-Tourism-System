@@ -809,6 +809,7 @@
 
 <!-- Embed initial verified destinations dataset & transport hubs -->
 {{ destinations_json|json_script:"initial-destinations-data" }}
+{{ recommended_ids_json|json_script:"recommended-ids-data" }}
 {{ transport_hubs_json|json_script:"transport-hubs-data" }}
 {{ map_provider_config|json_script:"map-provider-config" }}
 {% endblock %}
@@ -2011,10 +2012,23 @@ document.addEventListener('DOMContentLoaded', function () {
     // Initial Render (Strictly filtered by default to VERIFIED destinations!)
     applyFilters(false);
 
-    // Initial check for query param (e.g. ?place=kovalam-beach&add_to_trip=1)
+    // Initial check for query param (e.g. ?place=kovalam-beach&add_to_trip=1 or ?recommended=1)
     const urlParams = new URLSearchParams(window.location.search);
     const placeParam = urlParams.get('place');
     const addToTripParam = urlParams.get('add_to_trip');
+    const recIdsElem = document.getElementById('recommended-ids-data');
+    const recommendedIds = recIdsElem ? JSON.parse(recIdsElem.textContent) : [];
+    if (urlParams.get('recommended') === '1' && recommendedIds.length > 0) {
+        const recSet = new Set(recommendedIds);
+        const recList = allDestinations.filter(d => recSet.has(d.id));
+        if (recList.length > 0) {
+            populateMarkers(recList);
+            renderDestinationsList(recList);
+            const bounds = L.latLngBounds(recList.map(d => [d.lat, d.lng]));
+            map.fitBounds(bounds, { padding: [45, 45], maxZoom: 12 });
+            document.getElementById('visibleCountBadge').textContent = `${recList.length} AI Picks`;
+        }
+    }
     if (placeParam) {
         const matched = allDestinations.find(d => d.slug === placeParam);
         if (matched) {

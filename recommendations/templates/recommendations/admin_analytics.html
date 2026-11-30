@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin AI Recommendation Analytics | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="font-heading fw-bold mb-1">Admin AI Recommendation & Chatbot Analytics</h2>
+                <p class="small text-muted mb-0">Monitor ranking configuration, recommendation logs, user feedback aggregates, chatbot usage, and incomplete destination metadata.</p>
+            </div>
+            <a href="{% url 'destinations:admin_map_manager' %}" class="btn btn-outline-success btn-sm">Admin Map Manager</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6"><div class="card border-0 shadow-sm p-3 rounded-4"><small class="text-muted">Saved Preferences</small><h3 class="fw-bold mb-0">{{ total_preferences }}</h3></div></div>
+            <div class="col-md-3 col-6"><div class="card border-0 shadow-sm p-3 rounded-4"><small class="text-muted">Recommendation Logs</small><h3 class="fw-bold text-success mb-0">{{ total_reco_logs }}</h3></div></div>
+            <div class="col-md-3 col-6"><div class="card border-0 shadow-sm p-3 rounded-4"><small class="text-muted">Chat Sessions</small><h3 class="fw-bold text-primary mb-0">{{ total_chat_sessions }}</h3></div></div>
+            <div class="col-md-3 col-6"><div class="card border-0 shadow-sm p-3 rounded-4"><small class="text-muted">Chat Messages</small><h3 class="fw-bold mb-0">{{ total_chat_messages }}</h3></div></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <form method="post" class="card border-0 shadow-sm rounded-4 p-4">
+                    {% csrf_token %}
+                    <h5 class="fw-bold font-heading mb-3">Configurable Ranking Weights</h5>
+                    <div class="row g-2 small">
+                        <div class="col-6"><label class="form-label">Interest Weight</label><input type="number" step="0.5" name="weight_interest" class="form-control form-control-sm" value="{{ cfg.weight_interest }}"></div>
+                        <div class="col-6"><label class="form-label">Category Weight</label><input type="number" step="0.5" name="weight_category" class="form-control form-control-sm" value="{{ cfg.weight_category }}"></div>
+                        <div class="col-6"><label class="form-label">Distance Weight</label><input type="number" step="0.5" name="weight_distance" class="form-control form-control-sm" value="{{ cfg.weight_distance }}"></div>
+                        <div class="col-6"><label class="form-label">Budget Weight</label><input type="number" step="0.5" name="weight_budget" class="form-control form-control-sm" value="{{ cfg.weight_budget }}"></div>
+                        <div class="col-6"><label class="form-label">Season Weight</label><input type="number" step="0.5" name="weight_season" class="form-control form-control-sm" value="{{ cfg.weight_season }}"></div>
+                        <div class="col-6"><label class="form-label">Accessibility Weight</label><input type="number" step="0.5" name="weight_accessibility" class="form-control form-control-sm" value="{{ cfg.weight_accessibility }}"></div>
+                        <div class="col-6"><label class="form-label">Rating Weight</label><input type="number" step="0.5" name="weight_rating" class="form-control form-control-sm" value="{{ cfg.weight_rating }}"></div>
+                        <div class="col-6"><label class="form-label">Feedback Weight</label><input type="number" step="0.5" name="weight_feedback" class="form-control form-control-sm" value="{{ cfg.weight_feedback }}"></div>
+                    </div>
+                    <button type="submit" class="btn btn-kerala-primary btn-sm mt-3 w-100">Update Ranking Formula</button>
+                </form>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+                    <h6 class="fw-bold mb-2">Incomplete Destination Data Monitor (Never Auto-Verified)</h6>
+                    <div class="d-flex flex-wrap gap-2 small">
+                        <span class="badge bg-warning text-dark">Pending Review: {{ audit_kpis.pending }}</span>
+                        <span class="badge bg-danger-subtle text-danger">Expired: {{ audit_kpis.expired }}</span>
+                        <span class="badge bg-secondary-subtle text-secondary">SVG Fallback Images: {{ audit_kpis.missing_images }}</span>
+                        <span class="badge bg-info-subtle text-info-emphasis">Missing Verified Dates: {{ audit_kpis.missing_verified_dates }}</span>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                            <h6 class="fw-bold">Frequently Recommended</h6>
+                            <ul class="small list-unstyled mb-0">
+                                {% for r in top_recommended %}
+                                <li class="py-1 border-bottom">{{ r.destination__name }} ({{ r.cnt }}x &bull; avg {{ r.avg_score|floatformat:1 }})</li>
+                                {% empty %}
+                                <li class="text-muted">No logged recommendations yet.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                            <h6 class="fw-bold">Aggregated Tourist Feedback</h6>
+                            <ul class="small list-unstyled mb-3">
+                                {% for fb in feedback_summary %}
+                                <li class="py-1 border-bottom">{{ fb.feedback_type }}: <strong>{{ fb.cnt }}</strong></li>
+                                {% empty %}
+                                <li class="text-muted">No feedback collected yet.</li>
+                                {% endfor %}
+                            </ul>
+                            <h6 class="fw-bold">Popular Preference Categories</h6>
+                            <ul class="small list-unstyled mb-0">
+                                {% for slug, cnt in popular_categories|slice:":6" %}
+                                <li>{{ slug }}: <strong>{{ cnt }}</strong></li>
+                                {% empty %}
+                                <li class="text-muted">No preferences saved yet.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

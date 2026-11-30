@@ -308,10 +308,22 @@ def kerala_interactive_map_view(request):
     verified_count = sum(1 for item in serialized_destinations if item['is_confirmed'])
     provider_cfg = get_map_provider_config()
 
+    recommended_ids = []
+    if request.GET.get('recommended') == '1':
+        from recommendations.services.recommender import RecommendationService
+        rec_data = RecommendationService.get_recommendations(user=request.user if request.user.is_authenticated else None)
+        rec_score_map = {item['id']: item for item in rec_data['top_recommendations'][:24]}
+        recommended_ids = list(rec_score_map.keys())
+        for item in serialized_destinations:
+            if item['id'] in rec_score_map:
+                item['recommendation_score'] = rec_score_map[item['id']]['score']
+                item['recommendation_reason'] = rec_score_map[item['id']]['reason_text']
+
     return render(request, 'destinations/kerala_map.html', {
         'districts': districts,
         'categories': categories,
         'destinations_json': json.dumps(serialized_destinations),
+        'recommended_ids_json': json.dumps(recommended_ids),
         'total_destinations_count': len(serialized_destinations),
         'verified_destinations_count': verified_count,
         'all_destinations_count': len(serialized_destinations),

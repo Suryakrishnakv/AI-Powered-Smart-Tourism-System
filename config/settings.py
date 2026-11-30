@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'core',
     'accounts',
     'destinations',
+    'recommendations',
 ]
 
 AUTHENTICATION_BACKENDS = [
@@ -153,3 +154,10 @@ PLACES_CACHE_TTL_MINUTES = int(os.environ.get('PLACES_CACHE_TTL_MINUTES', '720')
 OSRM_BASE_URL = os.environ.get('OSRM_BASE_URL', 'https://router.project-osrm.org').rstrip('/')
 OVERPASS_API_URL = os.environ.get('OVERPASS_API_URL', 'https://overpass-api.de/api/interpreter').strip()
 NOMINATIM_BASE_URL = os.environ.get('NOMINATIM_BASE_URL', 'https://nominatim.openstreetmap.org').rstrip('/')
+
+# Phase 3 AI Recommendation & Grounded Chatbot Configuration (Optional External LLM)
+LLM_PROVIDER = os.environ.get('LLM_PROVIDER', 'none').strip().lower()
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
+OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '').strip()
+CHATBOT_RATE_LIMIT_PER_MIN = int(os.environ.get('CHATBOT_RATE_LIMIT_PER_MIN', '25'))
+RECOMMENDATION_CACHE_TTL_MINUTES = int(os.environ.get('RECOMMENDATION_CACHE_TTL_MINUTES', '15'))

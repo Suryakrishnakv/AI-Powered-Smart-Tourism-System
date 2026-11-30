@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Travel Preferences | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container" style="max-width: 960px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="badge bg-success bg-opacity-10 text-success px-3 py-1 rounded-pill mb-2">
+                    <i class="bi bi-stars me-1"></i>Phase 3 Personalization
+                </span>
+                <h1 class="font-heading fw-bold mb-1">Your Kerala Travel Preferences</h1>
+                <p class="text-muted small mb-0">Customize your interests, travel budget, season, and accessibility needs to tune your recommendations.</p>
+            </div>
+            <a href="{% url 'recommendations:dashboard' %}" class="btn btn-kerala-outline btn-sm">View Recommendations</a>
+        </div>
+
+        <form method="post" class="card border-0 shadow-sm rounded-4 p-4">
+            {% csrf_token %}
+
+            <h5 class="fw-bold font-heading mb-3">1. Preferred Destination Categories</h5>
+            <div class="row g-2 mb-4">
+                {% for slug, label in category_choices %}
+                <div class="col-md-4 col-sm-6">
+                    <label class="form-check p-2 border rounded-3 bg-light bg-opacity-50 d-flex align-items-center gap-2 m-0">
+                        <input class="form-check-input ms-0" type="checkbox" name="preferred_categories" value="{{ slug }}"
+                            {% if slug in pref.preferred_categories %}checked{% endif %}>
+                        <span class="small fw-semibold">{{ label }}</span>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label for="budgetTierSelect" class="form-label small fw-bold">2. Travel Budget Tier</label>
+                    <select id="budgetTierSelect" name="budget_tier" class="form-select">
+                        {% for val, lbl in pref.BudgetTier.choices %}
+                        <option value="{{ val }}" {% if pref.budget_tier == val %}selected{% endif %}>{{ lbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="customBudgetInput" class="form-label small fw-bold">Custom Budget (₹, if selected)</label>
+                    <input type="number" id="customBudgetInput" name="custom_budget" min="0" step="100" class="form-control" value="{{ pref.custom_budget|default:'' }}" placeholder="e.g. 15000">
+                </div>
+
+                <div class="col-md-6">
+                    <label for="durationTierSelect" class="form-label small fw-bold">3. Travel Duration</label>
+                    <select id="durationTierSelect" name="duration_tier" class="form-select">
+                        {% for val, lbl in pref.DurationTier.choices %}
+                        <option value="{{ val }}" {% if pref.duration_tier == val %}selected{% endif %}>{{ lbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="customDurationInput" class="form-label small fw-bold">Custom Duration (Days)</label>
+                    <input type="number" id="customDurationInput" name="custom_duration_days" min="1" max="30" class="form-control" value="{{ pref.custom_duration_days|default:'' }}" placeholder="e.g. 4">
+                </div>
+            </div>
+
+            <h5 class="fw-bold font-heading mb-2">4. Starting Location & Distance</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label for="startModeSelect" class="form-label small fw-bold">Starting Location Mode</label>
+                    <select id="startModeSelect" name="starting_location_mode" class="form-select">
+                        {% for val, lbl in pref.StartLocationMode.choices %}
+                        <option value="{{ val }}" {% if pref.starting_location_mode == val %}selected{% endif %}>{{ lbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="startLocInput" class="form-label small fw-bold">City / Location Name</label>
+                    <div class="input-group">
+                        <input type="text" id="startLocInput" name="starting_location_name" class="form-control" value="{{ pref.starting_location_name }}">
+                        <button type="button" id="detectPrefGpsBtn" class="btn btn-outline-primary btn-sm" title="Use Browser GPS"><i class="bi bi-crosshair"></i></button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label for="startHubSelect" class="form-label small fw-bold">Or Nearest Railway / Airport / Bus Hub</label>
+                    <select id="startHubSelect" name="starting_hub" class="form-select">
+                        <option value="">-- Optional Transport Hub --</option>
+                        {% for h in hubs %}
+                        <option value="{{ h.id }}" {% if pref.starting_hub_id == h.id %}selected{% endif %}>{{ h.name }} ({{ h.district.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <input type="hidden" id="prefLatInput" name="starting_latitude" value="{{ pref.starting_latitude|default:'' }}">
+                <input type="hidden" id="prefLngInput" name="starting_longitude" value="{{ pref.starting_longitude|default:'' }}">
+
+                <div class="col-md-4">
+                    <label for="distPrefSelect" class="form-label small fw-bold">Preferred Travel Distance</label>
+                    <select id="distPrefSelect" name="distance_preference" class="form-select">
+                        {% for val, lbl in pref.DistancePreference.choices %}
+                        <option value="{{ val }}" {% if pref.distance_preference == val %}selected{% endif %}>{{ lbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="travelTypeSelect" class="form-label small fw-bold">5. Travel Type</label>
+                    <select id="travelTypeSelect" name="travel_type" class="form-select">
+                        {% for val, lbl in pref.TravelType.choices %}
+                        <option value="{{ val }}" {% if pref.travel_type == val %}selected{% endif %}>{{ lbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="seasonSelect" class="form-label small fw-bold">Season</label>
+                    <select id="seasonSelect" name="preferred_season" class="form-select">
+                        {% for val, lbl in pref.SeasonChoice.choices %}
+                        <option value="{{ val }}" {% if pref.preferred_season == val %}selected{% endif %}>{{ lbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="monthSelect" class="form-label small fw-bold">Travel Month</label>
+                    <select id="monthSelect" name="preferred_month" class="form-select">
+                        {% for mval, mlbl in month_choices %}
+                        <option value="{{ mval }}" {% if pref.preferred_month == mval %}selected{% endif %}>{{ mlbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <h5 class="fw-bold font-heading mb-2">6. Accessibility & Comfort Requirements</h5>
+            <div class="row g-2 mb-4">
+                <div class="col-md-3 col-6">
+                    <label class="form-check p-2 border rounded-3 d-flex align-items-center gap-2 m-0">
+                        <input class="form-check-input ms-0" type="checkbox" name="wheelchair_accessible" {% if pref.wheelchair_accessible %}checked{% endif %}>
+                        <span class="small">Wheelchair Accessible</span>
+                    </label>
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-check p-2 border rounded-3 d-flex align-items-center gap-2 m-0">
+                        <input class="form-check-input ms-0" type="checkbox" name="easy_walking" {% if pref.easy_walking %}checked{% endif %}>
+                        <span class="small">Easy Walking Routes</span>
+                    </label>
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-check p-2 border rounded-3 d-flex align-items-center gap-2 m-0">
+                        <input class="form-check-input ms-0" type="checkbox" name="senior_friendly" {% if pref.senior_friendly %}checked{% endif %}>
+                        <span class="small">Senior-Friendly</span>
+                    </label>
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-check p-2 border rounded-3 d-flex align-items-center gap-2 m-0">
+                        <input class="form-check-input ms-0" type="checkbox" name="family_friendly" {% if pref.family_friendly %}checked{% endif %}>
+                        <span class="small">Family-Friendly</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'accounts:dashboard' %}" class="btn btn-light border">Cancel</a>
+                <button type="submit" class="btn btn-kerala-primary px-4">Save Preferences & Generate Recommendations</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('detectPrefGpsBtn').addEventListener('click', () => {
+    if (!navigator.geolocation) return alert('Geolocation not supported by your browser.');
+    navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('prefLatInput').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('prefLngInput').value = pos.coords.longitude.toFixed(6);
+        document.getElementById('startModeSelect').value = 'GPS';
+        document.getElementById('startLocInput').value = `GPS (${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)})`;
+    }, err => alert('GPS error: ' + err.message));
+});
+</script>
+{% endblock %}

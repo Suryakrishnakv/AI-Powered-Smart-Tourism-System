@@ -10,6 +10,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('destinations/', include('destinations.urls')),
+    path('ai/', include('recommendations.urls')),
     path('', include('core.urls')),
 ]
 

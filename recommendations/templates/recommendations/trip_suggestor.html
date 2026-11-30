@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Trip Suggestor | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="badge bg-success bg-opacity-10 text-success px-3 py-1 rounded-pill mb-2"><i class="bi bi-stars me-1"></i>AI + OSRM Route Suggestor</span>
+                <h1 class="font-heading fw-bold mb-1">AI Multi-Destination Trip Suggestor</h1>
+                <p class="text-muted small mb-0">Describe your starting point, budget, days, and interests to get a practical verified Kerala itinerary you can save to My Trips.</p>
+            </div>
+            <a href="{% url 'destinations:trips_dashboard' %}" class="btn btn-outline-secondary btn-sm">My Trips Dashboard</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <form method="post" class="card border-0 shadow-sm rounded-4 p-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Trip Title (Optional)</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Friends Nature Escape">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Starting Location</label>
+                        <input type="text" name="starting_location_name" class="form-control" required value="{{ pref.starting_location_name|default:'Kochi (Ernakulam)' }}">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Budget (₹)</label>
+                            <input type="number" name="budget_inr" min="0" step="100" class="form-control" value="10000" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Duration (Days)</label>
+                            <input type="number" name="duration_days" min="1" max="14" class="form-control" value="3" required>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Travellers</label>
+                            <input type="number" name="travellers" min="1" class="form-control" value="2" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Travel Type</label>
+                            <select name="travel_type" class="form-select">
+                                <option value="FRIENDS" selected>Friends</option>
+                                <option value="FAMILY">Family</option>
+                                <option value="COUPLE">Couple</option>
+                                <option value="SOLO">Solo</option>
+                                <option value="SENIOR">Senior Citizens</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Optional Stay Budget (₹)</label>
+                        <input type="number" name="accommodation_budget" min="0" step="100" class="form-control" value="0">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold d-block">Interests</label>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for slug, label in category_choices %}
+                            <label class="btn btn-outline-success btn-sm py-0 px-2">
+                                <input type="checkbox" name="preferred_categories" value="{{ slug }}" class="form-check-input me-1" {% if slug in pref.preferred_categories %}checked{% endif %}>{{ label }}
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button type="submit" name="save_trip" value="0" class="btn btn-kerala-outline w-100 mb-2">Preview AI Itinerary</button>
+                    <button type="submit" name="save_trip" value="1" class="btn btn-kerala-primary w-100">Generate & Save to My Trips</button>
+                </form>
+            </div>
+
+            <div class="col-lg-8">
+                {% if suggestion %}
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h4 class="font-heading fw-bold mb-2">{{ suggestion.trip_title }}</h4>
+                    {% if suggestion.advice %}
+                    <div class="alert alert-warning small">
+                        {% for msg in suggestion.advice %}<div><i class="bi bi-info-circle me-1"></i>{{ msg }}</div>{% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="row g-2 mb-3 small">
+                        <div class="col-md-3 col-6"><div class="p-2 bg-light rounded border"><span class="text-muted d-block">Confirmed Entry</span><strong>₹{{ suggestion.expenses.confirmed_entry_total }}</strong></div></div>
+                        <div class="col-md-3 col-6"><div class="p-2 bg-light rounded border"><span class="text-muted d-block">Estimated Entry</span><strong>₹{{ suggestion.expenses.estimated_entry_total }}</strong></div></div>
+                        <div class="col-md-3 col-6"><div class="p-2 bg-light rounded border"><span class="text-muted d-block">Transport Est.</span><strong>₹{{ suggestion.expenses.transport_cost }}</strong></div></div>
+                        <div class="col-md-3 col-6"><div class="p-2 bg-light rounded border"><span class="text-muted d-block">Est. Total</span><strong class="text-primary">₹{{ suggestion.expenses.total_estimated_cost }}</strong></div></div>
+                    </div>
+                    {% for day in suggestion.days %}
+                    <div class="border rounded-3 p-3 mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong class="text-success">Day {{ day.day_number }}</strong>
+                            <small class="text-muted">{{ day.distance_km }} km &bull; Overnight: {{ day.overnight_area }}</small>
+                        </div>
+                        <ul class="list-unstyled mb-0 small">
+                            {% for stop in day.stops %}
+                            <li class="mb-1">&bull; <a href="{{ stop.detail_url }}" class="fw-bold text-dark text-decoration-none">{{ stop.name }}</a> ({{ stop.district }}) — <span class="text-muted">{{ stop.entry_fee|default:"Info N/A" }}</span></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="p-5 bg-white rounded-4 border text-center text-muted">
+                    <i class="bi bi-stars fs-1 text-success opacity-50 d-block mb-2"></i>
+                    <p class="mb-0">Submit your trip parameters on the left to build a grounded Kerala itinerary with OSRM/road distance and verified fee estimates.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

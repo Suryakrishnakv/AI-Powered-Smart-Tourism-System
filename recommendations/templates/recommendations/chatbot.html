@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Kerala Smart Travel Assistant | AI Chatbot{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container" style="max-width: 900px;">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="p-4 text-white" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="font-heading fw-bold mb-1"><i class="bi bi-robot me-2 text-warning"></i>Kerala Smart Travel Assistant</h3>
+                        <p class="small text-white-50 mb-0">Grounded in verified PostgreSQL records across all 14 Kerala districts — zero fabricated timings or fares.</p>
+                    </div>
+                    <a href="{% url 'recommendations:dashboard' %}" class="btn btn-outline-light btn-sm">AI Picks</a>
+                </div>
+            </div>
+
+            <div id="fullChatLog" class="p-4 bg-light" style="height: 440px; overflow-y: auto;">
+                {% for msg in chat_history %}
+                <div class="mb-3 d-flex {% if msg.sender == 'USER' %}justify-content-end{% else %}justify-content-start{% endif %}">
+                    <div class="p-3 rounded-3 small shadow-sm {% if msg.sender == 'USER' %}bg-success text-white{% else %}bg-white border text-dark{% endif %}" style="max-width: 80%; white-space: pre-line;">
+                        {{ msg.message }}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted py-4 small">
+                    Ask me about Wayanad, Kollam, nearby attractions, budget trips, opening hours, entry fees, or reaching Munnar from Kochi!
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="p-3 bg-white border-top">
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 quick-chat-prompt">Suggest some tourist places in Wayanad.</button>
+                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 quick-chat-prompt">What are the best tourist places in Kollam?</button>
+                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 quick-chat-prompt">How can I reach Munnar from Kochi?</button>
+                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 quick-chat-prompt">I have ₹5,000. Suggest a two-day Kerala trip.</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" id="fullChatGpsBtn"><i class="bi bi-crosshair me-1"></i>Nearby GPS</button>
+                </div>
+                <form id="fullChatForm" class="input-group">
+                    <input type="text" id="fullChatInput" class="form-control" placeholder="Ask about Kerala destinations, hours, fees, routes, or budgets...">
+                    <button type="submit" class="btn btn-kerala-primary px-4">Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const log = document.getElementById('fullChatLog');
+    const input = document.getElementById('fullChatInput');
+    const csrfToken = '{{ csrf_token }}';
+    log.scrollTop = log.scrollHeight;
+
+    function appendMsg(role, text, cards = []) {
+        const wrap = document.createElement('div');
+        wrap.className = `mb-3 d-flex ${role === 'USER' ? 'justify-content-end' : 'justify-content-start'}`;
+        const bubble = document.createElement('div');
+        bubble.className = `p-3 rounded-3 small shadow-sm ${role === 'USER' ? 'bg-success text-white' : 'bg-white border text-dark'}`;
+        bubble.style.maxWidth = '82%';
+        bubble.style.whiteSpace = 'pre-line';
+        bubble.textContent = text;
+        if (cards && cards.length > 0) {
+            cards.forEach(c => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'mt-2 p-2 rounded border bg-light';
+                cardDiv.innerHTML = `<strong>${c.name}</strong> <span class="badge bg-success-subtle text-success">${c.district}</span><br><small class="text-muted">${c.category}</small><div class="mt-1"><a href="${c.detail_url}" class="btn btn-sm btn-outline-success py-0 px-2 me-1">Details</a><a href="${c.map_url}" class="btn btn-sm btn-outline-primary py-0 px-2">Map</a></div>`;
+                bubble.appendChild(cardDiv);
+            });
+        }
+        wrap.appendChild(bubble);
+        log.appendChild(wrap);
+        log.scrollTop = log.scrollHeight;
+    }
+
+    async function sendChat(text, lat = null, lng = null) {
+        if (!text.trim()) return;
+        appendMsg('USER', text);
+        const res = await fetch("{% url 'recommendations:api_chat' %}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+            body: JSON.stringify({message: text, lat: lat, lng: lng}),
+        }).then(r => r.json());
+        appendMsg('ASSISTANT', res.reply || res.message || 'Error', res.cards || []);
+    }
+
+    document.getElementById('fullChatForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = input.value.trim();
+        input.value = '';
+        sendChat(val);
+    });
+
+    document.querySelectorAll('.quick-chat-prompt').forEach(btn => {
+        btn.addEventListener('click', () => sendChat(btn.textContent));
+    });
+
+    document.getElementById('fullChatGpsBtn').addEventListener('click', () => {
+        if (!navigator.geolocation) return sendChat('Which tourist places are near my current location?');
+        navigator.geolocation.getCurrentPosition(
+            p => sendChat('Which tourist places are near my current location?', p.coords.latitude, p.coords.longitude),
+            () => sendChat('Which tourist places are near my current location?')
+        );
+    });
+});
+</script>
+{% endblock %}

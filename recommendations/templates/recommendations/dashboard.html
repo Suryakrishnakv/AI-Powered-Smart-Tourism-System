@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommended for You | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%); color: #fff;">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2"><i class="bi bi-stars me-1"></i>AI Hybrid Recommendation Engine</span>
+                    <h1 class="font-heading fw-bold mb-1">Recommended for You</h1>
+                    <p class="mb-0 text-white-50 small">
+                        Origin: <strong class="text-white">{{ reco.origin.name }}</strong> &bull;
+                        Verified candidates evaluated: <strong class="text-white">{{ reco.total_candidates }}</strong>
+                        {% if reco.radius_relaxed %}<span class="badge bg-warning text-dark ms-2">Distance radius expanded to show Kerala matches</span>{% endif %}
+                    </p>
+                </div>
+                <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                    <a href="{% url 'recommendations:dashboard' %}?refresh=1" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</a>
+                    <a href="{% url 'recommendations:preferences' %}" class="btn btn-warning text-dark btn-sm fw-semibold"><i class="bi bi-sliders me-1"></i>Adjust Preferences</a>
+                    <a href="{% url 'destinations:kerala_map' %}?recommended=1" class="btn btn-light btn-sm fw-semibold text-success"><i class="bi bi-map me-1"></i>View on Map</a>
+                    <a href="{% url 'recommendations:trip_suggestor' %}" class="btn btn-outline-light btn-sm"><i class="bi bi-signpost-split me-1"></i>AI Trip Planner</a>
+                </div>
+            </div>
+        </div>
+
+        {% for sec_title, sec_items, sec_icon in sections_meta %}
+        <div class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="font-heading fw-bold mb-0"><i class="bi {{ sec_icon }} me-2"></i>{{ sec_title }}</h4>
+                {% if sec_title == 'Hidden Gems of Kerala' %}
+                    <small class="text-muted">Criteria: VERIFIED status + non-featured + complete metadata + low review count</small>
+                {% endif %}
+            </div>
+            <div class="row g-3">
+                {% for item in sec_items %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-column">
+                        <img src="{{ item.image_url }}" alt="{{ item.name }}" referrerpolicy="no-referrer" style="height: 150px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ item.fallback_image_url }}';">
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-success-subtle text-success">{{ item.district }}</span>
+                                <span class="badge {% if item.is_confirmed %}bg-primary-subtle text-primary{% else %}bg-warning text-dark{% endif %}">{{ item.verification_status }}</span>
+                            </div>
+                            <h6 class="fw-bold mb-1">{{ item.name }}</h6>
+                            <small class="text-muted mb-1">{{ item.category }} &bull; {{ item.distance_km }} km away</small>
+                            <p class="small text-secondary mb-2">{{ item.short_description|truncatechars:85 }}</p>
+                            <div class="p-2 rounded-2 bg-light border small mb-2" style="font-size:0.75rem;">
+                                <strong class="text-success d-block">Why recommended (Score {{ item.score }}):</strong>
+                                <span class="text-dark">{{ item.reason_text }}</span>
+                                <div class="text-muted mt-1">Entry: {{ item.entry_fee_label }}</div>
+                            </div>
+                            <div class="mt-auto">
+                                <div class="d-flex gap-1 mb-2">
+                                    <a href="{{ item.detail_url }}" class="btn btn-kerala-primary btn-sm flex-fill">Details</a>
+                                    <a href="{{ item.map_url }}" class="btn btn-outline-success btn-sm" title="View on Map"><i class="bi bi-map"></i></a>
+                                    <a href="{% url 'destinations:kerala_map' %}?place={{ item.slug }}&add_to_trip=1" class="btn btn-outline-primary btn-sm" title="Add to Trip">+ Trip</a>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 justify-content-between pt-2 border-top">
+                                    <button type="button" class="btn btn-sm py-0 px-1 {% if item.is_favorite %}btn-danger{% else %}btn-outline-danger{% endif %} fav-toggle-btn" data-dest-id="{{ item.id }}" title="Save to Favourites"><i class="bi bi-heart"></i></button>
+                                    <button type="button" class="btn btn-sm py-0 px-1 {% if 'INTERESTED' in item.user_feedback %}btn-success{% else %}btn-outline-success{% endif %} fb-btn" data-dest-id="{{ item.id }}" data-fb="INTERESTED" style="font-size:0.72rem;">Interested</button>
+                                    <button type="button" class="btn btn-sm py-0 px-1 {% if 'VISITED' in item.user_feedback %}btn-secondary{% else %}btn-outline-secondary{% endif %} fb-btn" data-dest-id="{{ item.id }}" data-fb="VISITED" style="font-size:0.72rem;">Visited</button>
+                                    <button type="button" class="btn btn-sm py-0 px-1 {% if 'NOT_INTERESTED' in item.user_feedback %}btn-dark{% else %}btn-outline-dark{% endif %} fb-btn" data-dest-id="{{ item.id }}" data-fb="NOT_INTERESTED" style="font-size:0.72rem;">Not Int.</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12"><div class="p-3 bg-white rounded-3 border text-muted small">No verified matches currently meet this section's criteria.</div></div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const csrfToken = '{{ csrf_token }}';
+document.querySelectorAll('.fb-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const res = await fetch("{% url 'recommendations:api_feedback' %}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+            body: JSON.stringify({destination_id: btn.dataset.destId, feedback_type: btn.dataset.fb}),
+        }).then(r => r.json());
+        if (res.status === 'success') {
+            btn.classList.toggle('btn-success', res.active && btn.dataset.fb === 'INTERESTED');
+            btn.classList.toggle('btn-outline-success', !res.active && btn.dataset.fb === 'INTERESTED');
+            btn.classList.toggle('btn-secondary', res.active && btn.dataset.fb === 'VISITED');
+            btn.classList.toggle('btn-outline-secondary', !res.active && btn.dataset.fb === 'VISITED');
+            btn.classList.toggle('btn-dark', res.active && btn.dataset.fb === 'NOT_INTERESTED');
+            btn.classList.toggle('btn-outline-dark', !res.active && btn.dataset.fb === 'NOT_INTERESTED');
+        }
+    });
+});
+document.querySelectorAll('.fav-toggle-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const res = await fetch("{% url 'destinations:api_toggle_favorite' %}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+            body: JSON.stringify({destination_id: btn.dataset.destId}),
+        }).then(r => r.json());
+        if (res.status === 'success') {
+            btn.classList.toggle('btn-danger', !!res.is_favorite);
+            btn.classList.toggle('btn-outline-danger', !res.is_favorite);
+        }
+    });
+});
+</script>
+{% endblock %}
