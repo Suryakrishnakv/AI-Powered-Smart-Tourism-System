@@ -134,6 +134,14 @@
                         <a class="nav-link" href="{% url 'destinations:kerala_map' %}"><i class="bi bi-map-fill text-success me-1"></i>Interactive Map</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{% url 'destinations:trips_dashboard' %}"><i class="bi bi-signpost-split-fill text-success me-1"></i>Trip Planner</a>
+                    </li>
+                    {% if user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'destinations:admin_map_manager' %}"><i class="bi bi-shield-check text-warning me-1"></i>Admin Map</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
                         <a class="nav-link" href="{% url 'core:home' %}#districts"><i class="bi bi-geo-alt me-1"></i>14 Districts</a>
                     </li>
                     <li class="nav-item">

@@ -74,9 +74,9 @@
                             Generate customized day-wise itineraries, calculate accurate expenses, and view verified transportation.
                         </p>
                     </div>
-                    <button class="btn btn-kerala-primary btn-sm w-100" onclick="alert('Trip Planning Module will be unlocked in Phase 8!');">
+                    <a href="{% url 'destinations:trip_create' %}" class="btn btn-kerala-primary btn-sm w-100">
                         <i class="bi bi-lightning-charge me-1"></i>Create New Trip
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -177,14 +177,35 @@
                 </div>
             </div>
 
-            <!-- My Trips Section (Placeholder) -->
+            <!-- My Trips Section -->
             <div class="col-lg-7">
                 <div class="p-4 bg-white rounded-4 border shadow-sm h-100">
                     <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
                         <h5 class="font-heading fw-bold mb-0">My Trips</h5>
-                        <span class="badge bg-secondary-subtle text-secondary">0 Saved Trips</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success-subtle text-success">{{ trips_count|default:0 }} Saved Trips</span>
+                            <a href="{% url 'destinations:trips_dashboard' %}" class="btn btn-outline-success btn-sm">Open Planner</a>
+                        </div>
                     </div>
 
+                    {% if saved_trips %}
+                    <div class="list-group list-group-flush mb-3">
+                        {% for trip in saved_trips %}
+                        <a href="{% url 'destinations:trip_detail' trip.id %}" class="list-group-item list-group-item-action px-2 py-3 rounded-2 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold text-dark">{{ trip.title }}</div>
+                                <small class="text-muted">
+                                    {{ trip.get_trip_status_display }} &bull; {{ trip.stops.count }} stops &bull; {{ trip.total_distance_km }} km
+                                </small>
+                            </div>
+                            <span class="badge bg-success bg-opacity-10 text-success">View <i class="bi bi-arrow-right ms-1"></i></span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    <a href="{% url 'destinations:trip_create' %}" class="btn btn-kerala-primary btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i>Plan Another Trip
+                    </a>
+                    {% else %}
                     <div class="text-center py-5">
                         <div class="d-inline-flex p-4 rounded-circle bg-light text-secondary mb-3 fs-1">
                             <i class="bi bi-backpack"></i>
@@ -193,10 +214,11 @@
                         <p class="text-muted small mb-4" style="max-width: 360px; margin: 0 auto;">
                             Once you plan your Kerala trips with the intelligent itinerary builder, your day-wise schedules and expenses will appear here.
                         </p>
-                        <button class="btn btn-kerala-primary btn-sm px-4" onclick="alert('Trip planning functionality will be unlocked in Phase 8!');">
+                        <a href="{% url 'destinations:trip_create' %}" class="btn btn-kerala-primary btn-sm px-4">
                             <i class="bi bi-plus-circle me-1"></i>Start Your First Plan
-                        </button>
+                        </a>
                     </div>
+                    {% endif %}
                 </div>
             </div>
         </div>

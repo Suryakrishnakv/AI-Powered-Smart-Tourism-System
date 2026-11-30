@@ -1,7 +1,12 @@
+import secrets
+from datetime import timedelta
 from django.db import models
+from django.db.models import Q, F
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.urls import reverse
+from django.utils import timezone
 from core.models import VerifiableDataModel
 
 
@@ -93,6 +98,18 @@ class Destination(VerifiableDataModel):
     safety_instructions = models.TextField(blank=True, verbose_name="Safety & Caution Instructions", help_text="Tide warnings, steep terrain, slippery trails, monsoon guidelines")
     permit_requirements = models.TextField(blank=True, verbose_name="Permit, Booking & Access Restrictions", help_text="Forest department permits, Hydel passes, advance online slots, seasonal closures")
     accessibility_info = models.CharField(max_length=255, blank=True, verbose_name="Accessibility Information", help_text="Wheelchair access, ramps, elevator status")
+    coordinate_source = models.CharField(max_length=150, blank=True, default="Kerala Tourism / OSM Survey", verbose_name="GPS Coordinate Source")
+    coordinate_precision = models.CharField(
+        max_length=30,
+        choices=[
+            ('EXACT_ENTRANCE', 'Exact Entrance / Visitor Gate'),
+            ('VIEWPOINT', 'Landmark / Viewpoint Pin'),
+            ('ESTIMATED_LOCALITY', 'Estimated Locality Center'),
+            ('BOUNDARY_SLIVER', 'Verified Coastal / Forest Boundary Edge'),
+        ],
+        default='EXACT_ENTRANCE',
+        verbose_name="Coordinate Precision"
+    )
     
     is_featured = models.BooleanField(default=False, verbose_name="Featured Destination")
 
@@ -101,6 +118,10 @@ class Destination(VerifiableDataModel):
         verbose_name = "Tourist Destination"
         verbose_name_plural = "Tourist Destinations"
         unique_together = ('name', 'district')
+        indexes = [
+            models.Index(fields=['district', 'verification_status']),
+            models.Index(fields=['category', 'verification_status']),
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.district.name})"
@@ -223,10 +244,26 @@ class DestinationImage(models.Model):
         return self.image_url
 
 
+def generate_share_token():
+    """Return a URL-safe cryptographic sharing token."""
+    return secrets.token_urlsafe(32)
+
+
 class SavedTrip(models.Model):
     """
-    Tourist-saved trip itinerary containing ordered destinations.
+    Tourist-saved multi-day Kerala trip itinerary with budgeting, optimization, and sharing support.
     """
+    class TripStatus(models.TextChoices):
+        DRAFT = 'DRAFT', 'Draft'
+        UPCOMING = 'UPCOMING', 'Upcoming'
+        COMPLETED = 'COMPLETED', 'Completed'
+
+    class TravelMode(models.TextChoices):
+        DRIVING = 'driving', 'Car / Cab (Driving)'
+        WALKING = 'walking', 'Walking'
+        CYCLING = 'cycling', 'Cycling'
+        TRANSIT = 'transit', 'Public Transit'
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -235,6 +272,56 @@ class SavedTrip(models.Model):
     )
     title = models.CharField(max_length=200, default="My Kerala Trip", verbose_name="Trip Title")
     notes = models.TextField(blank=True, verbose_name="Trip Notes")
+    starting_location_name = models.CharField(max_length=200, blank=True, default="Kochi (Ernakulam)", verbose_name="Starting Location")
+    starting_latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    starting_longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    destination_region = models.ForeignKey(
+        District,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='targeted_trips',
+        verbose_name="Primary Target District"
+    )
+    start_date = models.DateField(null=True, blank=True, verbose_name="Start Date")
+    end_date = models.DateField(null=True, blank=True, verbose_name="End Date")
+    number_of_travellers = models.PositiveIntegerField(
+        default=1,
+        validators=[MinValueValidator(1)],
+        verbose_name="Number of Travellers"
+    )
+    total_budget = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+        verbose_name="Total Trip Budget (INR)"
+    )
+    travel_preferences = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Comma-separated travel preferences (e.g. Nature, Photography, Heritage)",
+        verbose_name="Travel Preferences"
+    )
+    travel_mode = models.CharField(
+        max_length=20,
+        choices=TravelMode.choices,
+        default=TravelMode.DRIVING,
+        verbose_name="Preferred Travel Mode"
+    )
+    trip_status = models.CharField(
+        max_length=20,
+        choices=TripStatus.choices,
+        default=TripStatus.DRAFT,
+        verbose_name="Trip Lifecycle Status"
+    )
+    include_unverified = models.BooleanField(
+        default=False,
+        verbose_name="Include Unverified Destinations (With Warning)"
+    )
+    optimization_applied = models.BooleanField(default=False, verbose_name="Route Sequence Optimized")
+    original_distance_km = models.DecimalField(max_digits=8, decimal_places=2, default=0.0)
     total_distance_km = models.DecimalField(
         max_digits=8,
         decimal_places=2,
@@ -245,6 +332,11 @@ class SavedTrip(models.Model):
         default=0,
         verbose_name="Estimated Duration (Minutes)"
     )
+    estimated_transport_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    estimated_entry_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    estimated_permit_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    estimated_accommodation_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    estimated_other_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     is_public = models.BooleanField(default=False, verbose_name="Shared Publicly")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -253,25 +345,362 @@ class SavedTrip(models.Model):
         ordering = ['-created_at']
         verbose_name = "Saved Trip Itinerary"
         verbose_name_plural = "Saved Trip Itineraries"
+        indexes = [
+            models.Index(fields=['user', 'trip_status', '-created_at']),
+            models.Index(fields=['user', '-updated_at']),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(end_date__isnull=True) | Q(start_date__isnull=True) | Q(end_date__gte=F('start_date')),
+                name='savedtrip_end_date_gte_start_date',
+            ),
+            models.CheckConstraint(
+                condition=Q(number_of_travellers__gte=1),
+                name='savedtrip_positive_travellers',
+            ),
+            models.CheckConstraint(
+                condition=Q(total_budget__isnull=True) | Q(total_budget__gte=0),
+                name='savedtrip_non_negative_budget',
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValidationError({'end_date': 'End date cannot be earlier than start date.'})
+        if self.number_of_travellers is not None and self.number_of_travellers < 1:
+            raise ValidationError({'number_of_travellers': 'Number of travellers must be at least 1.'})
+        if self.total_budget is not None and self.total_budget < 0:
+            raise ValidationError({'total_budget': 'Total budget cannot be negative.'})
+
+    @property
+    def duration_days(self):
+        """Return number of days covered by start_date..end_date, defaulting to max stop day or 1."""
+        if self.start_date and self.end_date:
+            return max(1, (self.end_date - self.start_date).days + 1)
+        day_count = self.days.count()
+        return max(1, day_count)
+
+    @property
+    def preferences_list(self):
+        if not self.travel_preferences:
+            return []
+        return [p.strip() for p in self.travel_preferences.split(',') if p.strip()]
+
+    @property
+    def total_estimated_cost(self):
+        return (
+            (self.estimated_transport_cost or 0)
+            + (self.estimated_entry_cost or 0)
+            + (self.estimated_permit_cost or 0)
+            + (self.estimated_accommodation_cost or 0)
+            + (self.estimated_other_cost or 0)
+        )
 
     def __str__(self):
         return f"{self.title} - {self.user.username}"
 
 
+class TripDay(models.Model):
+    """
+    Day-wise schedule container belonging to a SavedTrip.
+    """
+    trip = models.ForeignKey(SavedTrip, on_delete=models.CASCADE, related_name='days')
+    day_number = models.PositiveIntegerField(default=1)
+    planned_date = models.DateField(null=True, blank=True)
+    start_location_name = models.CharField(max_length=200, blank=True)
+    overnight_area = models.CharField(max_length=200, blank=True)
+    distance_km = models.DecimalField(max_digits=8, decimal_places=2, default=0.0)
+    travel_duration_min = models.IntegerField(default=0)
+    estimated_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    route_geometry_json = models.JSONField(default=dict, blank=True)
+    summary_notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['day_number']
+        unique_together = ('trip', 'day_number')
+        verbose_name = "Trip Day"
+        verbose_name_plural = "Trip Days"
+
+    def __str__(self):
+        return f"{self.trip.title} - Day {self.day_number}"
+
+
 class SavedTripStop(models.Model):
     """
-    Ordered stop within a SavedTrip.
+    Ordered stop within a SavedTrip, linked optionally to a specific TripDay.
     """
     trip = models.ForeignKey(SavedTrip, on_delete=models.CASCADE, related_name='stops')
+    trip_day = models.ForeignKey(TripDay, on_delete=models.SET_NULL, null=True, blank=True, related_name='stops')
     destination = models.ForeignKey(Destination, on_delete=models.CASCADE, related_name='trip_stops')
-    stop_order = models.PositiveIntegerField(default=1, verbose_name="Stop Order")
+    day_number = models.PositiveIntegerField(default=1, verbose_name="Planned Day")
+    day_stop_order = models.PositiveIntegerField(default=1, verbose_name="Order Within Day")
+    stop_order = models.PositiveIntegerField(default=1, verbose_name="Overall Stop Order")
+    planned_arrival_time = models.TimeField(null=True, blank=True)
+    planned_departure_time = models.TimeField(null=True, blank=True)
+    visit_duration_min = models.PositiveIntegerField(default=90)
+    leg_distance_km = models.DecimalField(max_digits=8, decimal_places=2, default=0.0)
+    leg_duration_min = models.IntegerField(default=0)
+    schedule_warning = models.TextField(blank=True)
     custom_notes = models.CharField(max_length=255, blank=True)
 
     class Meta:
-        ordering = ['stop_order']
+        ordering = ['day_number', 'day_stop_order', 'stop_order']
         unique_together = ('trip', 'stop_order')
+        indexes = [
+            models.Index(fields=['trip', 'day_number', 'stop_order']),
+        ]
+        constraints = [
+            models.UniqueConstraint(fields=['trip', 'destination'], name='unique_trip_destination_once'),
+        ]
         verbose_name = "Trip Stop"
         verbose_name_plural = "Trip Stops"
 
     def __str__(self):
-        return f"Stop {self.stop_order}: {self.destination.name}"
+        return f"Day {self.day_number} Stop {self.stop_order}: {self.destination.name}"
+
+
+class DestinationOperatingSchedule(models.Model):
+    """
+    Structured visiting schedule, closures, and audit tracking for a Kerala destination.
+    """
+    destination = models.OneToOneField(Destination, on_delete=models.CASCADE, related_name='operating_schedule')
+    opening_time = models.TimeField(null=True, blank=True)
+    closing_time = models.TimeField(null=True, blank=True)
+    last_entry_time = models.TimeField(null=True, blank=True)
+    weekly_closed_days = models.CharField(
+        max_length=50,
+        blank=True,
+        help_text="Comma-separated 3-letter weekdays when closed, e.g. MON or WED,FRI"
+    )
+    recommended_duration_min = models.PositiveIntegerField(default=90)
+    seasonal_notes = models.CharField(max_length=255, blank=True)
+    is_temporarily_closed = models.BooleanField(default=False)
+    closure_notice = models.TextField(blank=True)
+    source_url = models.URLField(max_length=500, blank=True)
+    is_verified = models.BooleanField(default=False)
+    last_verified_date = models.DateField(null=True, blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='updated_schedules'
+    )
+    change_log = models.TextField(blank=True, help_text="Audit trail of admin schedule modifications")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Destination Operating Schedule"
+        verbose_name_plural = "Destination Operating Schedules"
+
+    def closed_weekday_indices(self):
+        """Return Python weekday integers (0=Mon .. 6=Sun) listed in weekly_closed_days."""
+        day_map = {'MON': 0, 'TUE': 1, 'WED': 2, 'THU': 3, 'FRI': 4, 'SAT': 5, 'SUN': 6}
+        indices = set()
+        for part in (self.weekly_closed_days or '').upper().split(','):
+            code = part.strip()[:3]
+            if code in day_map:
+                indices.add(day_map[code])
+        return indices
+
+    def __str__(self):
+        status = 'Verified' if self.is_verified else 'Unverified'
+        return f"Schedule: {self.destination.name} ({status})"
+
+
+class DestinationPermit(models.Model):
+    """
+    Official entry permit / online slot requirement metadata for forest and controlled sites.
+    """
+    class RequirementStatus(models.TextChoices):
+        YES = 'YES', 'Yes - Permit / Advance Pass Required'
+        NO = 'NO', 'No Special Permit Required'
+        UNKNOWN = 'UNKNOWN', 'Permit Requirement Unknown'
+
+    class FeeStatus(models.TextChoices):
+        CONFIRMED = 'CONFIRMED', 'Confirmed Official Fee'
+        ESTIMATED = 'ESTIMATED', 'Estimated Fee'
+        UNKNOWN = 'UNKNOWN', 'Fee Not Available'
+
+    destination = models.OneToOneField(Destination, on_delete=models.CASCADE, related_name='permit_detail')
+    permit_required = models.CharField(max_length=15, choices=RequirementStatus.choices, default=RequirementStatus.UNKNOWN)
+    permit_name = models.CharField(max_length=200, blank=True)
+    issuing_authority = models.CharField(max_length=200, blank=True)
+    booking_website = models.URLField(max_length=500, blank=True)
+    booking_instructions = models.TextField(blank=True)
+    required_documents = models.CharField(max_length=255, blank=True)
+    permit_fee = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    fee_status = models.CharField(max_length=15, choices=FeeStatus.choices, default=FeeStatus.UNKNOWN)
+    requires_advance_booking = models.BooleanField(default=False)
+    last_verified_date = models.DateField(null=True, blank=True)
+    source_url = models.URLField(max_length=500, blank=True)
+
+    class Meta:
+        verbose_name = "Destination Permit Detail"
+        verbose_name_plural = "Destination Permit Details"
+
+    def __str__(self):
+        return f"Permit ({self.permit_required}): {self.destination.name}"
+
+
+class DestinationEntryFee(models.Model):
+    """
+    Structured entry ticket and activity fee breakdown for trip cost summarization.
+    """
+    class FeeStatus(models.TextChoices):
+        CONFIRMED = 'CONFIRMED', 'Confirmed Official Fee'
+        ESTIMATED = 'ESTIMATED', 'Estimated Fee'
+        UNKNOWN = 'UNKNOWN', 'Fee Not Available'
+
+    destination = models.OneToOneField(Destination, on_delete=models.CASCADE, related_name='fee_detail')
+    adult_fee = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    child_fee = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    foreigner_fee = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    activity_fee_estimate = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    activity_charges_note = models.CharField(max_length=255, blank=True)
+    fee_status = models.CharField(max_length=15, choices=FeeStatus.choices, default=FeeStatus.UNKNOWN)
+    fee_notes = models.TextField(blank=True)
+    last_verified_date = models.DateField(null=True, blank=True)
+    source_url = models.URLField(max_length=500, blank=True)
+
+    class Meta:
+        verbose_name = "Destination Entry Fee"
+        verbose_name_plural = "Destination Entry Fees"
+
+    def __str__(self):
+        return f"Entry Fee ({self.fee_status}): {self.destination.name}"
+
+
+class TripShare(models.Model):
+    """
+    Tokenized read-only public sharing configuration for a SavedTrip.
+    Never exposes private tourist user emails, credentials, or phone numbers.
+    """
+    trip = models.OneToOneField(SavedTrip, on_delete=models.CASCADE, related_name='share_link')
+    token = models.CharField(max_length=96, unique=True, default=generate_share_token, db_index=True)
+    is_active = models.BooleanField(default=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Trip Share Link"
+        verbose_name_plural = "Trip Share Links"
+
+    def is_valid_now(self):
+        if not self.is_active or self.revoked_at is not None:
+            return False
+        if self.expires_at and timezone.now() > self.expires_at:
+            return False
+        return True
+
+    def __str__(self):
+        return f"Share ({'Active' if self.is_valid_now() else 'Inactive'}): {self.trip.title}"
+
+
+class FavoriteDestination(models.Model):
+    """
+    Tourist bookmarked / saved favourite Kerala destinations.
+    """
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='favorite_destinations')
+    destination = models.ForeignKey(Destination, on_delete=models.CASCADE, related_name='favorited_by')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'destination')
+        ordering = ['-created_at']
+        verbose_name = "Favourite Destination"
+        verbose_name_plural = "Favourite Destinations"
+
+    def __str__(self):
+        return f"{self.user.username} ♥ {self.destination.name}"
+
+
+class MapApiCache(models.Model):
+    """
+    Persistent response cache for routing (OSRM / Google Routes) and place discovery queries.
+    Prevents excessive public/paid API requests.
+    """
+    cache_key = models.CharField(max_length=128, unique=True, db_index=True)
+    provider = models.CharField(max_length=30, default='osrm')
+    endpoint_type = models.CharField(max_length=40, default='route')
+    payload_json = models.JSONField(default=dict)
+    expires_at = models.DateTimeField(db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Map API Cache Entry"
+        verbose_name_plural = "Map API Cache Entries"
+
+    @classmethod
+    def get_cached(cls, cache_key):
+        entry = cls.objects.filter(cache_key=cache_key, expires_at__gt=timezone.now()).first()
+        return entry.payload_json if entry else None
+
+    @classmethod
+    def set_cached(cls, cache_key, provider, endpoint_type, payload, ttl_minutes=360):
+        cls.objects.update_or_create(
+            cache_key=cache_key,
+            defaults={
+                'provider': provider,
+                'endpoint_type': endpoint_type,
+                'payload_json': payload,
+                'expires_at': timezone.now() + timedelta(minutes=ttl_minutes),
+            },
+        )
+
+
+class TransportHub(VerifiableDataModel):
+    """
+    Verified Kerala transport gateways (Airports, Railway Stations, KSRTC/Private Bus Terminals,
+    Ferry Jetties, and Kochi Water Metro Terminals).
+    """
+    class HubType(models.TextChoices):
+        AIRPORT = 'AIRPORT', 'Airport'
+        RAILWAY = 'RAILWAY', 'Railway Station'
+        KSRTC_BUS = 'KSRTC_BUS', 'KSRTC Bus Stand'
+        PRIVATE_BUS = 'PRIVATE_BUS', 'Private Bus Terminal'
+        FERRY_JETTY = 'FERRY_JETTY', 'Ferry / Boat Jetty'
+        WATER_METRO = 'WATER_METRO', 'Water Metro Terminal'
+
+    name = models.CharField(max_length=200)
+    district = models.ForeignKey(District, on_delete=models.CASCADE, related_name='transport_hubs')
+    hub_type = models.CharField(max_length=20, choices=HubType.choices, db_index=True)
+    code = models.CharField(max_length=20, blank=True, help_text="IATA/IRCTC station code if applicable")
+    address = models.CharField(max_length=255, blank=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6)
+
+    class Meta:
+        ordering = ['district__name', 'hub_type', 'name']
+        unique_together = ('name', 'district', 'hub_type')
+        indexes = [models.Index(fields=['hub_type', 'district'])]
+        verbose_name = "Transport Hub"
+        verbose_name_plural = "Transport Hubs"
+
+    def __str__(self):
+        return f"{self.name} ({self.get_hub_type_display()}, {self.district.name})"
+
+
+class CoordinateAuditLog(models.Model):
+    """
+    Immutable staff audit log for destination GPS coordinate modifications.
+    """
+    destination = models.ForeignKey(Destination, on_delete=models.CASCADE, related_name='coordinate_audits')
+    changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    old_latitude = models.DecimalField(max_digits=9, decimal_places=6)
+    old_longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    new_latitude = models.DecimalField(max_digits=9, decimal_places=6)
+    new_longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    reason = models.CharField(max_length=255)
+    source = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "Coordinate Audit Log"
+        verbose_name_plural = "Coordinate Audit Logs"
+
+    def __str__(self):
+        return f"{self.destination.name} ({self.old_latitude},{self.old_longitude} -> {self.new_latitude},{self.new_longitude})"

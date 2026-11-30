@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ trip.title }} | Smart Trip Itinerary{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<style>
+    #tripInteractiveMap {
+        height: 440px;
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid #cbd5e1;
+        z-index: 1;
+    }
+    .day-pill-btn.active {
+        background-color: #0b6e4f !important;
+        color: #fff !important;
+        border-color: #0b6e4f !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <!-- Header & Quick Actions -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill">{{ trip.get_trip_status_display }}</span>
+                        <span class="badge bg-light text-dark border">{{ trip.duration_days }} Day(s)</span>
+                        <span class="badge bg-light text-dark border">{{ trip.number_of_travellers }} Traveller(s)</span>
+                        <span class="badge bg-light text-dark border">{{ trip.get_travel_mode_display }}</span>
+                        {% if trip.include_unverified %}
+                            <span class="badge bg-warning text-dark">Includes Unverified Places</span>
+                        {% endif %}
+                    </div>
+                    <h1 class="font-heading fw-bold mb-1">{{ trip.title }}</h1>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>Start: <strong>{{ trip.starting_location_name|default:"Kochi" }}</strong>
+                        {% if trip.start_date and trip.end_date %}
+                            &bull; <i class="bi bi-calendar3 ms-2 me-1"></i>{{ trip.start_date|date:"d M Y" }} – {{ trip.end_date|date:"d M Y" }}
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'destinations:trip_edit' trip.id %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+                    <a href="{% url 'destinations:trip_print' trip.id %}" target="_blank" class="btn btn-outline-dark btn-sm"><i class="bi bi-printer me-1"></i>Print HTML</a>
+                    <a href="{% url 'destinations:trip_pdf' trip.id %}" class="btn btn-kerala-outline btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+                    <a href="{% url 'destinations:trips_dashboard' %}" class="btn btn-light btn-sm border">All Trips</a>
+                </div>
+            </div>
+
+            <!-- Route Comparison Bar -->
+            <div class="row g-3 mt-3 pt-3 border-top">
+                <div class="col-md-3 col-6">
+                    <small class="text-muted d-block">Optimized Road Distance</small>
+                    <strong class="fs-5 text-success">{{ trip.total_distance_km }} km</strong>
+                    {% if distance_saved_km > 0 %}
+                        <span class="badge bg-success-subtle text-success ms-1">Saved ~{{ distance_saved_km }} km vs unoptimized</span>
+                    {% endif %}
+                </div>
+                <div class="col-md-3 col-6">
+                    <small class="text-muted d-block">Est. Total Drive Time</small>
+                    <strong class="fs-5 text-dark">{{ trip.estimated_duration_min }} mins</strong>
+                    <small class="d-block text-muted" style="font-size:0.72rem;">Non-live-traffic estimate</small>
+                </div>
+                <div class="col-md-3 col-6">
+                    <small class="text-muted d-block">Total Estimated Cost</small>
+                    <strong class="fs-5 text-primary">₹{{ expenses.total_estimated_cost }}</strong>
+                    <small class="d-block text-muted" style="font-size:0.72rem;">₹{{ expenses.cost_per_traveller }} / traveller</small>
+                </div>
+                <div class="col-md-3 col-6">
+                    <small class="text-muted d-block">Budget Check</small>
+                    {% if expenses.total_budget %}
+                        {% if expenses.budget_exceeded %}
+                            <strong class="fs-6 text-danger">Exceeded by ₹{{ expenses.budget_remaining|stringformat:"s"|cut:"-" }}</strong>
+                        {% else %}
+                            <strong class="fs-6 text-success">₹{{ expenses.budget_remaining }} remaining</strong>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-muted small">No budget limit entered</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Interactive Trip Map + Day-wise Itinerary & Manual Controls -->
+            <div class="col-lg-8">
+                <!-- Interactive Multi-Day Trip Map -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h5 class="font-heading fw-bold mb-0"><i class="bi bi-map-fill text-success me-2"></i>Interactive Multi-Day Trip Map</h5>
+                        <div class="d-flex flex-wrap gap-1" id="tripMapControls">
+                            <button type="button" class="btn btn-sm btn-outline-success day-pill-btn active" data-day="all">Show All Days</button>
+                            {% for d in days %}
+                                <button type="button" class="btn btn-sm btn-outline-success day-pill-btn" data-day="{{ d.day_number }}">Day {{ d.day_number }}</button>
+                            {% endfor %}
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="fitTripRouteBtn">Fit Route</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="resetTripMapBtn">Reset</button>
+                        </div>
+                    </div>
+                    <div id="tripInteractiveMap"></div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mt-2 small text-muted">
+                        <span>Numbered markers are color-coded by Day. Route lines represent road-network geometry.</span>
+                        <span>Actual travel times depend on weather, ghat gradients, and traffic.</span>
+                    </div>
+                </div>
+
+                <!-- Day-Wise Schedule & Manual Reorder Controls -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h5 class="font-heading fw-bold mb-0"><i class="bi bi-calendar2-week text-success me-2"></i>Day-Wise Schedule & Manual Editor</h5>
+                        <div class="d-flex gap-2">
+                            <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="optimize_per_day">
+                                <button class="btn btn-outline-success btn-sm"><i class="bi bi-magic me-1"></i>Optimize Each Day</button>
+                            </form>
+                            <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="optimize_all">
+                                <button class="btn btn-kerala-primary btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Regenerate Full Trip</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    {% for day in days %}
+                    <div class="border rounded-4 p-3 mb-3 bg-light bg-opacity-50">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-success">
+                                    Day {{ day.day_number }}{% if day.planned_date %} &mdash; {{ day.planned_date|date:"l, d M Y" }}{% endif %}
+                                </h6>
+                                <small class="text-muted">Start: {{ day.start_location_name|default:"Kochi" }} &bull; Overnight Area: {{ day.overnight_area|default:"TBD" }}</small>
+                            </div>
+                            <span class="badge bg-white text-dark border">{{ day.distance_km }} km &bull; {{ day.travel_duration_min }} min drive</span>
+                        </div>
+
+                        {% for stop in day.stops.all %}
+                        <div class="bg-white rounded-3 border p-3 mb-2">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                <div>
+                                    <span class="badge bg-success me-1">Stop {{ stop.day_stop_order }}</span>
+                                    <a href="{{ stop.destination.get_absolute_url }}" class="fw-bold text-dark text-decoration-none">{{ stop.destination.name }}</a>
+                                    <span class="badge bg-light text-secondary border ms-1">{{ stop.destination.district.name }}</span>
+                                    <span class="badge {% if stop.destination.verification_status == 'VERIFIED' %}bg-success-subtle text-success{% else %}bg-warning text-dark{% endif %} ms-1">{{ stop.destination.verification_status }}</span>
+                                    <div class="small text-muted mt-1">
+                                        <i class="bi bi-clock me-1"></i>Planned:
+                                        {% if stop.planned_arrival_time %}{{ stop.planned_arrival_time|time:"g:i A" }} – {{ stop.planned_departure_time|time:"g:i A" }}{% else %}Flexible{% endif %}
+                                        ({{ stop.visit_duration_min }} mins)
+                                        &bull; Travel leg: {{ stop.leg_distance_km }} km ({{ stop.leg_duration_min }} mins)
+                                    </div>
+                                    {% if stop.schedule_warning %}
+                                        <div class="alert alert-warning py-1 px-2 mt-2 mb-0 small">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ stop.schedule_warning }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Manual Controls -->
+                                <div class="d-flex flex-wrap align-items-center gap-1">
+                                    <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="move_up">
+                                        <input type="hidden" name="stop_id" value="{{ stop.id }}">
+                                        <button class="btn btn-outline-secondary btn-sm py-0 px-2" title="Move Earlier"><i class="bi bi-arrow-up"></i></button>
+                                    </form>
+                                    <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="move_down">
+                                        <input type="hidden" name="stop_id" value="{{ stop.id }}">
+                                        <button class="btn btn-outline-secondary btn-sm py-0 px-2" title="Move Later"><i class="bi bi-arrow-down"></i></button>
+                                    </form>
+                                    <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="d-inline-flex gap-1">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="move_day">
+                                        <input type="hidden" name="stop_id" value="{{ stop.id }}">
+                                        <select name="target_day" class="form-select form-select-sm py-0" style="width: 92px;" onchange="this.form.submit()">
+                                            {% for d_opt in days %}
+                                            <option value="{{ d_opt.day_number }}" {% if d_opt.day_number == day.day_number %}selected{% endif %}>Day {{ d_opt.day_number }}</option>
+                                            {% endfor %}
+                                            <option value="{{ days|length|add:1 }}">+ Day {{ days|length|add:1 }}</option>
+                                        </select>
+                                    </form>
+                                    <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="remove_stop">
+                                        <input type="hidden" name="stop_id" value="{{ stop.id }}">
+                                        <button class="btn btn-outline-danger btn-sm py-0 px-2" title="Remove"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted small mb-0">No stops assigned to this day yet.</p>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+
+                    <!-- Quick Add Stop & Update Origin / Stay -->
+                    <div class="row g-3 mt-2 pt-3 border-top">
+                        <div class="col-md-6">
+                            <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="p-3 bg-light rounded-3 border">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="add_stop">
+                                <label class="form-label small fw-bold">Add Another Verified Destination</label>
+                                <div class="d-flex gap-2">
+                                    <select name="destination_id" class="form-select form-select-sm">
+                                        {% for d in available_to_add %}
+                                        <option value="{{ d.id }}">{{ d.name }} ({{ d.district.name }})</option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="number" name="target_day" value="1" min="1" max="14" class="form-control form-control-sm" style="width: 70px;" title="Day">
+                                    <button class="btn btn-kerala-primary btn-sm">Add</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="p-3 bg-light rounded-3 border">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update_logistics">
+                                <label class="form-label small fw-bold">Update Starting Point / Stay Estimate (₹)</label>
+                                <div class="d-flex gap-2">
+                                    <input type="text" name="starting_location_name" value="{{ trip.starting_location_name }}" class="form-control form-control-sm" placeholder="Start city">
+                                    <input type="number" name="estimated_accommodation_cost" value="{{ trip.estimated_accommodation_cost }}" min="0" step="100" class="form-control form-control-sm" style="width: 110px;">
+                                    <button class="btn btn-outline-success btn-sm">Update</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Permit & Entry Fee Checklist -->
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="font-heading fw-bold mb-3"><i class="bi bi-file-earmark-check text-success me-2"></i>Permit & Entry Fee Checklist</h5>
+                    <div class="d-flex flex-wrap gap-2 mb-3 small">
+                        <span class="badge bg-warning text-dark">Permits Required: {{ expenses.permits_required_count }}</span>
+                        <span class="badge bg-danger-subtle text-danger">Advance Booking Sites: {{ expenses.advance_booking_count }}</span>
+                        <span class="badge bg-success-subtle text-success">Confirmed Entry Fees: ₹{{ expenses.confirmed_entry_total }}</span>
+                        <span class="badge bg-info-subtle text-info-emphasis">Estimated Fees: ₹{{ expenses.estimated_entry_total }}</span>
+                        <span class="badge bg-secondary-subtle text-secondary">Unknown Fees: {{ expenses.unknown_fee_count }} spot(s)</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Destination</th>
+                                    <th>Permit Status</th>
+                                    <th>Issuing Authority & Docs</th>
+                                    <th>Entry Fee</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in expenses.checklist %}
+                                <tr>
+                                    <td><strong>Day {{ item.day_number }}:</strong> {{ item.destination_name }}</td>
+                                    <td>
+                                        {% if item.permit_required == 'YES' %}
+                                            <span class="badge bg-warning text-dark">Yes{% if item.requires_advance_booking %} (Advance Slot){% endif %}</span>
+                                        {% elif item.permit_required == 'NO' %}
+                                            <span class="badge bg-success-subtle text-success">No Special Permit</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary">Unknown</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div>{{ item.issuing_authority|default:"Standard Entry" }}</div>
+                                        {% if item.required_documents %}<small class="text-muted">Docs: {{ item.required_documents }}</small>{% endif %}
+                                        {% if item.booking_website %}<br><a href="{{ item.booking_website }}" target="_blank" rel="noopener" class="text-success">Official Portal</a>{% endif %}
+                                    </td>
+                                    <td>
+                                        <div>{{ item.entry_fee_text }}</div>
+                                        <span class="badge {% if item.fee_status == 'CONFIRMED' %}bg-success-subtle text-success{% elif item.fee_status == 'ESTIMATED' %}bg-info-subtle text-info-emphasis{% else %}bg-secondary-subtle text-secondary{% endif %}">{{ item.fee_status }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Expense Summary + Share Link Controls -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="font-heading fw-bold mb-3"><i class="bi bi-wallet2 text-success me-2"></i>Trip Expense Summary</h5>
+                    <ul class="list-group list-group-flush small mb-3">
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Transport Estimate</span>
+                            <strong>₹{{ expenses.transport_cost }}</strong>
+                        </li>
+                        <li class="list-group-item px-0 text-muted" style="font-size:0.75rem;">{{ expenses.transport_note }}</li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Confirmed Entry Fees</span>
+                            <strong class="text-success">₹{{ expenses.confirmed_entry_total }}</strong>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Estimated Entry Fees</span>
+                            <strong class="text-info-emphasis">₹{{ expenses.estimated_entry_total }}</strong>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Known Permits & Activities</span>
+                            <strong>₹{{ expenses.permit_charges_known|add:expenses.activity_charges_known }}</strong>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Accommodation Budget</span>
+                            <strong>{% if expenses.accommodation_cost > 0 %}₹{{ expenses.accommodation_cost }}{% else %}<span class="text-muted">Not entered</span>{% endif %}</strong>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between bg-light rounded-2 px-2 mt-2">
+                            <span class="fw-bold">Estimated Total</span>
+                            <strong class="text-primary fs-6">₹{{ expenses.total_estimated_cost }}</strong>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>Per Traveller ({{ expenses.travellers }})</span>
+                            <strong>₹{{ expenses.cost_per_traveller }}</strong>
+                        </li>
+                    </ul>
+                    {% if expenses.budget_exceeded %}
+                    <div class="alert alert-danger small mb-0">
+                        <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                        <strong>Budget Exceeded:</strong> Estimated cost exceeds your ₹{{ expenses.total_budget }} budget.
+                    </div>
+                    {% elif expenses.total_budget %}
+                    <div class="alert alert-success small mb-0">
+                        <strong>Within Budget:</strong> ₹{{ expenses.budget_remaining }} remaining out of ₹{{ expenses.total_budget }}.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Shareable Read-Only Link -->
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="font-heading fw-bold mb-2"><i class="bi bi-share-fill text-success me-2"></i>Shareable Read-Only Link</h5>
+                    <p class="small text-muted mb-3">Share your itinerary without exposing your personal profile, email, phone number, or edit access.</p>
+                    {% if share_is_valid %}
+                        <div class="input-group input-group-sm mb-2">
+                            <input type="text" class="form-control" id="shareUrlBox" readonly value="{{ share_url }}">
+                            <button class="btn btn-outline-success" type="button" onclick="navigator.clipboard.writeText(document.getElementById('shareUrlBox').value);">Copy</button>
+                        </div>
+                        {% if share_obj.expires_at %}
+                            <small class="text-muted d-block mb-2">Expires: {{ share_obj.expires_at|date:"d M Y H:i" }}</small>
+                        {% endif %}
+                        <div class="d-flex gap-2">
+                            <a href="{{ share_url }}" target="_blank" class="btn btn-kerala-outline btn-sm flex-grow-1">Preview Public Link</a>
+                            <form method="post" action="{% url 'destinations:trip_share_manage' trip.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="revoke">
+                                <button class="btn btn-outline-danger btn-sm">Revoke</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <form method="post" action="{% url 'destinations:trip_share_manage' trip.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="create">
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Optional Expiry (Days)</label>
+                                <input type="number" name="expiry_days" min="1" max="365" class="form-control form-control-sm" placeholder="Leave blank for no expiry">
+                            </div>
+                            <button class="btn btn-kerala-primary btn-sm w-100"><i class="bi bi-link-45deg me-1"></i>Generate Read-Only Share Link</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{ trip_map_json|json_script:"trip-map-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const tripData = JSON.parse(document.getElementById('trip-map-data').textContent);
+    const dayColors = ['#0b6e4f', '#0284c7', '#7c3aed', '#d97706', '#db2777', '#0f766e'];
+
+    const map = L.map('tripInteractiveMap', { center: [10.0, 76.5], zoom: 8 });
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const routeGroup = L.featureGroup().addTo(map);
+
+    function drawDays(selectedDay) {
+        routeGroup.clearLayers();
+        const origin = tripData.starting_location;
+        if (origin && origin.lat && origin.lng) {
+            const startIcon = L.divIcon({
+                className: 'start-pin',
+                html: `<div style="background:#1e293b;color:#fff;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700;border:2px solid #fff;white-space:nowrap;">Start</div>`,
+                iconAnchor: [20, 12]
+            });
+            L.marker([origin.lat, origin.lng], { icon: startIcon }).bindPopup(`<strong>Start:</strong> ${origin.name}`).addTo(routeGroup);
+        }
+
+        tripData.days.forEach(day => {
+            if (selectedDay !== 'all' && String(day.day_number) !== String(selectedDay)) return;
+            const color = dayColors[(day.day_number - 1) % dayColors.length];
+
+            if (day.geometry && day.geometry.coordinates && day.geometry.coordinates.length >= 2) {
+                const latLngs = day.geometry.coordinates.map(c => [c[1], c[0]]);
+                L.polyline(latLngs, { color: color, weight: 4, opacity: 0.88 }).addTo(routeGroup);
+            }
+
+            day.stops.forEach(stop => {
+                const pinIcon = L.divIcon({
+                    className: 'day-stop-pin',
+                    html: `<div style="background:${color};color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);">${day.day_number}.${stop.day_stop_order}</div>`,
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 14]
+                });
+                const warnHtml = stop.schedule_warning ? `<div class="text-danger small mt-1"><strong>Alert:</strong> ${stop.schedule_warning}</div>` : '';
+                const m = L.marker([stop.lat, stop.lng], { icon: pinIcon }).addTo(routeGroup);
+                m.bindPopup(`
+                    <div style="min-width:210px;">
+                        <img src="${stop.image_url}" alt="${stop.name}" style="width:100%;height:90px;object-fit:cover;border-radius:6px;margin-bottom:5px;" onerror="this.onerror=null;this.src='${stop.fallback_image_url}';">
+                        <span class="badge" style="background:${color};color:#fff;">Day ${day.day_number} Stop ${stop.day_stop_order}</span>
+                        <h6 class="fw-bold mt-1 mb-0">${stop.name}</h6>
+                        <small class="text-muted">${stop.district} &bull; ${stop.category}</small>
+                        <div class="small mt-1">Arrival: ${stop.arrival} (${stop.visit_duration_min}m)</div>
+                        ${warnHtml}
+                        <a href="${stop.detail_url}" class="btn btn-sm btn-outline-success w-100 mt-2">View Destination Details</a>
+                    </div>
+                `);
+            });
+        });
+
+        if (routeGroup.getLayers().length > 0) {
+            map.fitBounds(routeGroup.getBounds(), { padding: [35, 35] });
+        }
+    }
+
+    document.querySelectorAll('.day-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.day-pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            drawDays(btn.dataset.day);
+        });
+    });
+
+    document.getElementById('fitTripRouteBtn').addEventListener('click', () => {
+        if (routeGroup.getLayers().length > 0) map.fitBounds(routeGroup.getBounds(), { padding: [35, 35] });
+    });
+    document.getElementById('resetTripMapBtn').addEventListener('click', () => {
+        map.setView([9.85, 76.60], 8);
+    });
+
+    drawDays('all');
+});
+</script>
+{% endblock %}

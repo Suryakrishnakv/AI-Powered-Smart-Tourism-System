@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if trip %}Edit {{ trip.title }}{% else %}Create Smart Trip{% endif %} | Kerala Smart Tourism{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dest-select-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        background: #fff;
+        overflow: hidden;
+    }
+    .dest-select-card.selected {
+        border-color: #0b6e4f;
+        box-shadow: 0 0 0 2px rgba(11, 110, 79, 0.2);
+        background: #f7faf8;
+    }
+    .dest-select-card img {
+        width: 100%;
+        height: 135px;
+        object-fit: cover;
+    }
+    .selected-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #e6f4ef;
+        color: #074732;
+        border: 1px solid #b7e1d1;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="font-heading fw-bold mb-1">{% if trip %}Edit Trip & Destinations{% else %}Create Smart Multi-Day Kerala Trip{% endif %}</h2>
+                <p class="text-muted small mb-0">Select verified destinations below and let the optimizer distribute days, avoid closures, and minimize backtracking.</p>
+            </div>
+            <a href="{% url 'destinations:trips_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back to My Trips</a>
+        </div>
+
+        <form method="post" id="tripPlannerForm">
+            {% csrf_token %}
+            <div class="row g-4">
+                <!-- Left Configuration Panel -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 sticky-lg-top" style="top: 84px;">
+                        <h5 class="fw-bold font-heading mb-3"><i class="bi bi-sliders text-success me-2"></i>1. Trip Parameters</h5>
+
+                        <div class="mb-3">
+                            <label for="titleInput" class="form-label small fw-bold">Trip Name</label>
+                            <input type="text" id="titleInput" name="title" class="form-control" required value="{{ trip.title|default:'' }}" placeholder="e.g. Munnar & Kochi Nature Escape">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="startLocInput" class="form-label small fw-bold">Starting Location</label>
+                            <input type="text" id="startLocInput" name="starting_location_name" list="keralaCityOptions" class="form-control" required value="{{ trip.starting_location_name|default:'Kochi (Ernakulam)' }}">
+                            <datalist id="keralaCityOptions">
+                                {% for city in starting_cities %}<option value="{{ city }}">{% endfor %}
+                            </datalist>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="startDateInput" class="form-label small fw-bold">Start Date</label>
+                                <input type="date" id="startDateInput" name="start_date" class="form-control" value="{{ trip.start_date|date:'Y-m-d'|default:'' }}">
+                            </div>
+                            <div class="col-6">
+                                <label for="endDateInput" class="form-label small fw-bold">End Date</label>
+                                <input type="date" id="endDateInput" name="end_date" class="form-control" value="{{ trip.end_date|date:'Y-m-d'|default:'' }}">
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="travellersInput" class="form-label small fw-bold">Travellers</label>
+                                <input type="number" id="travellersInput" name="number_of_travellers" min="1" class="form-control" required value="{{ trip.number_of_travellers|default:2 }}">
+                            </div>
+                            <div class="col-6">
+                                <label for="budgetInput" class="form-label small fw-bold">Total Budget (₹)</label>
+                                <input type="number" id="budgetInput" name="total_budget" min="0" step="100" class="form-control" value="{{ trip.total_budget|default:'' }}" placeholder="10000">
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="accommInput" class="form-label small fw-bold">Stay Budget (₹ Opt.)</label>
+                                <input type="number" id="accommInput" name="estimated_accommodation_cost" min="0" step="100" class="form-control" value="{{ trip.estimated_accommodation_cost|default:0 }}">
+                            </div>
+                            <div class="col-6">
+                                <label for="modeSelect" class="form-label small fw-bold">Travel Mode</label>
+                                <select id="modeSelect" name="travel_mode" class="form-select">
+                                    <option value="driving" {% if not trip or trip.travel_mode == 'driving' %}selected{% endif %}>Driving</option>
+                                    <option value="transit" {% if trip.travel_mode == 'transit' %}selected{% endif %}>Public Transit</option>
+                                    <option value="cycling" {% if trip.travel_mode == 'cycling' %}selected{% endif %}>Cycling</option>
+                                    <option value="walking" {% if trip.travel_mode == 'walking' %}selected{% endif %}>Walking</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="regionSelect" class="form-label small fw-bold">Primary Region</label>
+                                <select id="regionSelect" name="destination_region" class="form-select">
+                                    <option value="">Multi-District Kerala</option>
+                                    {% for d in districts %}
+                                    <option value="{{ d.id }}" {% if trip.destination_region_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label for="statusSelect" class="form-label small fw-bold">Trip Status</label>
+                                <select id="statusSelect" name="trip_status" class="form-select">
+                                    <option value="UPCOMING" {% if not trip or trip.trip_status == 'UPCOMING' %}selected{% endif %}>Upcoming</option>
+                                    <option value="DRAFT" {% if trip.trip_status == 'DRAFT' %}selected{% endif %}>Draft</option>
+                                    <option value="COMPLETED" {% if trip.trip_status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold d-block">Travel Preferences</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for pref in preference_choices %}
+                                <label class="btn btn-outline-success btn-sm py-1 px-2">
+                                    <input type="checkbox" name="travel_preferences" value="{{ pref }}" class="form-check-input me-1" {% if pref in selected_prefs %}checked{% endif %}>{{ pref }}
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="optimizeRouteCheck" name="optimize_route" checked>
+                            <label class="form-check-label small fw-semibold" for="optimizeRouteCheck">Auto-optimize route order & reduce backtracking</label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="includeUnverifiedCheck" name="include_unverified" {% if trip.include_unverified %}checked{% endif %}>
+                            <label class="form-check-label small text-warning-emphasis" for="includeUnverifiedCheck">
+                                Allow PENDING/EXPIRED places (with verification warnings)
+                            </label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notesInput" class="form-label small fw-bold">Notes (Optional)</label>
+                            <textarea id="notesInput" name="notes" rows="2" class="form-control">{{ trip.notes|default:'' }}</textarea>
+                        </div>
+
+                        <!-- Selected Destinations Summary & Hidden Inputs -->
+                        <div class="p-3 bg-light rounded-3 border mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-bold text-dark">Selected Destinations</span>
+                                <span class="badge bg-success" id="selectedCountBadge">0 selected</span>
+                            </div>
+                            <div id="selectedChipsContainer" class="d-flex flex-wrap gap-1">
+                                <span class="text-muted small">Click "Add to Trip" on destination cards.</span>
+                            </div>
+                            <div id="selectedHiddenInputs"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-kerala-primary w-100 fw-semibold">
+                            <i class="bi bi-stars me-1"></i>{% if trip %}Update & Regenerate Itinerary{% else %}Generate Smart Itinerary{% endif %}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Destination Selection Browser -->
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+                        <h5 class="fw-bold font-heading mb-3"><i class="bi bi-compass text-success me-2"></i>2. Select Verified Kerala Destinations</h5>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-5">
+                                <input type="text" id="destSearchBox" class="form-control form-control-sm" placeholder="Search name, locality, activity...">
+                            </div>
+                            <div class="col-md-4">
+                                <select id="destDistrictFilter" class="form-select form-select-sm">
+                                    <option value="">All 14 Districts</option>
+                                    {% for d in districts %}<option value="{{ d.slug }}">{{ d.name }}</option>{% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="destCategoryFilter" class="form-select form-select-sm">
+                                    <option value="">All Categories</option>
+                                    {% for c in categories %}<option value="{{ c.slug }}">{{ c.name }}</option>{% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 10 Interest Filter Pills -->
+                        <div class="d-flex flex-wrap gap-1 mb-2" id="interestFilterBar">
+                            <button type="button" class="btn btn-success btn-sm py-0 px-2 interest-btn active" data-interest="">All Interests</button>
+                            {% for item in interest_filters %}
+                            <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 interest-btn" data-interest="{{ item.slug }}">{{ item.label }}</button>
+                            {% endfor %}
+                        </div>
+                        <small class="text-muted" id="catalogCounter">Showing verified destinations</small>
+                    </div>
+
+                    <div class="row g-3" id="destinationCardsGrid"></div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+{{ candidates_json|json_script:"candidates-data" }}
+{{ selected_ids_json|json_script:"selected-ids-data" }}
+{{ interest_filters|json_script:"interest-filters-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const candidates = JSON.parse(document.getElementById('candidates-data').textContent);
+    const interestRules = JSON.parse(document.getElementById('interest-filters-data').textContent);
+    const selectedIds = new Set(JSON.parse(document.getElementById('selected-ids-data').textContent));
+    let activeInterest = '';
+
+    const grid = document.getElementById('destinationCardsGrid');
+    const chipsBox = document.getElementById('selectedChipsContainer');
+    const hiddenBox = document.getElementById('selectedHiddenInputs');
+    const countBadge = document.getElementById('selectedCountBadge');
+    const catalogCounter = document.getElementById('catalogCounter');
+    const includeUnverifiedCheck = document.getElementById('includeUnverifiedCheck');
+
+    function renderSelected() {
+        countBadge.textContent = `${selectedIds.size} selected`;
+        hiddenBox.innerHTML = '';
+        if (selectedIds.size === 0) {
+            chipsBox.innerHTML = '<span class="text-muted small">Click "Add to Trip" on destination cards.</span>';
+            return;
+        }
+        chipsBox.innerHTML = '';
+        selectedIds.forEach(id => {
+            const d = candidates.find(x => x.id === id);
+            if (!d) return;
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'destination_ids';
+            inp.value = id;
+            hiddenBox.appendChild(inp);
+
+            const chip = document.createElement('span');
+            chip.className = 'selected-chip';
+            chip.innerHTML = `${d.name} <button type="button" class="btn-close" style="font-size:0.65rem;" aria-label="Remove"></button>`;
+            chip.querySelector('button').onclick = () => {
+                selectedIds.delete(id);
+                renderSelected();
+                renderCatalog();
+            };
+            chipsBox.appendChild(chip);
+        });
+    }
+
+    function matchesInterest(d) {
+        if (!activeInterest) return true;
+        const rule = interestRules.find(r => r.slug === activeInterest);
+        if (!rule) return true;
+        if (rule.category_slugs.includes(d.category_slug)) return true;
+        const blob = `${d.name} ${d.short_description} ${d.activities}`.toLowerCase();
+        return rule.keywords.some(kw => blob.includes(kw));
+    }
+
+    function renderCatalog() {
+        const q = document.getElementById('destSearchBox').value.trim().toLowerCase();
+        const distSlug = document.getElementById('destDistrictFilter').value;
+        const catSlug = document.getElementById('destCategoryFilter').value;
+        const allowUnverified = includeUnverifiedCheck.checked;
+
+        const filtered = candidates.filter(d => {
+            if (!allowUnverified && !d.is_confirmed) return false;
+            if (distSlug && d.district_slug !== distSlug) return false;
+            if (catSlug && d.category_slug !== catSlug) return false;
+            if (!matchesInterest(d)) return false;
+            if (q) {
+                const hay = `${d.name} ${d.district} ${d.locality} ${d.category} ${d.activities}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+
+        catalogCounter.textContent = `Showing ${Math.min(filtered.length, 60)} of ${filtered.length} matching destination(s)`;
+        grid.innerHTML = '';
+
+        filtered.slice(0, 60).forEach(d => {
+            const isSel = selectedIds.has(d.id);
+            const col = document.createElement('div');
+            col.className = 'col-md-6';
+            const badgeCls = d.is_confirmed ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis';
+            col.innerHTML = `
+                <div class="dest-select-card h-100 d-flex flex-column ${isSel ? 'selected' : ''}">
+                    <img src="${d.image_url}" alt="${d.name}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${d.fallback_image_url}';">
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
+                            <span class="badge bg-light text-dark border text-truncate">${d.district}</span>
+                            <span class="badge ${badgeCls}">${d.verification_status}</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">${d.name}</h6>
+                        <small class="text-muted d-block mb-1">${d.category} &bull; ${d.locality}</small>
+                        <p class="small text-secondary mb-2 flex-grow-1">${d.short_description.slice(0, 95)}...</p>
+                        ${d.weekly_closing_day ? `<small class="text-danger d-block mb-2"><i class="bi bi-door-closed me-1"></i>${d.weekly_closing_day}</small>` : ''}
+                        <button type="button" class="btn btn-sm ${isSel ? 'btn-danger' : 'btn-kerala-primary'} w-100 toggle-btn">
+                            ${isSel ? '<i class="bi bi-x-circle me-1"></i>Remove from Trip' : '<i class="bi bi-plus-circle me-1"></i>Add to Trip'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            col.querySelector('.toggle-btn').onclick = () => {
+                if (selectedIds.has(d.id)) {
+                    selectedIds.delete(d.id);
+                } else {
+                    selectedIds.add(d.id);
+                }
+                renderSelected();
+                renderCatalog();
+            };
+            grid.appendChild(col);
+        });
+    }
+
+    document.getElementById('destSearchBox').addEventListener('input', renderCatalog);
+    document.getElementById('destDistrictFilter').addEventListener('change', renderCatalog);
+    document.getElementById('destCategoryFilter').addEventListener('change', renderCatalog);
+    includeUnverifiedCheck.addEventListener('change', renderCatalog);
+
+    document.querySelectorAll('.interest-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.interest-btn').forEach(b => {
+                b.classList.remove('btn-success', 'active');
+                b.classList.add('btn-outline-success');
+            });
+            btn.classList.remove('btn-outline-success');
+            btn.classList.add('btn-success', 'active');
+            activeInterest = btn.dataset.interest;
+            renderCatalog();
+        });
+    });
+
+    renderSelected();
+    renderCatalog();
+});
+</script>
+{% endblock %}

@@ -73,10 +73,17 @@ def logout_view(request):
 
 @login_required(login_url='accounts:login')
 def dashboard_view(request):
-    """Protected Tourist Dashboard."""
+    """Protected Tourist Dashboard with live SavedTrips and Favourites summary."""
+    from destinations.models import FavoriteDestination, SavedTrip
     profile, _ = TouristProfile.objects.get_or_create(user=request.user)
+    saved_trips = SavedTrip.objects.filter(user=request.user).prefetch_related('stops').order_by('-updated_at')[:5]
+    trips_count = SavedTrip.objects.filter(user=request.user).count()
+    favorites_count = FavoriteDestination.objects.filter(user=request.user).count()
     return render(request, 'accounts/dashboard.html', {
         'profile': profile,
+        'saved_trips': saved_trips,
+        'trips_count': trips_count,
+        'favorites_count': favorites_count,
     })
 
 

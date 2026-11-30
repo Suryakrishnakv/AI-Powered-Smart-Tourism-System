@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ trip.title }} | Printable Itinerary</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print { .no-print { display: none !important; } }
+        body { background: #fff; color: #1e293b; font-family: system-ui, -apple-system, sans-serif; }
+    </style>
+</head>
+<body class="py-4">
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            {% if is_shared_view %}
+                <span class="badge bg-success mb-1">Read-Only Shared Kerala Itinerary</span>
+            {% else %}
+                <span class="badge bg-success mb-1">Printable Trip Itinerary</span>
+            {% endif %}
+            <h1 class="h2 fw-bold mb-1">{{ trip.title }}</h1>
+            <p class="text-muted mb-0">
+                Start: {{ trip.starting_location_name|default:"Kochi" }} &bull;
+                {% if trip.start_date and trip.end_date %}{{ trip.start_date|date:"d M Y" }} – {{ trip.end_date|date:"d M Y" }} &bull; {% endif %}
+                {{ trip.number_of_travellers }} Traveller(s) &bull;
+                Total Road Distance: {{ trip.total_distance_km }} km ({{ trip.estimated_duration_min }} mins drive est.)
+            </p>
+        </div>
+        <div class="no-print d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-success btn-sm">Print Itinerary</button>
+            {% if not is_shared_view %}
+            <a href="{% url 'destinations:trip_pdf' trip.id %}" class="btn btn-outline-success btn-sm">Download PDF</a>
+            <a href="{% url 'destinations:trip_detail' trip.id %}" class="btn btn-outline-secondary btn-sm">Back to Trip</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% for day in days %}
+    <div class="card mb-3">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <strong>Day {{ day.day_number }}{% if day.planned_date %} ({{ day.planned_date|date:"D, d M Y" }}){% endif %}</strong>
+            <span class="small text-muted">{{ day.distance_km }} km &bull; {{ day.travel_duration_min }} min &bull; Overnight: {{ day.overnight_area }}</span>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Destination (District)</th>
+                        <th>Time Window</th>
+                        <th>Leg</th>
+                        <th>Operating / Permit Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stop in day.stops.all %}
+                    <tr>
+                        <td>{{ stop.day_stop_order }}</td>
+                        <td><strong>{{ stop.destination.name }}</strong><br><small class="text-muted">{{ stop.destination.district.name }}</small></td>
+                        <td>{% if stop.planned_arrival_time %}{{ stop.planned_arrival_time|time:"g:i A" }} – {{ stop.planned_departure_time|time:"g:i A" }}{% else %}{{ stop.visit_duration_min }}m{% endif %}</td>
+                        <td>{{ stop.leg_distance_km }} km</td>
+                        <td class="small">{% if stop.schedule_warning %}<span class="text-danger">{{ stop.schedule_warning }}</span>{% else %}Schedule verified{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-7">
+            <div class="card p-3 h-100">
+                <h6 class="fw-bold">Permit & Entry Fee Checklist</h6>
+                <ul class="small mb-0">
+                    {% for item in expenses.checklist %}
+                    <li class="mb-1"><strong>{{ item.destination_name }}:</strong> Permit={{ item.permit_required }} | Fee: {{ item.entry_fee_text }} ({{ item.fee_status }})</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card p-3 h-100">
+                <h6 class="fw-bold">Expense Summary & Support</h6>
+                <div class="small">
+                    <div>Transport Estimate: ₹{{ expenses.transport_cost }}</div>
+                    <div>Confirmed Entry Fees: ₹{{ expenses.confirmed_entry_total }}</div>
+                    <div>Estimated Entry Fees: ₹{{ expenses.estimated_entry_total }}</div>
+                    <div>Permits & Activities: ₹{{ expenses.permit_charges_known|add:expenses.activity_charges_known }}</div>
+                    <div>Stay Budget: {% if expenses.accommodation_cost > 0 %}₹{{ expenses.accommodation_cost }}{% else %}Not included{% endif %}</div>
+                    <hr class="my-2">
+                    <div class="fw-bold">Total Estimated Cost: ₹{{ expenses.total_estimated_cost }} (₹{{ expenses.cost_per_traveller }}/person)</div>
+                    <hr class="my-2">
+                    <div class="text-muted">Kerala Emergency: <strong>112</strong> &bull; Kerala Tourism Helpline: <strong>1800-425-4747</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

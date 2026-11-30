@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block title %}My Trips & Planner | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill mb-2">
+                    <i class="bi bi-signpost-split-fill me-1"></i>Phase 2 Smart Multi-Day Planner
+                </span>
+                <h1 class="font-heading fw-bold mb-1">My Kerala Trips Dashboard</h1>
+                <p class="text-muted mb-0">Manage your upcoming, draft, and completed itineraries, permits, expenses, and routes.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'destinations:kerala_map' %}" class="btn btn-kerala-outline">
+                    <i class="bi bi-map me-1"></i>Interactive Map
+                </a>
+                <a href="{% url 'destinations:trip_create' %}" class="btn btn-kerala-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Create New Trip
+                </a>
+            </div>
+        </div>
+
+        <!-- Summary KPI Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted">Upcoming Trips</small>
+                    <h3 class="fw-bold text-success mb-0">{{ upcoming_trips|length }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted">Draft Plans</small>
+                    <h3 class="fw-bold text-warning-emphasis mb-0">{{ draft_trips|length }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted">Completed Trips</small>
+                    <h3 class="fw-bold text-primary mb-0">{{ completed_trips|length }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted">Saved Favourites</small>
+                    <h3 class="fw-bold text-danger mb-0">{{ favorites|length }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-pills mb-4 gap-2" id="tripsTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-upcoming" type="button">
+                    Upcoming ({{ upcoming_trips|length }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-draft" type="button">
+                    Drafts ({{ draft_trips|length }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-completed" type="button">
+                    Completed ({{ completed_trips|length }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-favorites" type="button">
+                    <i class="bi bi-heart-fill text-danger me-1"></i>Favourites ({{ favorites|length }})
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            {% for pane_id, trip_group, is_active, empty_label in "" %}
+            {% endfor %}
+
+            <!-- Upcoming Pane -->
+            <div class="tab-pane fade show active" id="tab-upcoming">
+                <div class="row g-4">
+                    {% for trip in upcoming_trips %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-success-subtle text-success">{{ trip.get_trip_status_display }}</span>
+                                <small class="text-muted">{{ trip.duration_days }} Day(s)</small>
+                            </div>
+                            <h5 class="fw-bold font-heading mb-1">{{ trip.title }}</h5>
+                            <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i>From {{ trip.starting_location_name|default:"Kochi" }}</p>
+                            <div class="small text-secondary mb-3">
+                                {% if trip.start_date and trip.end_date %}
+                                    <div><i class="bi bi-calendar3 me-1"></i>{{ trip.start_date|date:"d M Y" }} – {{ trip.end_date|date:"d M Y" }}</div>
+                                {% endif %}
+                                <div><i class="bi bi-pin-map me-1"></i>{{ trip.stops.count }} destinations &bull; {{ trip.total_distance_km }} km &bull; {{ trip.number_of_travellers }} traveller(s)</div>
+                                {% if trip.total_budget %}
+                                    <div><i class="bi bi-wallet2 me-1"></i>Budget: ₹{{ trip.total_budget }} | Est: ₹{{ trip.total_estimated_cost }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="mt-auto d-flex flex-wrap gap-2">
+                                <a href="{% url 'destinations:trip_detail' trip.id %}" class="btn btn-kerala-primary btn-sm flex-grow-1">Open Itinerary</a>
+                                <a href="{% url 'destinations:trip_edit' trip.id %}" class="btn btn-outline-secondary btn-sm" title="Edit Trip"><i class="bi bi-pencil"></i></a>
+                                <form method="post" action="{% url 'destinations:trip_clone' trip.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-primary btn-sm" title="Duplicate Trip"><i class="bi bi-copy"></i></button>
+                                </form>
+                                <form method="post" action="{% url 'destinations:trip_delete' trip.id %}" onsubmit="return confirm('Delete {{ trip.title|escapejs }}?');" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-danger btn-sm" title="Delete Trip"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="p-5 bg-white rounded-4 border text-center">
+                            <i class="bi bi-compass fs-1 text-success opacity-50 d-block mb-2"></i>
+                            <h5 class="fw-bold">No Upcoming Trips Planned</h5>
+                            <p class="text-muted small mb-3">Select verified Kerala attractions and generate a smart multi-day itinerary in seconds.</p>
+                            <a href="{% url 'destinations:trip_create' %}" class="btn btn-kerala-primary btn-sm">Plan Your First Trip</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Draft Pane -->
+            <div class="tab-pane fade" id="tab-draft">
+                <div class="row g-4">
+                    {% for trip in draft_trips %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-warning-subtle text-warning-emphasis">{{ trip.get_trip_status_display }}</span>
+                                <small class="text-muted">{{ trip.duration_days }} Day(s)</small>
+                            </div>
+                            <h5 class="fw-bold font-heading mb-1">{{ trip.title }}</h5>
+                            <p class="small text-muted mb-3">{{ trip.stops.count }} destinations &bull; {{ trip.total_distance_km }} km</p>
+                            <div class="mt-auto d-flex flex-wrap gap-2">
+                                <a href="{% url 'destinations:trip_detail' trip.id %}" class="btn btn-kerala-primary btn-sm flex-grow-1">Resume Plan</a>
+                                <a href="{% url 'destinations:trip_edit' trip.id %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i></a>
+                                <form method="post" action="{% url 'destinations:trip_clone' trip.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-primary btn-sm"><i class="bi bi-copy"></i></button>
+                                </form>
+                                <form method="post" action="{% url 'destinations:trip_delete' trip.id %}" onsubmit="return confirm('Delete {{ trip.title|escapejs }}?');" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12"><div class="p-4 bg-white rounded-4 border text-center text-muted">No draft trips saved.</div></div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Completed Pane -->
+            <div class="tab-pane fade" id="tab-completed">
+                <div class="row g-4">
+                    {% for trip in completed_trips %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-primary-subtle text-primary">{{ trip.get_trip_status_display }}</span>
+                                <small class="text-muted">{{ trip.duration_days }} Day(s)</small>
+                            </div>
+                            <h5 class="fw-bold font-heading mb-1">{{ trip.title }}</h5>
+                            <p class="small text-muted mb-3">{{ trip.stops.count }} destinations &bull; {{ trip.total_distance_km }} km</p>
+                            <div class="mt-auto d-flex flex-wrap gap-2">
+                                <a href="{% url 'destinations:trip_detail' trip.id %}" class="btn btn-kerala-outline btn-sm flex-grow-1">View Summary</a>
+                                <form method="post" action="{% url 'destinations:trip_clone' trip.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-primary btn-sm" title="Duplicate"><i class="bi bi-copy"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12"><div class="p-4 bg-white rounded-4 border text-center text-muted">No completed trips recorded yet.</div></div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Favourites Pane -->
+            <div class="tab-pane fade" id="tab-favorites">
+                <div class="row g-4">
+                    {% for fav in favorites %}
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                            <img src="{{ fav.destination.display_image_url }}" alt="{{ fav.destination.name }}" referrerpolicy="no-referrer" style="height: 150px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ fav.destination.fallback_image_url }}';">
+                            <div class="card-body">
+                                <span class="badge bg-success bg-opacity-10 text-success mb-1">{{ fav.destination.district.name }}</span>
+                                <h6 class="fw-bold mb-1">{{ fav.destination.name }}</h6>
+                                <a href="{{ fav.destination.get_absolute_url }}" class="btn btn-outline-success btn-sm w-100 mt-2">View Destination</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12"><div class="p-4 bg-white rounded-4 border text-center text-muted">No favourite destinations bookmarked yet. Save places from the Interactive Map!</div></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

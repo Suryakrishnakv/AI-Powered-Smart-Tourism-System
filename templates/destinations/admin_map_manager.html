@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Map Management | Kerala Smart Tourism{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<style>
+    #adminReviewMap {
+        height: 540px;
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        z-index: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container-fluid px-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h2 class="font-heading fw-bold mb-1">Admin Map & Coordinate Quality Workspace</h2>
+                <p class="small text-muted mb-0">Inspect markers, audit duplicates/boundary overlaps, and adjust coordinates with mandatory audit logging. (Verification status is never auto-promoted.)</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/admin/destinations/destination/audit-report/" class="btn btn-outline-success btn-sm">Full Audit Dashboard</a>
+                <a href="{% url 'destinations:kerala_map' %}" class="btn btn-kerala-outline btn-sm">Public Map</a>
+            </div>
+        </div>
+
+        <!-- Audit KPIs -->
+        <div class="row g-2 mb-3">
+            <div class="col-md-2 col-6"><div class="p-2 bg-white border rounded-3"><small class="text-muted d-block">Verified</small><strong class="text-success">{{ kpis.verified }}</strong></div></div>
+            <div class="col-md-2 col-6"><div class="p-2 bg-white border rounded-3"><small class="text-muted d-block">Pending</small><strong class="text-warning-emphasis">{{ kpis.pending }}</strong></div></div>
+            <div class="col-md-2 col-6"><div class="p-2 bg-white border rounded-3"><small class="text-muted d-block">Expired</small><strong class="text-danger">{{ kpis.expired }}</strong></div></div>
+            <div class="col-md-2 col-6"><div class="p-2 bg-white border rounded-3"><small class="text-muted d-block">Dup. Coords</small><strong>{{ kpis.exact_duplicate_coords }}</strong></div></div>
+            <div class="col-md-2 col-6"><div class="p-2 bg-white border rounded-3"><small class="text-muted d-block">Out-of-Polygon</small><strong>{{ kpis.out_of_district_gps }}</strong></div></div>
+            <div class="col-md-2 col-6"><div class="p-2 bg-white border rounded-3"><small class="text-muted d-block">Missing Coords</small><strong>{{ kpis.missing_gps }}</strong></div></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-3">
+                            <select id="admDistFilter" class="form-select form-select-sm">
+                                <option value="">All 14 Districts</option>
+                                {% for d in districts %}<option value="{{ d.slug }}">{{ d.name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="admCatFilter" class="form-select form-select-sm">
+                                <option value="">All Categories</option>
+                                {% for c in categories %}<option value="{{ c.slug }}">{{ c.name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="admStatusFilter" class="form-select form-select-sm">
+                                <option value="">All Statuses</option>
+                                <option value="VERIFIED">VERIFIED</option>
+                                <option value="PENDING">PENDING</option>
+                                <option value="EXPIRED">EXPIRED</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="admIssueFilter" class="form-select form-select-sm">
+                                <option value="all">All Markers</option>
+                                <option value="issues_only">Only Flagged GPS Issues</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="adminReviewMap"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+                    <h5 class="fw-bold font-heading mb-3">Edit Selected Marker GPS</h5>
+                    <div id="admNoSelection" class="small text-muted">Click any destination marker on the map to inspect or update its coordinates. Click the map while editing to preview new coordinates.</div>
+                    <form id="admCoordForm" class="d-none">
+                        <input type="hidden" id="admDestId">
+                        <div class="mb-2">
+                            <strong id="admDestName" class="d-block"></strong>
+                            <small id="admDestMeta" class="text-muted"></small>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Latitude</label>
+                                <input type="number" step="0.000001" id="admLatInput" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Longitude</label>
+                                <input type="number" step="0.000001" id="admLngInput" class="form-control form-control-sm" required>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Coordinate Source</label>
+                            <input type="text" id="admSourceInput" class="form-control form-control-sm" placeholder="e.g. Official GIS / Field Check">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Precision</label>
+                            <select id="admPrecisionSelect" class="form-select form-select-sm">
+                                <option value="EXACT_ENTRANCE">Exact Entrance / Visitor Gate</option>
+                                <option value="VIEWPOINT">Landmark / Viewpoint Pin</option>
+                                <option value="ESTIMATED_LOCALITY">Estimated Locality Center</option>
+                                <option value="BOUNDARY_SLIVER">Verified Boundary Edge</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Audit Reason (Required)</label>
+                            <input type="text" id="admReasonInput" class="form-control form-control-sm" required placeholder="Why coordinates are being updated">
+                        </div>
+                        <div id="admSaveAlert" class="alert d-none small py-2"></div>
+                        <button type="submit" class="btn btn-kerala-primary btn-sm w-100">Save Audited Coordinate Update</button>
+                    </form>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-3">
+                    <h6 class="fw-bold mb-2">Recent Coordinate Audit Trail</h6>
+                    <div style="max-height: 210px; overflow-y: auto;">
+                        {% for log in recent_logs %}
+                        <div class="border-bottom py-2 small">
+                            <strong>{{ log.destination.name }}</strong>
+                            <div class="text-muted">{{ log.old_latitude }},{{ log.old_longitude }} &rarr; {{ log.new_latitude }},{{ log.new_longitude }}</div>
+                            <div class="text-secondary">{{ log.reason }} &bull; {{ log.created_at|date:"d M H:i" }}</div>
+                        </div>
+                        {% empty %}
+                        <p class="small text-muted mb-0">No staff edits logged yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{ markers_json|json_script:"admin-markers-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const markers = JSON.parse(document.getElementById('admin-markers-data').textContent);
+    const csrfToken = '{{ csrf_token }}';
+    const map = L.map('adminReviewMap', { center: [9.85, 76.6], zoom: 8 });
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri'
+    }).addTo(map);
+
+    const layerGroup = L.layerGroup().addTo(map);
+    let activeMarker = null;
+
+    function selectItem(item) {
+        activeMarker = item;
+        document.getElementById('admNoSelection').classList.add('d-none');
+        document.getElementById('admCoordForm').classList.remove('d-none');
+        document.getElementById('admDestId').value = item.id;
+        document.getElementById('admDestName').textContent = item.name;
+        document.getElementById('admDestMeta').textContent = `${item.district} | ${item.verification_status}`;
+        document.getElementById('admLatInput').value = item.lat;
+        document.getElementById('admLngInput').value = item.lng;
+        document.getElementById('admSourceInput').value = item.coordinate_source || '';
+        document.getElementById('admPrecisionSelect').value = item.coordinate_precision || 'EXACT_ENTRANCE';
+        document.getElementById('admSaveAlert').classList.add('d-none');
+    }
+
+    function renderMarkers() {
+        layerGroup.clearLayers();
+        const dist = document.getElementById('admDistFilter').value;
+        const cat = document.getElementById('admCatFilter').value;
+        const status = document.getElementById('admStatusFilter').value;
+        const issue = document.getElementById('admIssueFilter').value;
+
+        markers.forEach(m => {
+            if (dist && m.district_slug !== dist) return;
+            if (cat && m.category_slug !== cat) return;
+            if (status && m.verification_status !== status) return;
+            if (issue === 'issues_only' && (!m.issues || m.issues.length === 0)) return;
+
+            const color = (m.issues && m.issues.length > 0) ? '#dc2626' : (m.verification_status === 'VERIFIED' ? '#0b6e4f' : '#d97706');
+            const cm = L.circleMarker([m.lat, m.lng], {
+                radius: 7,
+                color: '#fff',
+                weight: 1.5,
+                fillColor: color,
+                fillOpacity: 0.9,
+            }).addTo(layerGroup);
+            cm.bindTooltip(`${m.name} (${m.verification_status})`);
+            cm.on('click', () => selectItem(m));
+        });
+    }
+
+    map.on('click', e => {
+        if (!activeMarker) return;
+        document.getElementById('admLatInput').value = e.latlng.lat.toFixed(6);
+        document.getElementById('admLngInput').value = e.latlng.lng.toFixed(6);
+    });
+
+    document.getElementById('admCoordForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const alertBox = document.getElementById('admSaveAlert');
+        const payload = {
+            destination_id: document.getElementById('admDestId').value,
+            latitude: document.getElementById('admLatInput').value,
+            longitude: document.getElementById('admLngInput').value,
+            coordinate_source: document.getElementById('admSourceInput').value,
+            coordinate_precision: document.getElementById('admPrecisionSelect').value,
+            reason: document.getElementById('admReasonInput').value,
+        };
+        const resp = await fetch("{% url 'destinations:admin_update_coords' %}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify(payload),
+        });
+        const res = await resp.json();
+        alertBox.className = resp.ok ? 'alert alert-success small py-2' : 'alert alert-danger small py-2';
+        alertBox.textContent = res.message;
+        alertBox.classList.remove('d-none');
+        if (resp.ok && activeMarker) {
+            activeMarker.lat = res.latitude;
+            activeMarker.lng = res.longitude;
+            renderMarkers();
+        }
+    });
+
+    ['admDistFilter', 'admCatFilter', 'admStatusFilter', 'admIssueFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderMarkers);
+    });
+
+    renderMarkers();
+});
+</script>
+{% endblock %}

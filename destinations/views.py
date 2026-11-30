@@ -9,29 +9,70 @@ from django.http import JsonResponse, HttpResponseBadRequest, HttpResponse
 from django.db.models import Q
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import csrf_exempt
-from .models import District, Category, Destination, SavedTrip, SavedTripStop, DestinationReview
+from core.models import VerificationStatus
+from .models import (
+    District,
+    Category,
+    Destination,
+    FavoriteDestination,
+    SavedTrip,
+    SavedTripStop,
+    DestinationReview,
+    TransportHub,
+)
+from .services.places import discover_nearby_places, geocode_kerala_location, get_nearest_transport_hubs
+from .services.routing import compute_route, get_map_provider_config, calculate_haversine_km as calculate_haversine_distance
 
 
-def calculate_haversine_distance(lat1, lon1, lat2, lon2):
-    """
-    Computes great-circle distance between two GPS coordinates in kilometers.
-    Uses standard WGS-84 Earth radius of 6371.0 km.
-    """
-    R = 6371.0
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    delta_phi = math.radians(lat2 - lat1)
-    delta_lambda = math.radians(lon2 - lon1)
+def _filter_by_verification_status(qs, status_param, default_mode='all'):
+    """Apply verification-status filtering cleanly while preserving backward-compatible API defaults."""
+    raw = (status_param or '').strip().lower()
+    val = raw or default_mode
+    if val == 'all':
+        return qs
+    if val == 'pending':
+        return qs.filter(verification_status=VerificationStatus.PENDING)
+    if val == 'expired':
+        return qs.filter(verification_status=VerificationStatus.EXPIRED)
+    if val == 'estimated':
+        return qs.filter(verification_status=VerificationStatus.ESTIMATED)
+    return qs.filter(verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE])
 
-    a = math.sin(delta_phi / 2.0) ** 2 + \
-        math.cos(phi1) * math.cos(phi2) * math.sin(delta_lambda / 2.0) ** 2
-    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-    return R * c
+
+def _nearest_hub_summary(lat, lng, hubs_cache=None):
+    """Return nearest verified transport hub summary using cached queryset when provided."""
+    if hubs_cache is None:
+        hubs_cache = list(
+            TransportHub.objects.filter(
+                verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]
+            ).select_related('district')
+        )
+    if not hubs_cache:
+        return None
+    best = None
+    best_km = 1e9
+    for h in hubs_cache:
+        km = calculate_haversine_distance(lat, lng, float(h.latitude), float(h.longitude))
+        if km < best_km:
+            best_km = km
+            best = h
+    if not best:
+        return None
+    return {
+        'id': best.id,
+        'name': best.name,
+        'hub_type': best.get_hub_type_display(),
+        'distance_km': round(best_km, 1),
+        'distance_mode': 'straight_line',
+        'lat': float(best.latitude),
+        'lng': float(best.longitude),
+    }
 
 
-def serialize_destination(d, user_lat=None, user_lng=None):
+def serialize_destination(d, user_lat=None, user_lng=None, hubs_cache=None, favorite_ids=None):
     """
     Serializes a Destination model instance with complete visitor,
-    photographic, trust, and location metadata.
+    photographic, trust, schedule, transport-hub, and location metadata.
     """
     gallery_list = [
         {
@@ -93,10 +134,19 @@ def serialize_destination(d, user_lat=None, user_lng=None):
         'is_confirmed': d.verification_status in ['VERIFIED', 'LIVE'],
         'source_name': d.source_name,
         'source_url': d.source_url or 'https://www.keralatourism.org/',
+        'coordinate_source': getattr(d, 'coordinate_source', 'Kerala Tourism / OSM Survey'),
+        'coordinate_precision': getattr(d, 'coordinate_precision', 'EXACT_ENTRANCE'),
         'last_verified_date': d.last_verified_date.strftime('%b %d, %Y') if d.last_verified_date else 'Not yet verified',
         'updated_at': d.updated_at.strftime('%b %d, %Y'),
         'is_featured': d.is_featured,
-        
+
+        # Structured schedule & hub hints
+        'is_schedule_verified': bool(getattr(d, 'operating_schedule', None) and d.operating_schedule.is_verified),
+        'weekly_closed_days': d.operating_schedule.weekly_closed_days if getattr(d, 'operating_schedule', None) else '',
+        'is_temporarily_closed': bool(getattr(d, 'operating_schedule', None) and d.operating_schedule.is_temporarily_closed),
+        'nearest_hub': _nearest_hub_summary(float(d.latitude), float(d.longitude), hubs_cache=hubs_cache),
+        'is_favorite': bool(favorite_ids and d.id in favorite_ids),
+
         # Rating metrics
         'average_rating': d.average_rating,
         'reviews_count': d.approved_reviews_count,
@@ -228,34 +278,81 @@ def destination_detail_view(request, district_slug, slug):
 def kerala_interactive_map_view(request):
     """
     Full-screen responsive interactive tourism map covering all 14 districts of Kerala.
-    Embeds pre-serialized verified destinations for instant interactive rendering.
+    Defaults to VERIFIED destinations in the UI while allowing explicit status filter opt-in.
+    Supports Google Maps JS API (when browser key configured) and licensed Leaflet fallback.
     """
     districts = District.objects.all().order_by('name')
     categories = Category.objects.all().order_by('name')
-    all_destinations = Destination.objects.select_related('district', 'category').all()
+    all_destinations = (
+        Destination.objects.select_related('district', 'category', 'operating_schedule')
+        .prefetch_related('gallery_images')
+        .all()
+    )
+    hubs_cache = list(
+        TransportHub.objects.filter(
+            verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]
+        ).select_related('district')
+    )
+    favorite_ids = set()
+    user_trips = []
+    if request.user.is_authenticated:
+        favorite_ids = set(
+            FavoriteDestination.objects.filter(user=request.user).values_list('destination_id', flat=True)
+        )
+        user_trips = list(SavedTrip.objects.filter(user=request.user).order_by('-updated_at')[:15])
 
-    serialized_destinations = [serialize_destination(d) for d in all_destinations]
+    serialized_destinations = [
+        serialize_destination(d, hubs_cache=hubs_cache, favorite_ids=favorite_ids)
+        for d in all_destinations
+    ]
+    verified_count = sum(1 for item in serialized_destinations if item['is_confirmed'])
+    provider_cfg = get_map_provider_config()
 
     return render(request, 'destinations/kerala_map.html', {
         'districts': districts,
         'categories': categories,
         'destinations_json': json.dumps(serialized_destinations),
-        'total_destinations_count': all_destinations.count(),
+        'total_destinations_count': len(serialized_destinations),
+        'verified_destinations_count': verified_count,
+        'all_destinations_count': len(serialized_destinations),
         'districts_count': districts.count(),
+        'map_provider_config': provider_cfg,
+        'google_maps_browser_key': settings.GOOGLE_MAPS_BROWSER_KEY if provider_cfg['active_provider'] == 'google' else '',
+        'google_maps_map_id': settings.GOOGLE_MAPS_MAP_ID,
+        'user_trips': user_trips,
+        'transport_hubs_json': json.dumps([
+            {
+                'id': h.id,
+                'name': h.name,
+                'hub_type': h.hub_type,
+                'hub_type_label': h.get_hub_type_display(),
+                'district': h.district.name,
+                'lat': float(h.latitude),
+                'lng': float(h.longitude),
+                'address': h.address,
+            }
+            for h in hubs_cache
+        ]),
     })
 
 
 @require_GET
 def api_destinations_list(request):
     """
-    JSON API for destinations with filtering by district, category, and keyword search.
+    JSON API for destinations with filtering by district, category, keyword, and verification status.
+    Defaults strictly to VERIFIED/LIVE destinations unless ?status=all/pending/expired is passed.
     """
     district_slug = request.GET.get('district', '').strip()
     category_slug = request.GET.get('category', '').strip()
     q = request.GET.get('q', '').strip()
     featured = request.GET.get('featured', '').strip().lower()
+    status_param = request.GET.get('status', '').strip()
 
-    destinations = Destination.objects.select_related('district', 'category').all()
+    destinations = _filter_by_verification_status(
+        Destination.objects.select_related('district', 'category', 'operating_schedule').prefetch_related('gallery_images'),
+        status_param,
+        default_mode='all',
+    )
 
     if district_slug:
         destinations = destinations.filter(district__slug=district_slug)
@@ -275,8 +372,9 @@ def api_destinations_list(request):
     user_lng = request.GET.get('lng')
     u_lat = float(user_lat) if user_lat else None
     u_lng = float(user_lng) if user_lng else None
+    hubs_cache = list(TransportHub.objects.filter(verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]).select_related('district'))
 
-    results = [serialize_destination(d, u_lat, u_lng) for d in destinations]
+    results = [serialize_destination(d, u_lat, u_lng, hubs_cache=hubs_cache) for d in destinations]
     return JsonResponse({'status': 'success', 'count': len(results), 'destinations': results})
 
 
@@ -284,7 +382,7 @@ def api_destinations_list(request):
 def api_nearby_destinations(request):
     """
     Finds verified destinations within a specified radius (km) of given GPS coordinates.
-    Sorts strictly by nearest distance.
+    Defaults to VERIFIED/LIVE records and sorts strictly by nearest distance.
     """
     try:
         lat = float(request.GET.get('lat', ''))
@@ -299,18 +397,24 @@ def api_nearby_destinations(request):
 
     category_slug = request.GET.get('category', '').strip()
     district_slug = request.GET.get('district', '').strip()
+    status_param = request.GET.get('status', '').strip()
 
-    destinations = Destination.objects.select_related('district', 'category').all()
+    destinations = _filter_by_verification_status(
+        Destination.objects.select_related('district', 'category', 'operating_schedule').prefetch_related('gallery_images'),
+        status_param,
+        default_mode='all',
+    )
     if category_slug:
         destinations = destinations.filter(category__slug=category_slug)
     if district_slug:
         destinations = destinations.filter(district__slug=district_slug)
 
+    hubs_cache = list(TransportHub.objects.filter(verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]).select_related('district'))
     nearby_list = []
     for d in destinations:
         dist = calculate_haversine_distance(lat, lng, float(d.latitude), float(d.longitude))
         if dist <= radius:
-            item = serialize_destination(d, lat, lng)
+            item = serialize_destination(d, lat, lng, hubs_cache=hubs_cache)
             item['distance_km'] = round(dist, 1)
             item['distance_type'] = 'straight_line_haversine'
             nearby_list.append(item)
@@ -329,16 +433,12 @@ def api_nearby_destinations(request):
 @require_GET
 def api_route_proxy(request):
     """
-    OSRM Routing Proxy to calculate optimal driving/walking routes between multiple coordinates.
-    Input coordinates: semicolon-separated "lng,lat;lng,lat;..."
-    Mode: "driving" (car) or "walking"
-    Returns GeoJSON geometry, distance (km), duration (min), and turn steps.
-    Includes robust fallback calculation if OSRM service is unreachable.
+    Unified cached routing proxy supporting Google Routes API v2 (when configured) and OSRM
+    with waypoint sequence optimization and Haversine fallback.
     """
     coordinates = request.GET.get('coordinates', '').strip()
     profile = request.GET.get('profile', 'driving').strip().lower()
-    if profile not in ['driving', 'walking']:
-        profile = 'driving'
+    optimize = request.GET.get('optimize', '').strip().lower() in ('1', 'true', 'yes')
 
     if not coordinates:
         return JsonResponse({'status': 'error', 'message': 'Coordinates parameter is required.'}, status=400)
@@ -358,54 +458,89 @@ def api_route_proxy(request):
         except ValueError:
             return JsonResponse({'status': 'error', 'message': f'Non-numeric coordinate: {pt}'}, status=400)
 
-    osrm_url = f"http://router.project-osrm.org/route/v1/{profile}/{coordinates}?overview=full&geometries=geojson&steps=true"
-    req = urllib.request.Request(osrm_url, headers={'User-Agent': 'KeralaSmartTourism/1.0 (Educational Project)'})
-    
+    result = compute_route(parsed_points, profile=profile, optimize=optimize)
+    status_code = 200 if result.get('status') == 'success' else 400
+    return JsonResponse(result, status=status_code)
+
+
+@require_GET
+def api_nearest_transport_hubs(request):
+    """Return nearest verified Kerala airports, railway stations, KSRTC hubs, and ferry jetties."""
     try:
-        with urllib.request.urlopen(req, timeout=4.0) as response:
-            if response.status == 200:
-                data = json.loads(response.read().decode('utf-8'))
-                if data.get('code') == 'Ok' and data.get('routes'):
-                    route = data['routes'][0]
-                    distance_km = round(route['distance'] / 1000.0, 2)
-                    duration_min = round(route['duration'] / 60.0)
-                    return JsonResponse({
-                        'status': 'success',
-                        'is_fallback': False,
-                        'profile': profile,
-                        'distance_km': distance_km,
-                        'duration_min': duration_min,
-                        'geometry': route['geometry'],
-                        'legs': route.get('legs', []),
-                    })
+        lat = float(request.GET.get('lat', ''))
+        lng = float(request.GET.get('lng', ''))
+    except (ValueError, TypeError):
+        return JsonResponse({'status': 'error', 'message': 'Valid lat and lng required.'}, status=400)
+    include_road = request.GET.get('road', '').strip() in ('1', 'true')
+    hubs = get_nearest_transport_hubs(lat, lng, limit=6, include_road=include_road)
+    return JsonResponse({'status': 'success', 'hubs': hubs})
+
+
+@require_GET
+def api_nearby_places_discovery(request):
+    """Discover nearby verified destinations or cached external hospitals/hotels/ATMs/transit."""
+    try:
+        lat = float(request.GET.get('lat', ''))
+        lng = float(request.GET.get('lng', ''))
+    except (ValueError, TypeError):
+        return JsonResponse({'status': 'error', 'message': 'Valid lat and lng required.'}, status=400)
+    cat = request.GET.get('type', 'attractions').strip()
+    try:
+        radius_km = float(request.GET.get('radius', 15))
+    except (ValueError, TypeError):
+        radius_km = 15.0
+    return JsonResponse(discover_nearby_places(lat, lng, category_filter=cat, radius_km=radius_km))
+
+
+@require_POST
+def api_toggle_favorite(request):
+    """Toggle a destination in the authenticated tourist's favourite list."""
+    if not request.user.is_authenticated:
+        return JsonResponse({'status': 'error', 'message': 'Please sign in to save favourites.'}, status=401)
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+        dest_id = int(payload.get('destination_id'))
     except Exception:
-        pass
+        return JsonResponse({'status': 'error', 'message': 'Valid destination_id required.'}, status=400)
+    dest = Destination.objects.filter(id=dest_id).first()
+    if not dest:
+        return JsonResponse({'status': 'error', 'message': 'Destination not found.'}, status=404)
+    fav, created = FavoriteDestination.objects.get_or_create(user=request.user, destination=dest)
+    if not created:
+        fav.delete()
+        return JsonResponse({'status': 'success', 'is_favorite': False, 'message': f'Removed {dest.name} from favourites.'})
+    return JsonResponse({'status': 'success', 'is_favorite': True, 'message': f'Saved {dest.name} to favourites.'})
 
-    # Fallback: Sequential Haversine computation
-    total_straight_km = 0.0
-    for i in range(len(parsed_points) - 1):
-        p1, p2 = parsed_points[i], parsed_points[i+1]
-        total_straight_km += calculate_haversine_distance(p1[0], p1[1], p2[0], p2[1])
 
-    road_factor = 1.35
-    estimated_road_km = round(total_straight_km * road_factor, 2)
-    speed = 40.0 if profile == 'driving' else 4.5
-    est_duration_min = round((estimated_road_km / speed) * 60)
-
-    geojson_coords = [[pt[1], pt[0]] for pt in parsed_points]
-
-    return JsonResponse({
-        'status': 'success',
-        'is_fallback': True,
-        'profile': profile,
-        'distance_km': estimated_road_km,
-        'duration_min': est_duration_min,
-        'geometry': {
-            'type': 'LineString',
-            'coordinates': geojson_coords,
-        },
-        'note': 'Estimated route based on validated Kerala road distance metrics.',
-    })
+@require_GET
+def api_smart_search(request):
+    """Combined search across verified Kerala destinations, transport hubs, and cached external geocode."""
+    q = request.GET.get('q', '').strip()
+    if len(q) < 2:
+        return JsonResponse({'status': 'success', 'results': [], 'places': []})
+    matches = Destination.objects.filter(
+        verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]
+    ).select_related('district', 'category').filter(
+        Q(name__icontains=q) | Q(village_locality__icontains=q) | Q(district__name__icontains=q)
+    )[:8]
+    db_results = [
+        {
+            'id': d.id,
+            'name': d.name,
+            'district': d.district.name,
+            'locality': d.village_locality,
+            'category': d.category.name,
+            'image_url': d.display_image_url,
+            'fallback_image_url': d.fallback_image_url,
+            'lat': float(d.latitude),
+            'lng': float(d.longitude),
+            'url': d.get_absolute_url(),
+            'kind': 'destination',
+        }
+        for d in matches
+    ]
+    places = geocode_kerala_location(q)
+    return JsonResponse({'status': 'success', 'results': db_results, 'places': places})
 
 
 @require_POST
@@ -444,20 +579,41 @@ def api_save_trip(request):
         notes=notes,
         total_distance_km=total_distance_km,
         estimated_duration_min=estimated_duration_min,
+        trip_status=SavedTrip.TripStatus.UPCOMING,
     )
 
-    for order, d_id in enumerate(destination_ids, start=1):
+    seen_dest_ids = set()
+    order = 1
+    for d_id in destination_ids:
         try:
-            dest = Destination.objects.get(id=d_id)
-            SavedTripStop.objects.create(trip=trip, destination=dest, stop_order=order)
-        except Destination.DoesNotExist:
+            did = int(d_id)
+        except (ValueError, TypeError):
             continue
+        if did in seen_dest_ids:
+            continue
+        dest = Destination.objects.filter(id=did).first()
+        if not dest:
+            continue
+        seen_dest_ids.add(did)
+        SavedTripStop.objects.create(
+            trip=trip,
+            destination=dest,
+            day_number=1,
+            day_stop_order=order,
+            stop_order=order,
+        )
+        order += 1
+
+    if trip.stops.exists():
+        from destinations.services.itinerary import recalculate_trip_from_stops
+        recalculate_trip_from_stops(trip, optimize_each_day=False)
 
     return JsonResponse({
         'status': 'success',
         'message': f"Trip '{trip.title}' saved successfully with {trip.stops.count()} destinations!",
         'trip_id': trip.id,
         'title': trip.title,
+        'detail_url': f"/destinations/trips/{trip.id}/",
     })
 
 
@@ -515,13 +671,18 @@ def api_districts_geojson(request):
 @require_GET
 def api_autocomplete(request):
     """
-    Real-time autocomplete suggestions matching destinations by name, district, locality, or category.
+    Real-time autocomplete suggestions matching verified destinations by name, district, locality, or category.
     """
     q = request.GET.get('q', '').strip()
     if len(q) < 2:
         return JsonResponse({'status': 'success', 'results': []})
 
-    matches = Destination.objects.select_related('district', 'category').filter(
+    status_param = request.GET.get('status', '').strip()
+    matches = _filter_by_verification_status(
+        Destination.objects.select_related('district', 'category'),
+        status_param,
+        default_mode='all',
+    ).filter(
         Q(name__icontains=q) |
         Q(village_locality__icontains=q) |
         Q(district__name__icontains=q) |

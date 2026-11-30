@@ -2,7 +2,23 @@ from django.contrib import admin
 from django import forms
 from django.utils import timezone
 from django.db.models import Count
-from .models import District, Category, Destination, DestinationImage, SavedTrip, SavedTripStop, DestinationReview
+from .models import (
+    Category,
+    CoordinateAuditLog,
+    Destination,
+    DestinationEntryFee,
+    DestinationImage,
+    DestinationOperatingSchedule,
+    DestinationPermit,
+    DestinationReview,
+    District,
+    FavoriteDestination,
+    MapApiCache,
+    SavedTrip,
+    SavedTripStop,
+    TransportHub,
+    TripShare,
+)
 from core.models import VerificationStatus
 
 
@@ -218,3 +234,68 @@ class SavedTripAdmin(admin.ModelAdmin):
 class DestinationImageAdmin(admin.ModelAdmin):
     list_display = ('destination', 'caption', 'source_name', 'license_info', 'created_at')
     search_fields = ('destination__name', 'caption', 'photographer_attribution')
+
+
+@admin.register(DestinationOperatingSchedule)
+class DestinationOperatingScheduleAdmin(admin.ModelAdmin):
+    list_display = (
+        'destination', 'opening_time', 'closing_time', 'last_entry_time',
+        'weekly_closed_days', 'is_temporarily_closed', 'is_verified', 'last_verified_date',
+    )
+    list_filter = ('is_verified', 'is_temporarily_closed', 'weekly_closed_days')
+    search_fields = ('destination__name', 'destination__district__name', 'weekly_closed_days')
+    readonly_fields = ('change_log', 'updated_at', 'updated_by')
+
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        if change and form.changed_data:
+            stamp = timezone.now().strftime('%Y-%m-%d %H:%M')
+            entry = f"[{stamp} by {request.user.username}] Modified: {', '.join(form.changed_data)}"
+            obj.change_log = f"{entry}\n{obj.change_log}".strip()
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(DestinationPermit)
+class DestinationPermitAdmin(admin.ModelAdmin):
+    list_display = ('destination', 'permit_required', 'requires_advance_booking', 'issuing_authority', 'fee_status', 'last_verified_date')
+    list_filter = ('permit_required', 'requires_advance_booking', 'fee_status')
+    search_fields = ('destination__name', 'permit_name', 'issuing_authority')
+
+
+@admin.register(DestinationEntryFee)
+class DestinationEntryFeeAdmin(admin.ModelAdmin):
+    list_display = ('destination', 'adult_fee', 'child_fee', 'fee_status', 'last_verified_date')
+    list_filter = ('fee_status',)
+    search_fields = ('destination__name', 'fee_notes')
+
+
+@admin.register(TransportHub)
+class TransportHubAdmin(admin.ModelAdmin):
+    list_display = ('name', 'district', 'hub_type', 'code', 'verification_status', 'last_verified_date')
+    list_filter = ('hub_type', 'verification_status', 'district')
+    search_fields = ('name', 'code', 'address', 'district__name')
+
+
+@admin.register(CoordinateAuditLog)
+class CoordinateAuditLogAdmin(admin.ModelAdmin):
+    list_display = ('destination', 'old_latitude', 'old_longitude', 'new_latitude', 'new_longitude', 'changed_by', 'created_at')
+    search_fields = ('destination__name', 'reason', 'source')
+    readonly_fields = ('destination', 'changed_by', 'old_latitude', 'old_longitude', 'new_latitude', 'new_longitude', 'reason', 'source', 'created_at')
+
+
+@admin.register(TripShare)
+class TripShareAdmin(admin.ModelAdmin):
+    list_display = ('trip', 'token', 'is_active', 'expires_at', 'revoked_at', 'created_at')
+    list_filter = ('is_active',)
+
+
+@admin.register(FavoriteDestination)
+class FavoriteDestinationAdmin(admin.ModelAdmin):
+    list_display = ('user', 'destination', 'created_at')
+
+
+@admin.register(MapApiCache)
+class MapApiCacheAdmin(admin.ModelAdmin):
+    list_display = ('endpoint_type', 'provider', 'expires_at', 'created_at')
+    list_filter = ('provider', 'endpoint_type')
+

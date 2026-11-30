@@ -142,3 +142,14 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Interactive Map Provider Configuration (Google Maps Platform + Licensed Leaflet Fallback)
+GOOGLE_MAPS_BROWSER_KEY = os.environ.get('GOOGLE_MAPS_BROWSER_KEY', '').strip()
+GOOGLE_MAPS_SERVER_KEY = os.environ.get('GOOGLE_MAPS_SERVER_KEY', '').strip()
+GOOGLE_MAPS_MAP_ID = os.environ.get('GOOGLE_MAPS_MAP_ID', '').strip()
+MAP_PREFERRED_PROVIDER = os.environ.get('MAP_PREFERRED_PROVIDER', 'auto').strip().lower()
+ROUTES_CACHE_TTL_MINUTES = int(os.environ.get('ROUTES_CACHE_TTL_MINUTES', '360'))
+PLACES_CACHE_TTL_MINUTES = int(os.environ.get('PLACES_CACHE_TTL_MINUTES', '720'))
+OSRM_BASE_URL = os.environ.get('OSRM_BASE_URL', 'https://router.project-osrm.org').rstrip('/')
+OVERPASS_API_URL = os.environ.get('OVERPASS_API_URL', 'https://overpass-api.de/api/interpreter').strip()
+NOMINATIM_BASE_URL = os.environ.get('NOMINATIM_BASE_URL', 'https://nominatim.openstreetmap.org').rstrip('/')
