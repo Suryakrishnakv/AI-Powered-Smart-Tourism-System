@@ -1770,11 +1770,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (res.status === 'success') {
                 alertBox.className = 'alert alert-success small mb-0';
-                alertBox.textContent = res.message;
+                alertBox.innerHTML = `${res.message} <a href="${res.detail_url || '/destinations/trips/'}" class="fw-bold text-success ms-1">Open Full Itinerary &rarr;</a>`;
                 alertBox.classList.remove('d-none');
                 setTimeout(() => {
                     saveTripModal.hide();
-                }, 1500);
+                    if (res.detail_url) {
+                        window.location.href = res.detail_url;
+                    }
+                }, 1200);
             } else {
                 alertBox.className = 'alert alert-danger small mb-0';
                 alertBox.textContent = res.message || 'Error saving trip.';

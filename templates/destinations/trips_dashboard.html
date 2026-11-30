@@ -76,9 +76,6 @@
         </ul>
 
         <div class="tab-content">
-            {% for pane_id, trip_group, is_active, empty_label in "" %}
-            {% endfor %}
-
             <!-- Upcoming Pane -->
             <div class="tab-pane fade show active" id="tab-upcoming">
                 <div class="row g-4">
@@ -176,6 +173,10 @@
                                 <form method="post" action="{% url 'destinations:trip_clone' trip.id %}" class="d-inline">
                                     {% csrf_token %}
                                     <button class="btn btn-outline-primary btn-sm" title="Duplicate"><i class="bi bi-copy"></i></button>
+                                </form>
+                                <form method="post" action="{% url 'destinations:trip_delete' trip.id %}" onsubmit="return confirm('Delete {{ trip.title|escapejs }}?');" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
                                 </form>
                             </div>
                         </div>
