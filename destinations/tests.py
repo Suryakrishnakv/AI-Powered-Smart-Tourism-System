@@ -2930,6 +2930,66 @@ class DataQualityAuditReportTests(TestCase):
         self.assertEqual(Destination.objects.count(), 627)
 
 
+class VerifiedImageBackfillTests(TestCase):
+    """Verify idempotency, uniqueness, and metadata integrity of image backfill."""
+
+    def test_01_curated_image_catalog_has_unique_valid_urls(self):
+        from destinations.management.commands.backfill_verified_images import (
+            VERIFIED_DESTINATION_IMAGES,
+        )
+
+        seen_pairs = set()
+        seen_urls = set()
+        for dslug, slug, file_title, image_url, caption, artist, license_name in VERIFIED_DESTINATION_IMAGES:
+            self.assertNotIn((dslug, slug), seen_pairs)
+            self.assertNotIn(image_url, seen_urls)
+            self.assertTrue(file_title.startswith('File:'))
+            self.assertTrue(image_url.startswith('https://'))
+            self.assertLessEqual(len(image_url), 500)
+            self.assertTrue(caption)
+            self.assertTrue(artist)
+            self.assertTrue(license_name)
+            seen_pairs.add((dslug, slug))
+            seen_urls.add(image_url)
+
+    def test_02_backfill_verified_images_is_idempotent_and_safe(self):
+        from destinations.models import DestinationImage
+
+        call_command('import_kannur_destinations')
+        target = Destination.objects.get(district__slug='kannur', slug='kannur-lighthouse')
+        target.main_image_url = ''
+        target.image_caption = ''
+        target.image_attribution = ''
+        target.save(update_fields=['main_image_url', 'image_caption', 'image_attribution'])
+
+        original_status = target.verification_status
+        call_command('backfill_verified_images')
+        target.refresh_from_db()
+
+        self.assertIn('Kannur_Lighthouse.jpg', target.main_image_url)
+        self.assertTrue(target.image_caption)
+        self.assertIn('Wikimedia Commons', target.image_attribution)
+        self.assertEqual(target.verification_status, original_status)
+        self.assertTrue(
+            DestinationImage.objects.filter(
+                destination=target, image_url=target.main_image_url
+            ).exists()
+        )
+
+        # Running twice must stay idempotent without duplicating gallery rows
+        gallery_count = DestinationImage.objects.filter(
+            destination=target, image_url=target.main_image_url
+        ).count()
+        call_command('backfill_verified_images')
+        self.assertEqual(
+            DestinationImage.objects.filter(
+                destination=target, image_url=target.main_image_url
+            ).count(),
+            gallery_count,
+        )
+
+
+
 
 
 
