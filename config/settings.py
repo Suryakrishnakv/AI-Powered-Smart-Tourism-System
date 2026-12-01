@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'accounts',
     'destinations',
     'recommendations',
+    'transport',
 ]
 
 AUTHENTICATION_BACKENDS = [

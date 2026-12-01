@@ -655,7 +655,7 @@
                     <i class="bi bi-layers text-success"></i>
                     <span class="d-none d-md-inline">Layers</span>
                 </button>
-                <div class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-2" aria-labelledby="mapOverlaysDropdown" style="min-width: 210px;">
+                <div class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-2" aria-labelledby="mapOverlaysDropdown" style="min-width: 235px;">
                     <div class="small fw-bold text-muted px-2 pb-1 mb-1 border-bottom">Map Overlays</div>
                     <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
                         <input class="form-check-input m-0" type="checkbox" id="toggleBoundariesCheck" checked>
@@ -663,8 +663,26 @@
                     </label>
                     <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
                         <input class="form-check-input m-0" type="checkbox" id="toggleOverlayHubsCheck">
-                        <span>Transport Hubs (Air/Rail/Bus)</span>
+                        <span class="fw-semibold text-primary">All Transport Hubs (74)</span>
                     </label>
+                    <div class="border-top mt-1 pt-1 ps-2">
+                        <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                            <input class="form-check-input m-0 hub-type-check" type="checkbox" value="AIRPORT" checked>
+                            <span><i class="bi bi-airplane-fill text-info me-1"></i>Airports</span>
+                        </label>
+                        <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                            <input class="form-check-input m-0 hub-type-check" type="checkbox" value="RAILWAY" checked>
+                            <span><i class="bi bi-train-front-fill text-primary me-1"></i>Railway Stations</span>
+                        </label>
+                        <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                            <input class="form-check-input m-0 hub-type-check" type="checkbox" value="KSRTC_BUS" checked>
+                            <span><i class="bi bi-bus-front-fill text-success me-1"></i>KSRTC &amp; Bus Hubs</span>
+                        </label>
+                        <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                            <input class="form-check-input m-0 hub-type-check" type="checkbox" value="WATER_METRO" checked>
+                            <span><i class="bi bi-water text-info me-1"></i>Water Metro &amp; Ferry</span>
+                        </label>
+                    </div>
                 </div>
             </div>
             <button class="btn-map-control" id="resetBoundsBtn" title="Reset to Kerala Center">
@@ -860,6 +878,14 @@
                         </a>
                         <a href="#" class="btn btn-outline-dark btn-sm" id="drawerExternalMapLink" target="_blank" rel="noopener noreferrer" title="Verify pin on OpenStreetMap">
                             <i class="bi bi-geo-alt"></i> OSM
+                        </a>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-outline-success flex-fill btn-sm" id="drawerHowToReachLink" target="_blank">
+                            <i class="bi bi-bus-front me-1"></i>How to Reach
+                        </a>
+                        <a href="#" class="btn btn-outline-info flex-fill btn-sm" id="drawerMultimodalLink" target="_blank">
+                            <i class="bi bi-signpost-split me-1"></i>Multi-Modal Plan
                         </a>
                     </div>
                 </div>
@@ -1326,6 +1352,8 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('drawerEmail').textContent = dest.official_email || 'info@keralatourism.org';
         document.getElementById('drawerWebsite').href = dest.official_website || 'https://www.keralatourism.org/';
         document.getElementById('drawerViewFullBtn').href = dest.detail_url;
+        document.getElementById('drawerHowToReachLink').href = `/transport/how-to-reach/${dest.id}/`;
+        document.getElementById('drawerMultimodalLink').href = `/transport/journey-planner/?destination_id=${dest.id}`;
         document.getElementById('drawerExternalMapLink').href = `https://www.openstreetmap.org/?mlat=${dest.lat}&mlon=${dest.lng}#map=15/${dest.lat}/${dest.lng}`;
 
         // Save Favourite button state
@@ -2008,22 +2036,87 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Toggle Verified Kerala Transport Hubs Layer
-    document.getElementById('toggleTransportHubsCheck').addEventListener('change', function () {
-        if (this.checked) {
-            if (!transportHubsLayer) {
-                transportHubsLayer = L.layerGroup();
-                allTransportHubs.forEach(h => {
-                    const m = L.circleMarker([h.lat, h.lng], {
-                        radius: 6, color: '#fff', weight: 1.5, fillColor: '#1d4ed8', fillOpacity: 0.92
-                    }).bindPopup(`<strong>${h.name}</strong><br><small>${h.hub_type_label} &bull; ${h.district}</small>`);
-                    transportHubsLayer.addLayer(m);
-                });
-            }
-            transportHubsLayer.addTo(map);
-        } else if (transportHubsLayer) {
-            map.removeLayer(transportHubsLayer);
+    // Toggle Verified Kerala Transport Hubs Layer with Per-Mode Markers & Directions
+    const HUB_STYLE = {
+        AIRPORT: { color: '#0284c7', icon: 'bi-airplane-fill' },
+        RAILWAY: { color: '#4f46e5', icon: 'bi-train-front-fill' },
+        KSRTC_BUS: { color: '#059669', icon: 'bi-bus-front-fill' },
+        PRIVATE_BUS: { color: '#16a34a', icon: 'bi-bus-front' },
+        WATER_METRO: { color: '#0891b2', icon: 'bi-water' },
+        FERRY_JETTY: { color: '#0d9488', icon: 'bi-droplet-fill' },
+    };
+
+    window.routeFromHubOnMap = async function (hubLat, hubLng) {
+        let targetLat = selectedDestination ? selectedDestination.lat : (userLocation ? userLocation.lat : null);
+        let targetLng = selectedDestination ? selectedDestination.lng : (userLocation ? userLocation.lng : null);
+        if (!targetLat || !targetLng) {
+            alert('Select a destination pin first (or detect GPS location) to calculate route from this hub.');
+            return;
         }
+        const coordsStr = `${hubLng},${hubLat};${targetLng},${targetLat}`;
+        const resp = await fetch(`/destinations/api/route/?coordinates=${encodeURIComponent(coordsStr)}&profile=driving`);
+        const data = await resp.json();
+        if (data.status === 'success') {
+            renderRouteOnMap(data);
+        }
+    };
+
+    function refreshTransportHubsLayer() {
+        const masterChecked = document.getElementById('toggleTransportHubsCheck')?.checked;
+        if (!masterChecked) {
+            if (transportHubsLayer) map.removeLayer(transportHubsLayer);
+            return;
+        }
+        const enabledTypes = new Set(Array.from(document.querySelectorAll('.hub-type-check:checked')).map(cb => cb.value));
+        if (enabledTypes.has('KSRTC_BUS')) enabledTypes.add('PRIVATE_BUS');
+        if (enabledTypes.has('WATER_METRO')) enabledTypes.add('FERRY_JETTY');
+
+        if (!transportHubsLayer) {
+            transportHubsLayer = L.layerGroup();
+        } else {
+            transportHubsLayer.clearLayers();
+        }
+
+        allTransportHubs.forEach(h => {
+            if (!enabledTypes.has(h.hub_type)) return;
+            const st = HUB_STYLE[h.hub_type] || { color: '#1d4ed8', icon: 'bi-geo-alt-fill' };
+            const icon = L.divIcon({
+                className: 'hub-pin',
+                html: `<div style="background:${st.color};color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-size:0.75rem;"><i class="bi ${st.icon}"></i></div>`,
+                iconSize: [26, 26],
+                iconAnchor: [13, 13],
+            });
+            const codeBadge = h.code ? ` <span style="background:#0f172a;color:#fff;padding:1px 5px;border-radius:4px;font-size:0.7rem;">${h.code}</span>` : '';
+            const contactLine = h.contact_info ? `<div class="text-muted mt-1"><i class="bi bi-telephone me-1"></i>${h.contact_info}</div>` : '';
+            const srcLine = h.source_name ? `<div class="text-muted" style="font-size:0.72rem;">Source: ${h.source_name}</div>` : '';
+            const popupHtml = `
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:210px;font-size:0.8rem;">
+                    <span class="badge mb-1" style="background:${st.color};">${h.hub_type_label}</span>${codeBadge}
+                    <div class="fw-bold text-dark">${h.name}</div>
+                    <div class="text-muted">${h.locality ? h.locality + ', ' : ''}${h.district}</div>
+                    ${contactLine}
+                    ${srcLine}
+                    <div class="d-flex gap-1 mt-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size:0.72rem;" onclick="window.routeFromHubOnMap(${h.lat}, ${h.lng})">Route to Selected</button>
+                        <a href="/transport/nearby-hubs/?q=${encodeURIComponent(h.name)}" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size:0.72rem;" target="_blank">Details</a>
+                    </div>
+                </div>
+            `;
+            const m = L.marker([h.lat, h.lng], { icon }).bindPopup(popupHtml);
+            transportHubsLayer.addLayer(m);
+        });
+        transportHubsLayer.addTo(map);
+    }
+
+    document.getElementById('toggleTransportHubsCheck').addEventListener('change', refreshTransportHubsLayer);
+    document.querySelectorAll('.hub-type-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+            if (!document.getElementById('toggleTransportHubsCheck').checked) {
+                document.getElementById('toggleTransportHubsCheck').checked = true;
+                document.getElementById('toggleOverlayHubsCheck').checked = true;
+            }
+            refreshTransportHubsLayer();
+        });
     });
 
     // Drawer: Save Favourite Button

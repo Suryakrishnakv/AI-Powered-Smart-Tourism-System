@@ -68,6 +68,16 @@
                             </datalist>
                         </div>
 
+                        <div class="mb-3">
+                            <label for="startHubSelect" class="form-label small fw-bold">Starting Airport / Rail / KSRTC Hub (Opt.)</label>
+                            <select id="startHubSelect" name="starting_transport_hub" class="form-select form-select-sm">
+                                <option value="">-- Custom City / GPS Above --</option>
+                                {% for h in transport_hubs %}
+                                <option value="{{ h.id }}" {% if trip and trip.starting_transport_hub_id == h.id %}selected{% endif %}>[{{ h.get_hub_type_display }}] {{ h.name }} ({{ h.district.name }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
                         <div class="row g-2 mb-3">
                             <div class="col-6">
                                 <label for="startDateInput" class="form-label small fw-bold">Start Date</label>

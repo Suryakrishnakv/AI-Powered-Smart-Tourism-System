@@ -49,6 +49,8 @@ def resolve_starting_coordinates(trip):
     """Return validated (lat, lng) starting coordinates for a SavedTrip."""
     if trip.starting_latitude is not None and trip.starting_longitude is not None:
         return float(trip.starting_latitude), float(trip.starting_longitude)
+    if getattr(trip, 'starting_transport_hub_id', None) and trip.starting_transport_hub:
+        return float(trip.starting_transport_hub.latitude), float(trip.starting_transport_hub.longitude)
     key = (trip.starting_location_name or '').strip().lower()
     if key in KERALA_CITY_COORDS:
         return KERALA_CITY_COORDS[key]
@@ -229,7 +231,21 @@ def calculate_trip_expenses(trip):
     travellers = summary['travellers']
     dist_km = Decimal(str(trip.total_distance_km or 0))
 
-    if trip.travel_mode == SavedTrip.TravelMode.DRIVING:
+    segment_summary = None
+    if trip.transport_segments.exists():
+        from transport.services.expenses import calculate_segment_transport_summary
+        segment_summary = calculate_segment_transport_summary(trip)
+        transport_cost = segment_summary['total_group_transport_cost']
+        seg_count = segment_summary['segments_count']
+        if segment_summary['missing_fare_count'] > 0:
+            unavail = segment_summary['missing_fare_count']
+            transport_note = (
+                f'Multi-modal segments ({seg_count} leg(s)): Rs.{transport_cost} confirmed/entered; '
+                f'{unavail} segment(s) await official/user fare'
+            )
+        else:
+            transport_note = f'Multi-modal segments ({seg_count} verified/user-entered leg(s)) for {travellers} traveller(s)'
+    elif trip.travel_mode == SavedTrip.TravelMode.DRIVING:
         transport_cost = (dist_km * DRIVING_RATE_INR_PER_KM).quantize(Decimal('0.01'))
         transport_note = f'Estimated cab/fuel across {dist_km} km @ Rs.{DRIVING_RATE_INR_PER_KM}/km (approx., not a fixed fare)'
     elif trip.travel_mode == SavedTrip.TravelMode.TRANSIT:
@@ -262,6 +278,12 @@ def calculate_trip_expenses(trip):
     return {
         **summary,
         'transport_cost': transport_cost,
+        'transport_cost_per_person': (
+            segment_summary['transport_cost_per_person']
+            if segment_summary
+            else (transport_cost / travellers).quantize(Decimal('0.01'))
+        ),
+        'segment_summary': segment_summary,
         'transport_note': transport_note,
         'entry_cost': entry_cost,
         'permit_cost': permit_cost,

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Multi-Modal Journey Planner | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-white" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%);">
+            <h1 class="font-heading fw-bold mb-1"><i class="bi bi-diagram-3-fill text-warning me-2"></i>Multi-Modal Journey Planner</h1>
+            <p class="small text-white-50 mb-0">
+                Combine feeder access, verified KSRTC or rail corridors, and last-mile connections across Kerala without fabricated schedules.
+            </p>
+        </div>
+
+        <form method="get" class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="mmOrigin" class="form-label small fw-bold">Starting Location</label>
+                    <input type="text" name="origin" id="mmOrigin" class="form-control" list="mmCities" value="{{ origin }}" placeholder="e.g. Thrippunithura, Kochi, Kozhikode" required>
+                    <datalist id="mmCities">
+                        {% for c in city_choices %}
+                        <option value="{{ c }}">
+                        {% endfor %}
+                    </datalist>
+                </div>
+                <div class="col-md-5">
+                    <label for="mmDest" class="form-label small fw-bold">Tourist Destination</label>
+                    <select name="destination_id" id="mmDest" class="form-select" required>
+                        <option value="">-- Choose Kerala Destination --</option>
+                        {% for d in destinations %}
+                        <option value="{{ d.id }}" {% if selected_dest and d.id == selected_dest.id %}selected{% endif %}>{{ d.district.name }} — {{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <label for="mmPax" class="form-label small fw-bold">Pax</label>
+                    <input type="number" name="travellers" id="mmPax" class="form-control" min="1" value="{{ travellers }}">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-kerala-primary fw-semibold">Plan Journey</button>
+                </div>
+            </div>
+        </form>
+
+        {% if journey %}
+            <div class="mb-3 small text-muted">
+                Origin resolved: <strong>{{ journey.origin.name|default:origin }}</strong> ({{ journey.origin.source|default:"Not found" }}) &rarr; Destination: <strong>{{ journey.destination.name }}</strong>
+            </div>
+            {% for plan in journey.plans %}
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="font-heading fw-bold text-success mb-3">{{ plan.title }}</h5>
+                <div class="row g-3">
+                    {% for seg in plan.segments %}
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border h-100 small d-flex flex-column">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="badge bg-success">Step {{ seg.step }}</span>
+                                <span class="text-muted">{{ seg.mode }}</span>
+                            </div>
+                            <strong class="text-dark mb-1">{{ seg.mode_label }}</strong>
+                            <div><strong>From:</strong> {{ seg.start_point }}</div>
+                            <div class="mb-2"><strong>To:</strong> {{ seg.end_point }}</div>
+                            <div class="border-top pt-2 mt-auto">
+                                <div>Road Dist.: <strong>{% if seg.distance_km %}{{ seg.distance_km }} km{% else %}Unavailable{% endif %}</strong> (Straight-line: {{ seg.straight_line_km }} km)</div>
+                                <div>Est. Time: <strong>{% if seg.duration_min %}{{ seg.duration_min }} mins{% else %}Check Operator{% endif %}</strong></div>
+                                <div class="text-muted mt-1">{{ seg.fare_text }}</div>
+                                <div class="text-muted mt-1">Source: {{ seg.data_source }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -70,6 +70,18 @@
     {% endfor %}
 
     <div class="row g-3 mt-2">
+        {% if expenses.segment_summary and expenses.segment_summary.segments %}
+        <div class="col-12">
+            <div class="card p-3">
+                <h6 class="fw-bold">Multi-Modal Transport Segments</h6>
+                <ul class="small mb-0">
+                    {% for seg in expenses.segment_summary.segments %}
+                    <li>Leg {{ seg.segment_order }} ({{ seg.mode_label }}): {{ seg.origin_label }} &rarr; {{ seg.destination_label }} — {% if seg.group_total is not None %}₹{{ seg.group_total }} ({{ seg.fare_basis_label }}){% else %}Fare unavailable — verify with provider{% endif %}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
         <div class="col-md-7">
             <div class="card p-3 h-100">
                 <h6 class="fw-bold">Permit & Entry Fee Checklist</h6>

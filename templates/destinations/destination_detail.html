@@ -283,6 +283,178 @@
                 </div>
                 {% endif %}
 
+                <!-- How to Reach This Destination (Phase 4 Smart Transport & Hubs) -->
+                {% if connectivity %}
+                <div class="p-4 bg-white rounded-4 border shadow-sm mb-4" id="howToReachCard">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-3">
+                        <div>
+                            <h5 class="font-heading fw-bold mb-0 text-dark">
+                                <i class="bi bi-bus-front-fill text-success me-2"></i>How to Reach This Destination
+                            </h5>
+                            <small class="text-muted">Verified Kerala airports, railway stations, KSRTC hubs &amp; water transport</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" id="loadRoadMetricsBtn" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-sign-turn-right me-1"></i>Load Road Distances
+                            </button>
+                            <a href="{% url 'transport:how_to_reach' destination.id %}" class="btn btn-outline-success btn-sm">Full Transport Guide</a>
+                            <a href="{% url 'transport:multimodal_planner' %}?destination_id={{ destination.id }}" class="btn btn-kerala-primary btn-sm">Multi-Modal Route</a>
+                        </div>
+                    </div>
+
+                    {% if connectivity.last_mile.advisories %}
+                    <div class="p-3 rounded-3 mb-3 border {% if connectivity.last_mile.requires_special_vehicle %}bg-warning-subtle border-warning{% else %}bg-light{% endif %}">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                            <strong class="small text-dark"><i class="bi bi-signpost-split me-1 text-success"></i>Verified Last-Mile Access Guidance</strong>
+                            {% if connectivity.last_mile.requires_special_vehicle %}
+                            <span class="badge bg-danger">4x4 / Authorized Vehicle Required</span>
+                            {% else %}
+                            <span class="badge bg-success-subtle text-success">Standard Approach Available</span>
+                            {% endif %}
+                        </div>
+                        {% for adv in connectivity.last_mile.advisories %}
+                        <div class="{% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %} small">
+                            <div><strong>{{ adv.hub_name }} ({{ adv.mode }}):</strong> {{ adv.options }}</div>
+                            {% if adv.special_vehicle_note %}<div class="text-danger mt-1">{{ adv.special_vehicle_note }}</div>{% endif %}
+                            {% if adv.access_warning %}<div class="text-muted mt-1">{{ adv.access_warning }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div id="howToReachGrid" class="row g-3">
+                        {% if connectivity.airports %}
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <h6 class="fw-bold small text-uppercase text-info mb-2"><i class="bi bi-airplane me-1"></i>Nearest Airports</h6>
+                                {% for h in connectivity.airports %}
+                                <div class="{% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <span class="fw-semibold small text-dark">{{ h.name }}{% if h.code %} <span class="badge bg-dark font-monospace">{{ h.code }}</span>{% endif %}</span>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                    </div>
+                                    <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
+                                        Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if connectivity.railways %}
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <h6 class="fw-bold small text-uppercase text-primary mb-2"><i class="bi bi-train-front me-1"></i>Nearest Railway Stations</h6>
+                                {% for h in connectivity.railways %}
+                                <div class="{% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <span class="fw-semibold small text-dark">{{ h.name }}{% if h.code %} <span class="badge bg-dark font-monospace">{{ h.code }}</span>{% endif %}</span>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                    </div>
+                                    <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
+                                        Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if connectivity.ksrtc_buses or connectivity.private_buses %}
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <h6 class="fw-bold small text-uppercase text-success mb-2"><i class="bi bi-bus-front me-1"></i>Nearest KSRTC &amp; Bus Hubs</h6>
+                                {% for h in connectivity.ksrtc_buses %}
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <span class="fw-semibold small text-dark">{{ h.name }}</span>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                    </div>
+                                    <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
+                                        Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                {% for h in connectivity.private_buses %}
+                                <div class="{% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <span class="fw-semibold small text-dark">{{ h.name }} <span class="badge bg-light text-muted border">{{ h.hub_type_label }}</span></span>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                    </div>
+                                    <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
+                                        Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if connectivity.water_metro or connectivity.ferry_jetties %}
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <h6 class="fw-bold small text-uppercase text-info mb-2"><i class="bi bi-water me-1"></i>Water Metro &amp; Ferry Jetties</h6>
+                                {% for h in connectivity.water_metro %}
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <span class="fw-semibold small text-dark">{{ h.name }} <span class="badge bg-info-subtle text-info-emphasis">Water Metro</span></span>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                    </div>
+                                    <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
+                                        Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                {% for h in connectivity.ferry_jetties %}
+                                <div class="{% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <span class="fw-semibold small text-dark">{{ h.name }}</span>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                    </div>
+                                    <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
+                                        Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="mt-2 small text-muted">
+                        <i class="bi bi-info-circle me-1"></i>Straight-line distances use GPS coordinates; road distances and travel times come strictly from live OSRM road routing when loaded.
+                    </div>
+                </div>
+                <script>
+                document.getElementById('loadRoadMetricsBtn')?.addEventListener('click', async function() {
+                    const btn = this;
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Calculating OSRM...';
+                    try {
+                        const res = await fetch("{% url 'transport:api_destination_connectivity' destination.id %}?road=1");
+                        const data = await res.json();
+                        if (data.status === 'success' && data.connectivity) {
+                            const c = data.connectivity;
+                            const allHubs = [].concat(c.airports || [], c.railways || [], c.ksrtc_buses || [], c.other_buses || [], c.ferry_jetties || [], c.water_metro || []);
+                            allHubs.forEach(h => {
+                                const el = document.querySelector(`.hub-distance-line[data-hub-id="${h.id}"]`);
+                                if (el) {
+                                    const roadPart = h.road_distance_km != null
+                                        ? ` &bull; Road: <strong class="text-success">${h.road_distance_km} km</strong> (~${h.road_duration_min} min)`
+                                        : ' &bull; Road distance currently unavailable';
+                                    el.innerHTML = `Straight-line: <strong>${h.straight_line_km} km</strong>${roadPart}`;
+                                }
+                            });
+                            btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>Road Distances Loaded';
+                        } else {
+                            btn.innerHTML = 'Retry Road Distances';
+                            btn.disabled = false;
+                        }
+                    } catch (e) {
+                        btn.innerHTML = 'Retry Road Distances';
+                        btn.disabled = false;
+                    }
+                });
+                </script>
+                {% endif %}
+
                 <!-- Verified Data Source Provenance Card -->
                 <div class="p-4 rounded-4 border bg-white shadow-sm mb-4">
                     <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">

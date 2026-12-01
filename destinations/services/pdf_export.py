@@ -155,6 +155,33 @@ def generate_trip_pdf_bytes(trip, expenses):
         elements.append(ct)
     elements.append(Spacer(1, 3 * mm))
 
+    # Multi-Modal Transport Segments (Phase 4)
+    seg_summary = expenses.get('segment_summary')
+    if seg_summary and seg_summary.get('segments'):
+        elements.append(Paragraph('Multi-Modal Transport Plan & Segments', h2_style))
+        seg_rows = [['Leg', 'Mode', 'Route', 'Basis', 'Group Cost']]
+        for seg in seg_summary['segments']:
+            cost_str = _inr(seg['group_total']) if seg.get('group_total') is not None else 'Unavailable'
+            seg_rows.append([
+                str(seg['segment_order']),
+                _safe(seg['mode_label']),
+                Paragraph(_safe(f"{seg['origin_label']} -> {seg['destination_label']}"), body_style),
+                _safe(seg['fare_basis']),
+                cost_str,
+            ])
+        st = Table(seg_rows, colWidths=[10 * mm, 28 * mm, 76 * mm, 33 * mm, 30 * mm])
+        st.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a8a')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#cbd5e1')),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        elements.append(st)
+        elements.append(Spacer(1, 3 * mm))
+
     # Expense Summary
     elements.append(Paragraph('Trip Expense Summary (Transparent Estimates)', h2_style))
     exp_rows = [

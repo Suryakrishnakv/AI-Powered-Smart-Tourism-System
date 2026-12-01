@@ -275,6 +275,14 @@ class SavedTrip(models.Model):
     starting_location_name = models.CharField(max_length=200, blank=True, default="Kochi (Ernakulam)", verbose_name="Starting Location")
     starting_latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     starting_longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    starting_transport_hub = models.ForeignKey(
+        'TransportHub',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='starting_trips',
+        verbose_name="Starting Transport Hub"
+    )
     destination_region = models.ForeignKey(
         District,
         on_delete=models.SET_NULL,
@@ -668,7 +676,10 @@ class TransportHub(VerifiableDataModel):
     district = models.ForeignKey(District, on_delete=models.CASCADE, related_name='transport_hubs')
     hub_type = models.CharField(max_length=20, choices=HubType.choices, db_index=True)
     code = models.CharField(max_length=20, blank=True, help_text="IATA/IRCTC station code if applicable")
+    locality = models.CharField(max_length=150, blank=True)
     address = models.CharField(max_length=255, blank=True)
+    contact_info = models.CharField(max_length=200, blank=True)
+    official_website = models.URLField(max_length=500, blank=True)
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
 
@@ -678,6 +689,20 @@ class TransportHub(VerifiableDataModel):
         indexes = [models.Index(fields=['hub_type', 'district'])]
         verbose_name = "Transport Hub"
         verbose_name_plural = "Transport Hubs"
+
+    def clean(self):
+        super().clean()
+        if self.latitude is not None and not (8.0 <= float(self.latitude) <= 13.0):
+            raise ValidationError({'latitude': 'Latitude must lie within Kerala geographic bounds (8.0 to 13.0).'})
+        if self.longitude is not None and not (74.5 <= float(self.longitude) <= 77.8):
+            raise ValidationError({'longitude': 'Longitude must lie within Kerala geographic bounds (74.5 to 77.8).'})
+        if self.code:
+            norm_code = self.code.strip().upper()
+            dup_qs = TransportHub.objects.filter(hub_type=self.hub_type, code__iexact=norm_code)
+            if self.pk:
+                dup_qs = dup_qs.exclude(pk=self.pk)
+            if dup_qs.exists():
+                raise ValidationError({'code': f'A {self.get_hub_type_display()} with code {norm_code} already exists.'})
 
     def __str__(self):
         return f"{self.name} ({self.get_hub_type_display()}, {self.district.name})"

@@ -11,6 +11,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('destinations/', include('destinations.urls')),
     path('ai/', include('recommendations.urls')),
+    path('transport/', include('transport.urls')),
     path('', include('core.urls')),
 ]
 

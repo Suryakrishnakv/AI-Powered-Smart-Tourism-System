@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Kerala Nearby Transport Hubs | Airports, Rail, KSRTC & Water Metro{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Statewide Gateway Directory</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Kerala Transport Hubs</h1>
+                <p class="text-muted small mb-0">Showing {{ hub_count }} verified Airports, Railway Stations, KSRTC Terminals, Ferry Jetties &amp; Water Metro Stations</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" id="detectHubsGpsBtn" class="btn btn-outline-primary btn-sm fw-semibold">
+                    <i class="bi bi-crosshair me-1"></i>Sort Nearest to Me
+                </button>
+                <a href="{% url 'transport:search' %}" class="btn btn-kerala-primary btn-sm">
+                    <i class="bi bi-search me-1"></i>Find Transport
+                </a>
+            </div>
+        </div>
+
+        <form method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search hub name, code (COK, ERS, TVC), locality...">
+                </div>
+                <div class="col-md-3">
+                    <select name="district" class="form-select form-select-sm">
+                        <option value="">All 14 Districts</option>
+                        {% for d in districts %}
+                        <option value="{{ d.slug }}" {% if selected_district == d.slug %}selected{% endif %}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="hub_type" class="form-select form-select-sm">
+                        <option value="">All Transport Types</option>
+                        {% for val, label in hub_types %}
+                        <option value="{{ val }}" {% if selected_hub_type == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Filter</button>
+                    <a href="{% url 'transport:nearby_hubs' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-3">
+            {% for h in page_obj %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="badge bg-success-subtle text-success">{{ h.hub_type_label }}</span>
+                        {% if h.code %}<span class="badge bg-dark font-monospace">{{ h.code }}</span>{% endif %}
+                    </div>
+                    <h6 class="fw-bold mb-1">{{ h.name }}</h6>
+                    <div class="small text-muted mb-2"><i class="bi bi-geo-alt text-danger me-1"></i>{{ h.address|default:h.district }} ({{ h.district }})</div>
+                    {% if h.straight_line_km %}
+                    <div class="small fw-semibold text-primary mb-2">{{ h.straight_line_km }} km straight-line from selected GPS</div>
+                    {% endif %}
+                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small">
+                        <span class="text-muted">{{ h.source_name }}</span>
+                        <div class="d-flex gap-1">
+                            {% if h.official_website %}
+                            <a href="{{ h.official_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm py-0 px-2">Site</a>
+                            {% endif %}
+                            <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2">Map</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12"><div class="alert alert-light border small">No verified transport hubs matched those filters.</div></div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4 d-flex justify-content-center">
+            <ul class="pagination pagination-sm">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&district={{ selected_district }}&hub_type={{ selected_hub_type }}&q={{ query|urlencode }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&district={{ selected_district }}&hub_type={{ selected_hub_type }}&q={{ query|urlencode }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('detectHubsGpsBtn')?.addEventListener('click', () => {
+    if (!navigator.geolocation) return alert('Geolocation unavailable in this browser.');
+    navigator.geolocation.getCurrentPosition(pos => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('lat', pos.coords.latitude.toFixed(6));
+        url.searchParams.set('lng', pos.coords.longitude.toFixed(6));
+        window.location.href = url.toString();
+    }, () => alert('Location permission denied.'));
+});
+</script>
+{% endblock %}

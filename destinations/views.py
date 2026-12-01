@@ -265,6 +265,10 @@ def destination_detail_view(request, district_slug, slug):
     # Reviews
     approved_reviews = destination.reviews.filter(is_approved=True).select_related('user')
 
+    # Phase 4: Structured "How to Reach This Destination" connectivity bundle (fast DB + straight-line; OSRM lazy-loaded)
+    from transport.services.connectivity import get_destination_connectivity
+    connectivity = get_destination_connectivity(destination, include_road=False)
+
     return render(request, 'destinations/destination_detail.html', {
         'destination': destination,
         'gallery_images': gallery_images,
@@ -272,6 +276,7 @@ def destination_detail_view(request, district_slug, slug):
         'approved_reviews': approved_reviews,
         'average_rating': destination.average_rating,
         'reviews_count': destination.approved_reviews_count,
+        'connectivity': connectivity,
     })
 
 
@@ -336,12 +341,17 @@ def kerala_interactive_map_view(request):
             {
                 'id': h.id,
                 'name': h.name,
+                'code': h.code,
                 'hub_type': h.hub_type,
                 'hub_type_label': h.get_hub_type_display(),
                 'district': h.district.name,
+                'locality': h.locality,
                 'lat': float(h.latitude),
                 'lng': float(h.longitude),
                 'address': h.address,
+                'contact_info': h.contact_info,
+                'official_website': h.official_website or h.source_url,
+                'source_name': h.source_name,
             }
             for h in hubs_cache
         ]),

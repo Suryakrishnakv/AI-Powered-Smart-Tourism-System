@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Transport Expense Calculator | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Transparent Multi-Modal Costing</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Transport Expense Calculator</h1>
+                <p class="text-muted small mb-0">Calculate per-person and total group travel costs across bus, rail, taxi, ferry, and Water Metro without guessing unavailable fares.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'transport:multimodal_planner' %}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-signpost-split me-1"></i>Multi-Modal Planner
+                </a>
+                <a href="{% url 'transport:search' %}" class="btn btn-kerala-primary btn-sm">
+                    <i class="bi bi-search me-1"></i>Find Transport
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left: Calculator + Trip Loader -->
+            <div class="col-lg-5">
+                {% if user.is_authenticated and user_trips %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-luggage text-success me-2"></i>Load Saved Trip Segments</h6>
+                    <form method="get" class="d-flex gap-2">
+                        <select name="trip_id" class="form-select form-select-sm">
+                            <option value="">-- Select Saved Trip --</option>
+                            {% for t in user_trips %}
+                            <option value="{{ t.id }}" {% if trip and trip.id == t.id %}selected{% endif %}>{{ t.title }} ({{ t.starting_location_name }} - {{ t.number_of_travellers }} pax)</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-outline-success btn-sm text-nowrap">Load Trip</button>
+                    </form>
+                </div>
+                {% endif %}
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-1">Single Segment / Manual Fare Calculator</h5>
+                    <p class="text-muted small mb-3">Leave fare blank if official pricing is unavailable rather than estimating.</p>
+                    <form method="post" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Transport Mode</label>
+                            <select name="mode" class="form-select">
+                                {% for val, label in mode_choices %}
+                                <option value="{{ val }}" {% if calc_result and calc_result.mode == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Travellers</label>
+                            <input type="number" name="travellers" min="1" max="50" value="{{ calc_result.travellers|default:trip.number_of_travellers|default:1 }}" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Fare Amount (&#8377;)</label>
+                            <input type="number" name="fare_amount" min="0" step="0.01" class="form-control" placeholder="Leave blank if unknown">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Charge Scope</label>
+                            <select name="charge_scope" class="form-select">
+                                {% for val, label in scope_choices %}
+                                <option value="{{ val }}" {% if calc_result and calc_result.scope == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Fare Data Basis</label>
+                            <select name="fare_basis" class="form-select">
+                                {% for val, label in basis_choices %}
+                                <option value="{{ val }}" {% if val == 'USER_ENTERED' and not calc_result %}selected{% elif calc_result and calc_result.basis == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-kerala-primary w-100 fw-semibold">
+                                <i class="bi bi-calculator me-1"></i>Calculate Segment Cost
+                            </button>
+                        </div>
+                    </form>
+
+                    {% if calc_result %}
+                    <hr class="my-4">
+                    {% if calc_result.has_fare %}
+                    <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold text-success">{{ calc_result.mode }} ({{ calc_result.basis }})</span>
+                            <span class="badge bg-success">{{ calc_result.travellers }} traveller(s)</span>
+                        </div>
+                        <div class="row text-center mt-2">
+                            <div class="col-6 border-end">
+                                <div class="small text-muted">Per Person</div>
+                                <div class="fs-5 fw-bold text-dark">&#8377;{{ calc_result.per_person }}</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="small text-muted">Group Total</div>
+                                <div class="fs-5 fw-bold text-success">&#8377;{{ calc_result.group_total }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>{{ calc_result.notice }}
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right: Loaded Trip Segment Summary -->
+            <div class="col-lg-7">
+                {% if trip and segment_summary %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <span class="badge bg-dark-subtle text-dark mb-1">Trip Multi-Modal Breakdown</span>
+                            <h4 class="fw-bold mb-0">{{ trip.title }}</h4>
+                            <div class="small text-muted">{{ trip.number_of_travellers }} traveller(s) &bull; Mode: {{ trip.get_travel_mode_display }}</div>
+                        </div>
+                        <a href="{% url 'destinations:trip_detail' trip.id %}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-arrow-left me-1"></i>Open Trip Detail
+                        </a>
+                    </div>
+
+                    {% if segment_summary.missing_fare_count > 0 %}
+                    <div class="alert alert-warning small">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        <strong>{{ segment_summary.missing_fare_count }}</strong> transport segment(s) have no verified fare yet. Total below reflects only segments with confirmed or user-entered fares.
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 bg-light border text-center">
+                                <div class="small text-muted">Segments</div>
+                                <div class="fs-4 fw-bold">{{ segment_summary.segments_count }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 bg-light border text-center">
+                                <div class="small text-muted">Transport / Person</div>
+                                <div class="fs-4 fw-bold text-dark">&#8377;{{ segment_summary.transport_cost_per_person }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle text-center">
+                                <div class="small text-success fw-semibold">Group Transport Total</div>
+                                <div class="fs-4 fw-bold text-success">&#8377;{{ segment_summary.total_group_transport_cost }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if segment_summary.segments %}
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Mode &amp; Leg</th>
+                                    <th>Basis / Scope</th>
+                                    <th class="text-end">Unit Fare</th>
+                                    <th class="text-end">Group Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in segment_summary.segments %}
+                                <tr>
+                                    <td class="fw-semibold">{{ s.segment_order }}</td>
+                                    <td>
+                                        <div class="fw-semibold">{{ s.mode_label }}: {{ s.origin_label }} &rarr; {{ s.destination_label }}</div>
+                                        {% if s.provider_name %}<div class="small text-muted">{{ s.provider_name }}</div>{% endif %}
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">{{ s.fare_basis_label }} ({{ s.charge_scope_label }})</span></td>
+                                    <td class="text-end">{% if s.fare_amount is not None %}&#8377;{{ s.fare_amount }}{% else %}<span class="text-muted">Unavailable</span>{% endif %}</td>
+                                    <td class="text-end fw-semibold">{% if s.group_total is not None %}&#8377;{{ s.group_total }}{% else %}<span class="text-muted">Unavailable</span>{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">No explicit transport segments added to this trip yet. You can add segments inside the <a href="{% url 'destinations:trip_detail' trip.id %}">Trip Detail page</a> or from the <a href="{% url 'transport:multimodal_planner' %}">Multi-Modal Planner</a>.</p>
+                    {% endif %}
+                </div>
+
+                {% if trip_expenses %}
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h6 class="fw-bold mb-3">Combined Saved Trip Expense Summary</h6>
+                    <div class="d-flex justify-content-between py-2 border-bottom small">
+                        <span>Entry Fees &amp; Known Permits</span>
+                        <strong>&#8377;{{ trip_expenses.entry_cost|add:trip_expenses.permit_cost }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom small">
+                        <span>Transport ({{ trip_expenses.transport_note }})</span>
+                        <strong>&#8377;{{ trip_expenses.transport_cost }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom small">
+                        <span>Accommodation Budget</span>
+                        <strong>&#8377;{{ trip_expenses.accommodation_cost }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between pt-3 fw-bold fs-6 text-success">
+                        <span>Total Estimated Trip Cost (&#8377;{{ trip_expenses.cost_per_traveller }}/person)</span>
+                        <span>&#8377;{{ trip_expenses.total_estimated_cost }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+                    <i class="bi bi-wallet2 display-4 text-success mb-3"></i>
+                    <h4 class="fw-bold">No Saved Trip Loaded</h4>
+                    <p class="text-muted small mx-auto" style="max-width: 460px;">
+                        Use the standalone calculator on the left to compute per-person vs. group transport fares, or {% if user.is_authenticated %}select one of your saved trips above{% else %}<a href="{% url 'accounts:login' %}">sign in</a> to inspect multi-modal transport segments attached to your trips{% endif %}.
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

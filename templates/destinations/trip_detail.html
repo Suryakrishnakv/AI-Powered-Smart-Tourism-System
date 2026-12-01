@@ -222,15 +222,115 @@
                             <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="p-3 bg-light rounded-3 border">
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="update_logistics">
-                                <label class="form-label small fw-bold">Update Starting Point / Stay Estimate (₹)</label>
-                                <div class="d-flex gap-2">
+                                <label class="form-label small fw-bold">Update Starting Point / Hub / Stay (₹)</label>
+                                <div class="d-flex gap-2 mb-2">
                                     <input type="text" name="starting_location_name" value="{{ trip.starting_location_name }}" class="form-control form-control-sm" placeholder="Start city">
                                     <input type="number" name="estimated_accommodation_cost" value="{{ trip.estimated_accommodation_cost }}" min="0" step="100" class="form-control form-control-sm" style="width: 110px;">
                                     <button class="btn btn-outline-success btn-sm">Update</button>
                                 </div>
+                                <select name="starting_transport_hub" class="form-select form-select-sm">
+                                    <option value="">-- Use Custom City Above (No Fixed Hub) --</option>
+                                    {% for h in transport_hubs %}
+                                    <option value="{{ h.id }}" {% if trip.starting_transport_hub_id == h.id %}selected{% endif %}>[{{ h.get_hub_type_display }}] {{ h.name }}</option>
+                                    {% endfor %}
+                                </select>
                             </form>
                         </div>
                     </div>
+                </div>
+
+                <!-- Phase 4: Multi-Modal Transport Segments -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="font-heading fw-bold mb-0"><i class="bi bi-bus-front-fill text-primary me-2"></i>Multi-Modal Transport Plan &amp; Legs</h5>
+                            <small class="text-muted">Combine flights, trains, KSRTC buses, Water Metro, ferries, cabs &amp; autos in one itinerary.</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'transport:expense_calculator' %}?trip_id={{ trip.id }}" class="btn btn-outline-primary btn-sm">Open Cost Calculator</a>
+                            <a href="{% url 'transport:multimodal_planner' %}" class="btn btn-outline-success btn-sm">Plan Hub Route</a>
+                        </div>
+                    </div>
+
+                    {% if expenses.segment_summary and expenses.segment_summary.segments %}
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Mode &amp; Leg</th>
+                                    <th>Basis</th>
+                                    <th class="text-end">Group Fare</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for seg in expenses.segment_summary.segments %}
+                                <tr>
+                                    <td class="fw-bold">{{ seg.segment_order }}</td>
+                                    <td>
+                                        <span class="badge bg-primary-subtle text-primary me-1">{{ seg.mode_label }}</span>
+                                        <strong>{{ seg.origin_label }} &rarr; {{ seg.destination_label }}</strong>
+                                        {% if seg.provider_name %}<div class="text-muted">{{ seg.provider_name }}</div>{% endif %}
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">{{ seg.fare_basis_label }}</span></td>
+                                    <td class="text-end fw-semibold">{% if seg.group_total is not None %}&#8377;{{ seg.group_total }}{% else %}<span class="text-muted">Unavailable</span>{% endif %}</td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 delete-segment-btn" data-seg-id="{{ seg.id }}" title="Remove segment">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="small text-muted mb-3">No explicit transport legs added yet. Add a leg below to replace the generic distance estimate with mode-specific fares.</p>
+                    {% endif %}
+
+                    <form id="addTripSegmentForm" class="p-3 bg-light rounded-3 border row g-2 align-items-end">
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold mb-1">Mode</label>
+                            <select name="mode" class="form-select form-select-sm">
+                                {% for val, label in transport_modes %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold mb-1">From</label>
+                            <input type="text" name="origin_label" class="form-control form-control-sm" required placeholder="e.g. COK / Ernakulam">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold mb-1">To</label>
+                            <input type="text" name="destination_label" class="form-control form-control-sm" required placeholder="e.g. Munnar / Vyttila">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold mb-1">Fare (&#8377; Opt.)</label>
+                            <input type="number" step="0.01" min="0" name="fare_amount" class="form-control form-control-sm" placeholder="Unavail=blank">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-kerala-primary btn-sm w-100">+ Add Leg</button>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" name="provider_name" class="form-control form-control-sm" placeholder="Provider (e.g. KSRTC Swift / Kochi Water Metro)">
+                        </div>
+                        <div class="col-md-4">
+                            <select name="fare_basis" class="form-select form-select-sm">
+                                {% for val, label in fare_bases %}
+                                <option value="{{ val }}" {% if val == 'USER_ENTERED' %}selected{% endif %}>Basis: {{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select name="charge_scope" class="form-select form-select-sm">
+                                {% for val, label in fare_scopes %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
                 </div>
 
                 <!-- Permit & Entry Fee Checklist -->
@@ -447,6 +547,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('resetTripMapBtn').addEventListener('click', () => {
         map.setView([9.85, 76.60], 8);
+    });
+
+    const addSegForm = document.getElementById('addTripSegmentForm');
+    if (addSegForm) {
+        addSegForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(addSegForm);
+            const payload = Object.fromEntries(fd.entries());
+            const resp = await fetch("{% url 'transport:api_trip_segments' trip.id %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify(payload),
+            });
+            const data = await resp.json();
+            if (data.status === 'success') {
+                window.location.reload();
+            } else {
+                alert(data.message || 'Could not add transport leg.');
+            }
+        });
+    }
+
+    document.querySelectorAll('.delete-segment-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const segId = btn.dataset.segId;
+            const resp = await fetch(`{% url 'transport:api_trip_segments' trip.id %}?segment_id=${encodeURIComponent(segId)}`, {
+                method: 'DELETE',
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+            });
+            const data = await resp.json();
+            if (data.status === 'success') {
+                window.location.reload();
+            }
+        });
     });
 
     drawDays('all');

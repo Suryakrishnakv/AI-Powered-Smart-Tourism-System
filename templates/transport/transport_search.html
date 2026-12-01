@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Transport to Destination | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-white" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%);">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2">
+                        <i class="bi bi-bus-front me-1"></i>Multi-Modal Kerala Connectivity
+                    </span>
+                    <h1 class="font-heading fw-bold mb-1">Find Transport to Destination</h1>
+                    <p class="small text-white-50 mb-0">
+                        Search KSRTC bus corridors, Indian Railways stations, airports, Water Metro, ferries, and OSRM road distances across all 14 Kerala districts.
+                    </p>
+                </div>
+                <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                    <a href="{% url 'transport:nearby_hubs' %}" class="btn btn-light btn-sm fw-semibold text-success">
+                        <i class="bi bi-pin-map me-1"></i>Nearby Hubs
+                    </a>
+                    <a href="{% url 'transport:multimodal_planner' %}" class="btn btn-warning btn-sm fw-semibold text-dark">
+                        <i class="bi bi-signpost-split me-1"></i>Multi-Modal Planner
+                    </a>
+                    <a href="{% url 'transport:expense_calculator' %}" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-calculator me-1"></i>Expense Calculator
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Form -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="originInput" class="form-label small fw-bold">Starting Location</label>
+                    <input type="text" name="origin" id="originInput" class="form-control" list="originCitiesList" value="{{ origin }}" placeholder="e.g. Ernakulam, Kochi, Thiruvananthapuram">
+                    <datalist id="originCitiesList">
+                        {% for c in city_choices %}
+                        <option value="{{ c }}">
+                        {% endfor %}
+                    </datalist>
+                </div>
+                <div class="col-md-3">
+                    <label for="destinationInput" class="form-label small fw-bold">Destination</label>
+                    <input type="text" name="destination" id="destinationInput" class="form-control" list="keralaDestList" value="{{ destination_q }}" placeholder="e.g. Munnar, Thekkady, Wayanad, Varkala">
+                    <datalist id="keralaDestList">
+                        {% for d in sample_destinations %}
+                        <option value="{{ d.name }}">
+                        {% endfor %}
+                    </datalist>
+                </div>
+                <div class="col-md-2">
+                    <label for="modeSelect" class="form-label small fw-bold">Preferred Mode</label>
+                    <select name="mode" id="modeSelect" class="form-select">
+                        <option value="">All Modes</option>
+                        {% for val, label in mode_choices %}
+                        <option value="{{ val }}" {% if preferred_mode == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="dateInput" class="form-label small fw-bold">Travel Date</label>
+                    <input type="date" name="travel_date" id="dateInput" class="form-control" value="{{ travel_date }}">
+                </div>
+                <div class="col-md-1">
+                    <label for="travellersInput" class="form-label small fw-bold">Pax</label>
+                    <input type="number" name="travellers" id="travellersInput" min="1" max="30" class="form-control" value="{{ travellers }}">
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button type="submit" class="btn btn-kerala-primary fw-semibold">Search</button>
+                </div>
+            </form>
+
+            <!-- Quick Example Searches -->
+            <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top align-items-center small">
+                <span class="text-muted fw-semibold">Popular Corridors:</span>
+                <a href="?origin=Ernakulam&destination=Munnar&mode=BUS" class="btn btn-outline-success btn-sm py-0 px-2">Ernakulam &rarr; Munnar</a>
+                <a href="?origin=Kochi&destination=Thekkady&mode=BUS" class="btn btn-outline-success btn-sm py-0 px-2">Kochi &rarr; Thekkady</a>
+                <a href="?origin=Thiruvananthapuram&destination=Varkala" class="btn btn-outline-success btn-sm py-0 px-2">TVM &rarr; Varkala</a>
+                <a href="?origin=Kozhikode&destination=Wayanad&mode=BUS" class="btn btn-outline-success btn-sm py-0 px-2">Kozhikode &rarr; Wayanad</a>
+                <a href="?origin=Thrissur&destination=Athirappilly&mode=BUS" class="btn btn-outline-success btn-sm py-0 px-2">Thrissur &rarr; Athirappilly</a>
+            </div>
+        </div>
+
+        {% if search_results %}
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <h5 class="font-heading fw-bold mb-3">
+                    Verified Transit Corridors &amp; Providers
+                </h5>
+                {% if search_results.transit_routes %}
+                    {% for r in search_results.transit_routes %}
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <span class="badge bg-success mb-1">{{ r.mode_label }}</span>
+                                <h5 class="fw-bold mb-0">{{ r.name }}</h5>
+                                <small class="text-muted">Provider: <strong>{{ r.provider_name }}</strong> &bull; {{ r.service_type }}</small>
+                            </div>
+                            {% if r.booking_url %}
+                            <a href="{{ r.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-kerala-outline btn-sm">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>Official Portal
+                            </a>
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-2 small my-2 p-2 bg-light rounded-3 border">
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Departure Point:</span>
+                                <strong>{{ r.origin_hub }}</strong> ({{ r.origin_district }})
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Arrival Point:</span>
+                                <strong>{{ r.destination_hub }}</strong> ({{ r.destination_district }})
+                            </div>
+                        </div>
+
+                        {% if r.stops %}
+                        <div class="small text-muted mb-2">
+                            <strong>Verified Route Stops:</strong>
+                            {% for st in r.stops %}
+                                {{ st.name }}{% if not forloop.last %} &rarr; {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if r.availability_notice %}
+                        <div class="alert alert-warning py-2 px-3 small mb-2">
+                            <i class="bi bi-info-circle me-1"></i>{{ r.availability_notice }}
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center small text-muted border-top pt-2 mt-2">
+                            <span>Source: <strong>{{ r.source_name }}</strong></span>
+                            <span>Last Verified: {{ r.last_verified_date|default:"Verified" }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+                        <h6 class="fw-bold text-dark mb-1">No Direct Scheduled Corridor Found in Database</h6>
+                        <p class="small text-muted mb-2">{{ search_results.live_unavailable_message }}</p>
+                        {% if search_results.destination and search_results.destination.id %}
+                        <a href="{% url 'transport:multimodal_planner' %}?origin={{ origin|urlencode }}&destination_id={{ search_results.destination.id }}" class="btn btn-kerala-primary btn-sm">
+                            <i class="bi bi-signpost-split me-1"></i>Open Multi-Modal Hub Planner
+                        </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <h5 class="font-heading fw-bold mb-3">Road &amp; Direct Transfer Options</h5>
+                {% if search_results.road_options %}
+                    {% for opt in search_results.road_options %}
+                    <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
+                        <span class="badge bg-primary-subtle text-primary mb-2 align-self-start">{{ opt.mode_label }}</span>
+                        <div class="small mb-2">
+                            <div><strong>From:</strong> {{ opt.origin }}</div>
+                            <div><strong>To:</strong> {{ opt.destination }}</div>
+                        </div>
+                        <div class="p-2 bg-light rounded-3 border small mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Straight-line:</span>
+                                <strong>{{ opt.straight_line_km }} km</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Road Distance:</span>
+                                <strong>{% if opt.road_distance_km %}{{ opt.road_distance_km }} km{% else %}Unavailable{% endif %}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Est. Drive Duration:</span>
+                                <strong>{% if opt.duration_min %}{{ opt.duration_min }} mins{% else %}Unavailable{% endif %}</strong>
+                            </div>
+                        </div>
+                        <div class="small text-muted">
+                            <strong>Source:</strong> {{ opt.provider_label }}<br>
+                            {{ opt.fare_notice }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="card border-0 shadow-sm rounded-4 p-3 small text-muted">
+                        Enter a recognized Kerala origin and destination to compute direct road options.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="font-heading fw-bold mb-3">Documented Kerala Tourism Corridors</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mode</th>
+                            <th>Corridor</th>
+                            <th>From &rarr; To</th>
+                            <th>Provider</th>
+                            <th>Official Portal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in featured_corridors %}
+                        <tr>
+                            <td><span class="badge bg-success-subtle text-success">{{ c.get_mode_display }}</span></td>
+                            <td class="fw-semibold">{{ c.name }}</td>
+                            <td>{{ c.origin_hub.name }} &rarr; {{ c.destination_hub.name }}</td>
+                            <td>{{ c.provider.name|default:c.source_name }}</td>
+                            <td>
+                                {% if c.booking_url %}
+                                <a href="{{ c.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2">Official Link</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

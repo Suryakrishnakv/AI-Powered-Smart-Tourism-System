@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Transport Verification Manager | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container-fluid px-lg-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Staff Verification &amp; Audit Console</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Kerala Transport Manager</h1>
+                <p class="text-muted small mb-0">Inspect, verify, update GPS coordinates, fares, official authority sources, and review audit logs.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/admin/destinations/transporthub/" class="btn btn-outline-secondary btn-sm">Django Hub Admin</a>
+                <a href="/admin/transport/" class="btn btn-outline-primary btn-sm">Django Transport App</a>
+            </div>
+        </div>
+
+        <!-- KPI Metrics -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <div class="small text-muted">Total Hubs</div>
+                    <div class="fs-3 fw-bold">{{ metrics.total_hubs }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <div class="small text-muted">Verified Hubs</div>
+                    <div class="fs-3 fw-bold text-success">{{ metrics.verified_hubs }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <div class="small text-muted">Expired Hubs</div>
+                    <div class="fs-3 fw-bold text-danger">{{ metrics.expired_hubs }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <div class="small text-muted">Missing Contact</div>
+                    <div class="fs-3 fw-bold text-warning">{{ metrics.missing_contact_hubs }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <div class="small text-muted">Total Routes</div>
+                    <div class="fs-3 fw-bold text-primary">{{ metrics.total_routes }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                    <div class="small text-muted">Unavailable Fare</div>
+                    <div class="fs-3 fw-bold text-secondary">{{ metrics.missing_fare_routes }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Verified Hub Form -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-success me-2"></i>Add Verified Transport Hub</h5>
+            <form method="post" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_hub">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Official Hub Name</label>
+                    <input type="text" name="name" class="form-control form-control-sm" required placeholder="e.g. KSRTC Pala Bus Stand">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Hub Type</label>
+                    <select name="hub_type" class="form-select form-select-sm">
+                        {% for val, label in hub_types %}
+                        <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">District</label>
+                    <select name="district_id" class="form-select form-select-sm" required>
+                        {% for d in districts %}
+                        <option value="{{ d.id }}">{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label small fw-semibold">Code</label>
+                    <input type="text" name="code" class="form-control form-control-sm" placeholder="COK/TVC">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Latitude</label>
+                    <input type="number" step="0.000001" name="latitude" class="form-control form-control-sm" required placeholder="9.931200">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Longitude</label>
+                    <input type="number" step="0.000001" name="longitude" class="form-control form-control-sm" required placeholder="76.267300">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Locality / Address</label>
+                    <input type="text" name="locality" class="form-control form-control-sm" placeholder="Town / Locality">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Contact (Verified)</label>
+                    <input type="text" name="contact_info" class="form-control form-control-sm" placeholder="Leave blank if unverified">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Official Source URL</label>
+                    <input type="url" name="official_website" class="form-control form-control-sm" placeholder="https://www.keralartc.com/">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Source Name</label>
+                    <input type="text" name="source_name" class="form-control form-control-sm" value="Official Kerala Transport Authority">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <select name="verification_status" class="form-select form-select-sm">
+                        {% for val, label in status_choices %}
+                        <option value="{{ val }}" {% if val == 'VERIFIED' %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-kerala-primary btn-sm text-nowrap">Add Hub</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Status Filter Tabs & Hub Verification Table -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt text-success me-2"></i>Transport Hubs ({{ hubs.count }})</h5>
+                <div class="btn-group btn-group-sm">
+                    <a href="{% url 'transport:admin_manager' %}" class="btn {% if not selected_status %}btn-dark{% else %}btn-outline-secondary{% endif %}">All</a>
+                    {% for val, label in status_choices %}
+                    <a href="?status={{ val }}" class="btn {% if selected_status == val %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th>Hub &amp; District</th>
+                            <th>Lat / Lng</th>
+                            <th>Status</th>
+                            <th>Source &amp; Contact</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in hubs %}
+                        <tr>
+                            <td>
+                                <form id="hubForm-{{ h.id }}" method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="update_hub">
+                                    <input type="hidden" name="hub_id" value="{{ h.id }}">
+                                </form>
+                                <div class="fw-semibold">{{ h.name }} {% if h.code %}<span class="badge bg-dark font-monospace">{{ h.code }}</span>{% endif %}</div>
+                                <div class="small text-muted">{{ h.get_hub_type_display }} &bull; {{ h.district.name }}</div>
+                            </td>
+                            <td style="min-width: 195px;">
+                                <div class="d-flex gap-1">
+                                    <input type="number" step="0.000001" form="hubForm-{{ h.id }}" name="latitude" value="{{ h.latitude }}" class="form-control form-control-sm" title="Latitude">
+                                    <input type="number" step="0.000001" form="hubForm-{{ h.id }}" name="longitude" value="{{ h.longitude }}" class="form-control form-control-sm" title="Longitude">
+                                </div>
+                            </td>
+                            <td style="min-width: 140px;">
+                                <select form="hubForm-{{ h.id }}" name="verification_status" class="form-select form-select-sm">
+                                    {% for val, label in status_choices %}
+                                    <option value="{{ val }}" {% if h.verification_status == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td style="min-width: 240px;">
+                                <input type="text" form="hubForm-{{ h.id }}" name="source_name" value="{{ h.source_name }}" class="form-control form-control-sm mb-1" placeholder="Source Name">
+                                <input type="text" form="hubForm-{{ h.id }}" name="contact_info" value="{{ h.contact_info }}" class="form-control form-control-sm" placeholder="Verified phone/contact">
+                            </td>
+                            <td>
+                                <button type="submit" form="hubForm-{{ h.id }}" class="btn btn-outline-success btn-sm">Save</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Routes & Fare Verification Table -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-signpost-2 text-primary me-2"></i>Transit Routes &amp; Verified Fares</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Route</th>
+                            <th>Mode / Provider</th>
+                            <th>Fare (&#8377;)</th>
+                            <th>Basis / Scope</th>
+                            <th>Status &amp; Source</th>
+                            <th>Save</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in routes %}
+                        {% with fare=r.fares.first %}
+                        <tr>
+                            <td>
+                                <form id="routeForm-{{ r.id }}" method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="update_route_fare">
+                                    <input type="hidden" name="route_id" value="{{ r.id }}">
+                                </form>
+                                <div class="fw-semibold">{{ r.name }}</div>
+                                <div class="small text-muted">{{ r.origin_hub.name }} &rarr; {{ r.destination_hub.name }}</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary">{{ r.get_mode_display }}</span>
+                                <div class="small text-muted">{{ r.provider.code|default:r.provider.name }}</div>
+                            </td>
+                            <td style="max-width: 110px;">
+                                <input type="number" step="0.01" form="routeForm-{{ r.id }}" name="amount_inr" value="{{ fare.amount_inr|default:'' }}" class="form-control form-control-sm" placeholder="Blank=Unavail">
+                            </td>
+                            <td>
+                                <select form="routeForm-{{ r.id }}" name="fare_basis" class="form-select form-select-sm mb-1">
+                                    {% for val, label in basis_choices %}
+                                    <option value="{{ val }}" {% if fare and fare.fare_basis == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <select form="routeForm-{{ r.id }}" name="charge_scope" class="form-select form-select-sm">
+                                    {% for val, label in scope_choices %}
+                                    <option value="{{ val }}" {% if fare and fare.charge_scope == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <select form="routeForm-{{ r.id }}" name="verification_status" class="form-select form-select-sm mb-1">
+                                    {% for val, label in status_choices %}
+                                    <option value="{{ val }}" {% if r.verification_status == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <input type="text" form="routeForm-{{ r.id }}" name="source_name" value="{{ r.source_name }}" class="form-control form-control-sm">
+                            </td>
+                            <td>
+                                <button type="submit" form="routeForm-{{ r.id }}" class="btn btn-outline-primary btn-sm">Update</button>
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% empty %}
+                        <tr><td colspan="6" class="text-muted small">No transport routes configured yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Audit Log & Providers -->
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-3">Registered Official Data Sources</h6>
+                    <ul class="list-group list-group-flush small">
+                        {% for s in sources %}
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">{{ s.name }}</div>
+                                <div class="text-muted">{{ s.get_authority_type_display }} &bull; Live API: {{ s.api_available|yesno:"Configured,No" }}</div>
+                            </div>
+                            <span class="badge bg-light text-dark border">{{ s.is_active|yesno:"Active,Inactive" }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-3">Recent Verification Audit History</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>When</th>
+                                    <th>Entity</th>
+                                    <th>Transition</th>
+                                    <th>Summary</th>
+                                    <th>Staff</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in audit_logs %}
+                                <tr>
+                                    <td class="text-nowrap">{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                                    <td><strong>{{ log.entity_type }}</strong>: {{ log.entity_label }}</td>
+                                    <td>{{ log.old_status|default:"NEW" }} &rarr; {{ log.new_status }}</td>
+                                    <td>{{ log.change_summary }}</td>
+                                    <td>{{ log.changed_by.username|default:"System" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-muted">No verification edits logged yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -18,9 +18,11 @@ from destinations.models import (
     FavoriteDestination,
     SavedTrip,
     SavedTripStop,
+    TransportHub,
     TripDay,
     TripShare,
 )
+from transport.models import DataBasisChoices, FareScopeChoices, TransportMode
 from destinations.services.itinerary import (
     KERALA_CITY_COORDS,
     calculate_trip_expenses,
@@ -221,11 +223,19 @@ def trip_planner_form_view(request, trip_id=None):
                 if trip is None:
                     trip = SavedTrip(user=request.user)
                 trip.title = title
-                trip.starting_location_name = starting_location
-                city_coords = KERALA_CITY_COORDS.get(starting_location.lower())
-                if city_coords:
-                    trip.starting_latitude = Decimal(f'{city_coords[0]:.6f}')
-                    trip.starting_longitude = Decimal(f'{city_coords[1]:.6f}')
+                start_hub_raw = request.POST.get('starting_transport_hub', '').strip()
+                start_hub = TransportHub.objects.filter(id=int(start_hub_raw)).first() if start_hub_raw.isdigit() else None
+                trip.starting_transport_hub = start_hub
+                if start_hub:
+                    trip.starting_location_name = f'{start_hub.name} ({start_hub.district.name})'
+                    trip.starting_latitude = start_hub.latitude
+                    trip.starting_longitude = start_hub.longitude
+                else:
+                    trip.starting_location_name = starting_location
+                    city_coords = KERALA_CITY_COORDS.get(starting_location.lower())
+                    if city_coords:
+                        trip.starting_latitude = Decimal(f'{city_coords[0]:.6f}')
+                        trip.starting_longitude = Decimal(f'{city_coords[1]:.6f}')
                 trip.destination_region_id = int(region_id) if region_id else None
                 trip.start_date = start_date
                 trip.end_date = end_date
@@ -294,6 +304,9 @@ def trip_planner_form_view(request, trip_id=None):
         'candidates_json': json.dumps(candidates_json),
         'selected_ids_json': json.dumps(selected_ids),
         'starting_cities': starting_cities,
+        'transport_hubs': TransportHub.objects.filter(
+            verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]
+        ).select_related('district').order_by('hub_type', 'name'),
         'preference_choices': preference_choices,
         'selected_prefs': trip.preferences_list if trip else [],
     })
@@ -342,6 +355,12 @@ def trip_detail_view(request, trip_id):
         'share_is_valid': bool(share_obj and share_obj.is_valid_now()),
         'trip_map_json': json.dumps(trip_map_data),
         'distance_saved_km': distance_saved_km,
+        'transport_hubs': TransportHub.objects.filter(
+            verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]
+        ).select_related('district').order_by('hub_type', 'name'),
+        'transport_modes': TransportMode.choices,
+        'fare_bases': DataBasisChoices.choices,
+        'fare_scopes': FareScopeChoices.choices,
         'map_provider_config': provider_cfg,
         'google_maps_browser_key': settings.GOOGLE_MAPS_BROWSER_KEY if provider_cfg['active_provider'] == 'google' else '',
     })
@@ -492,20 +511,32 @@ def trip_mutate_view(request, trip_id):
             messages.success(request, f"Added '{dest.name}' to Day {target_day}.")
 
     elif action == 'update_logistics':
+        start_hub_raw = request.POST.get('starting_transport_hub', '').strip()
+        start_hub = TransportHub.objects.filter(id=int(start_hub_raw)).first() if start_hub_raw.isdigit() else None
         start_name = request.POST.get('starting_location_name', '').strip() or trip.starting_location_name
         accomm_raw = request.POST.get('estimated_accommodation_cost', '0').strip() or '0'
-        trip.starting_location_name = start_name
-        city_coords = KERALA_CITY_COORDS.get(start_name.lower())
-        if city_coords:
-            trip.starting_latitude = Decimal(f'{city_coords[0]:.6f}')
-            trip.starting_longitude = Decimal(f'{city_coords[1]:.6f}')
+        trip.starting_transport_hub = start_hub
+        if start_hub:
+            trip.starting_location_name = f'{start_hub.name} ({start_hub.district.name})'
+            trip.starting_latitude = start_hub.latitude
+            trip.starting_longitude = start_hub.longitude
+        else:
+            trip.starting_location_name = start_name
+            city_coords = KERALA_CITY_COORDS.get(start_name.lower())
+            if city_coords:
+                trip.starting_latitude = Decimal(f'{city_coords[0]:.6f}')
+                trip.starting_longitude = Decimal(f'{city_coords[1]:.6f}')
         try:
             accomm = Decimal(accomm_raw)
             if accomm >= 0:
                 trip.estimated_accommodation_cost = accomm
         except InvalidOperation:
             pass
-        trip.save(update_fields=['starting_location_name', 'starting_latitude', 'starting_longitude', 'estimated_accommodation_cost', 'updated_at'])
+        trip.save(update_fields=[
+            'starting_transport_hub', 'starting_location_name',
+            'starting_latitude', 'starting_longitude',
+            'estimated_accommodation_cost', 'updated_at',
+        ])
         recalculate_trip_from_stops(trip, optimize_each_day=False)
         messages.success(request, 'Updated starting location / accommodation estimate and recalculated trip.')
 
