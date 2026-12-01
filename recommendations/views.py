@@ -256,8 +256,9 @@ def ai_trip_suggestor_view(request):
     })
 
 
+@login_required(login_url='accounts:login')
 def chatbot_page_view(request):
-    """Dedicated Kerala Smart Travel Assistant chat interface scoped to user/session."""
+    """Dedicated Kerala Smart Travel Assistant chat interface strictly for authenticated tourists."""
     sess = _get_or_create_chat_session(request)
     history = sess.messages.all().order_by('created_at')[:50]
     return render(request, 'recommendations/chatbot.html', {
@@ -269,10 +270,17 @@ def chatbot_page_view(request):
 @require_POST
 def api_chatbot_message(request):
     """
-    Rate-limited, CSRF-protected, database-grounded chatbot endpoint.
+    Rate-limited, CSRF-protected, login-required, database-grounded chatbot endpoint.
     Never leaks private user data across accounts or mutates Destination records.
     """
-    rate_id = f"u_{request.user.id}" if request.user.is_authenticated else f"ip_{request.META.get('REMOTE_ADDR', 'anon')}"
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Authentication required. Please log in to access the AI Travel Assistant.',
+            'login_required': True,
+        }, status=401)
+
+    rate_id = f"u_{request.user.id}"
     rate_key = f'chatbot_rl_{rate_id}'
     limit = int(getattr(settings, 'CHATBOT_RATE_LIMIT_PER_MIN', 25))
     cur_count = cache.get(rate_key, 0)

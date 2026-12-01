@@ -286,3 +286,40 @@ class Phase3RecommenderAndChatbotTests(TestCase):
         r_adm = c_staff.get(reverse('recommendations:admin_analytics'))
         self.assertEqual(r_adm.status_code, 200)
         self.assertContains(r_adm, 'Configurable Ranking Weights')
+
+    def test_05_chatbot_and_assistant_widget_require_authentication(self):
+        anon = Client()
+
+        # Anonymous access to chatbot page redirects to login
+        res_page_anon = anon.get(reverse('recommendations:chatbot'))
+        self.assertEqual(res_page_anon.status_code, 302)
+        self.assertIn('/accounts/login/', res_page_anon.url)
+
+        # Anonymous API chat POST returns 401 JSON
+        res_api_anon = anon.post(
+            reverse('recommendations:api_chat'),
+            json.dumps({'message': 'Hello'}),
+            content_type='application/json',
+        )
+        self.assertEqual(res_api_anon.status_code, 401)
+        self.assertTrue(res_api_anon.json().get('login_required'))
+
+        # Public homepage hides floating chat widget and Assistant nav link until login
+        res_home_anon = anon.get('/')
+        self.assertEqual(res_home_anon.status_code, 200)
+        self.assertNotContains(res_home_anon, 'id="keralaChatWidgetRoot"')
+        self.assertNotContains(res_home_anon, 'href="/recommendations/chat/"')
+
+        # Logged-in tourist sees Assistant inside navbar, dashboard, widget, and chatbot page
+        client1 = Client()
+        client1.force_login(self.user1)
+        res_home_auth = client1.get('/')
+        self.assertContains(res_home_auth, 'id="keralaChatWidgetRoot"')
+        self.assertContains(res_home_auth, reverse('recommendations:chatbot'))
+
+        res_dash_auth = client1.get(reverse('accounts:dashboard'))
+        self.assertEqual(res_dash_auth.status_code, 200)
+        self.assertContains(res_dash_auth, reverse('recommendations:chatbot'))
+
+        res_page_auth = client1.get(reverse('recommendations:chatbot'))
+        self.assertEqual(res_page_auth.status_code, 200)

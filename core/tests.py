@@ -92,6 +92,8 @@ class CoreUIAlignmentAndSymbolsTests(TestCase):
         self.assertContains(res, 'bi-binoculars-fill')
         self.assertNotContains(res, 'bi-tsunami')
         self.assertNotContains(res, 'Phase 2.1 - Tourist Auth')
+        self.assertNotContains(res, 'id="keralaChatWidgetRoot"')
+        self.assertNotContains(res, 'href="/recommendations/chat/"')
 
     def test_02_interactive_map_has_unified_layer_controls_and_no_chat_zoom_overlap(self):
         res = self.client.get('/destinations/map/')
