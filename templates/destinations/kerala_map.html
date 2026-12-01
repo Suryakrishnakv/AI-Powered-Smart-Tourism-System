@@ -14,7 +14,7 @@
     /* Full-height Map Shell */
     .map-app-shell {
         display: flex;
-        height: calc(100vh - 72px);
+        height: calc(100vh - 64px);
         min-height: 580px;
         position: relative;
         overflow: hidden;
@@ -23,8 +23,8 @@
 
     /* Left Sidebar */
     .map-sidebar {
-        width: 430px;
-        min-width: 330px;
+        width: 420px;
+        min-width: 320px;
         max-width: 100%;
         background: #ffffff;
         border-right: 1px solid #e2e8f0;
@@ -42,20 +42,30 @@
     }
 
     .sidebar-header {
-        padding: 16px 20px;
+        padding: 14px 16px;
         background: #f8fafc;
         border-bottom: 1px solid #e2e8f0;
         position: relative;
     }
 
+    .sidebar-nav-tabs {
+        background: #ffffff;
+        flex-wrap: nowrap;
+    }
+
     .sidebar-nav-tabs .nav-link {
-        font-size: 0.88rem;
+        font-size: 0.84rem;
         font-weight: 600;
         color: #64748b;
         border: none;
         border-bottom: 2px solid transparent;
-        padding: 10px 14px;
+        padding: 10px 8px;
         border-radius: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        white-space: nowrap;
     }
 
     .sidebar-nav-tabs .nav-link.active {
@@ -159,6 +169,7 @@
         top: 14px;
         z-index: 999;
         display: flex;
+        align-items: center;
         gap: 8px;
     }
 
@@ -168,20 +179,44 @@
 
     .map-floating-bar-right {
         right: 14px;
+        max-width: calc(100% - 210px);
+        justify-content: flex-end;
+    }
+
+    .map-layer-switcher {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 3px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .map-layer-switcher .btn {
+        border-radius: 7px !important;
+        font-weight: 600;
+        font-size: 0.8rem;
+        padding: 4px 9px;
+        white-space: nowrap;
     }
 
     .btn-map-control {
-        background: #ffffff;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
         color: #1e293b;
         border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 0.88rem;
+        border-radius: 9px;
+        font-size: 0.84rem;
         font-weight: 600;
-        padding: 8px 12px;
+        padding: 7px 11px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        white-space: nowrap;
         transition: all 0.2s ease;
     }
 
@@ -189,6 +224,33 @@
         background: #f8fafc;
         color: var(--primary-emerald);
         border-color: var(--primary-emerald);
+    }
+
+    .map-legend-pill {
+        position: absolute;
+        bottom: 16px;
+        left: 14px;
+        z-index: 990;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 6px 12px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.76rem;
+        font-weight: 500;
+        color: #334155;
+    }
+
+    .legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
     }
 
     /* Right Sliding Detail Panel */
@@ -280,7 +342,11 @@
     .custom-map-pin i {
         transform: rotate(45deg);
         color: #ffffff;
-        font-size: 1rem;
+        font-size: 0.95rem;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
     /* GPS Live Pulse Marker */
@@ -572,9 +638,9 @@
             </button>
         </div>
 
-        <!-- Floating Right Controls + Google Maps Style Layer Selector -->
+        <!-- Floating Right Controls + Map Layer & Overlay Selector -->
         <div class="map-floating-bar map-floating-bar-right flex-wrap">
-            <div class="btn-group btn-group-sm shadow-sm bg-white rounded-3 p-1" role="group" aria-label="Map Layers">
+            <div class="map-layer-switcher" role="group" aria-label="Map Layers">
                 <button type="button" class="btn btn-sm btn-success map-layer-btn active" data-layer="road">Road</button>
                 <button type="button" class="btn btn-sm btn-light map-layer-btn" data-layer="satellite">Satellite</button>
                 <button type="button" class="btn btn-sm btn-light map-layer-btn" data-layer="terrain">Terrain</button>
@@ -584,13 +650,38 @@
                     Traffic
                 </button>
             </div>
+            <div class="dropdown">
+                <button class="btn-map-control dropdown-toggle" type="button" id="mapOverlaysDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Toggle Map Overlays">
+                    <i class="bi bi-layers text-success"></i>
+                    <span class="d-none d-md-inline">Layers</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-2" aria-labelledby="mapOverlaysDropdown" style="min-width: 210px;">
+                    <div class="small fw-bold text-muted px-2 pb-1 mb-1 border-bottom">Map Overlays</div>
+                    <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                        <input class="form-check-input m-0" type="checkbox" id="toggleBoundariesCheck" checked>
+                        <span>District Boundaries</span>
+                    </label>
+                    <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                        <input class="form-check-input m-0" type="checkbox" id="toggleOverlayHubsCheck">
+                        <span>Transport Hubs (Air/Rail/Bus)</span>
+                    </label>
+                </div>
+            </div>
             <button class="btn-map-control" id="resetBoundsBtn" title="Reset to Kerala Center">
                 <i class="bi bi-arrows-angle-contract"></i>
-                <span class="d-none d-sm-inline">Reset View</span>
+                <span class="d-none d-md-inline">Reset</span>
             </button>
-            <button class="btn-map-control" id="fullScreenBtn" title="Toggle Fullscreen">
+            <button class="btn-map-control" id="fullScreenBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
                 <i class="bi bi-fullscreen"></i>
             </button>
+        </div>
+
+        <!-- Bottom-Left Clean Status & Symbol Legend -->
+        <div class="map-legend-pill d-none d-md-flex" aria-label="Map Legend">
+            <span class="d-inline-flex align-items-center gap-1"><span class="legend-dot" style="background:#16a34a;"></span> Verified</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="legend-dot" style="background:#d97706;"></span> Pending</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="legend-dot" style="background:#dc2626;"></span> Closed / Expired</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="legend-dot" style="background:#1d4ed8;"></span> Transit Hub</span>
         </div>
 
         <!-- Leaflet Map Container -->
@@ -818,6 +909,10 @@
 <!-- Suppress full footer on interactive map view for clean full-screen experience -->
 {% endblock %}
 
+{% block chat_widget %}
+<!-- Keep bottom-right zoom & map attribution clear on full-screen map; Assistant remains in top navbar -->
+{% endblock %}
+
 {% block extra_js %}
 {% if map_provider_config.active_provider == 'google' and google_maps_browser_key %}
 <script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_browser_key }}&v=weekly"></script>
@@ -955,6 +1050,18 @@ document.addEventListener('DOMContentLoaded', function () {
         'default': '#0b6e4f'                         // Dark emerald
     };
 
+    const categoryIcons = {
+        'beaches-and-coastal': 'bi-umbrella',
+        'waterfalls': 'bi-droplet-fill',
+        'hill-stations-and-nature': 'bi-tree-fill',
+        'dams-lakes-and-backwaters': 'bi-water',
+        'temples-and-religious': 'bi-flower1',
+        'wildlife-and-ecotourism': 'bi-binoculars-fill',
+        'historical-places-and-museums': 'bi-bank',
+        'parks-culture-and-entertainment': 'bi-palette',
+        'default': 'bi-geo-alt-fill'
+    };
+
     function getCategoryColor(slug) {
         if (!slug) return categoryColors.default;
         for (const [key, color] of Object.entries(categoryColors)) {
@@ -963,9 +1070,21 @@ document.addEventListener('DOMContentLoaded', function () {
         return categoryColors.default;
     }
 
+    function getCategoryIcon(slug, rawIcon) {
+        if (slug) {
+            for (const [key, icon] of Object.entries(categoryIcons)) {
+                if (slug.includes(key)) return icon;
+            }
+        }
+        if (rawIcon && rawIcon !== 'bi-tsunami' && rawIcon !== 'bi-moisture' && rawIcon !== 'bi-shield-check') {
+            return rawIcon;
+        }
+        return categoryIcons.default;
+    }
+
     function createCustomPin(catSlug, iconClass) {
         const color = getCategoryColor(catSlug);
-        const icon = iconClass || 'bi-geo-alt';
+        const icon = getCategoryIcon(catSlug, iconClass);
         const html = `
             <div class="custom-map-pin" style="background-color: ${color};">
                 <i class="bi ${icon}"></i>
@@ -1038,27 +1157,37 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                 }
             }).addTo(map);
-
-            // Layer Control
-            L.control.layers({
-                "Street Map": esriStreet,
-                "Topographic": openTopo,
-                "Satellite": esriSatellite
-            }, {
-                "District Boundaries": districtsGeoJsonLayer,
-                "Destinations Cluster": markerClusterGroup
-            }, { position: 'topright' }).addTo(map);
         })
         .catch(err => {
             console.warn("Could not load district GeoJSON boundaries:", err);
-            L.control.layers({
-                "Street Map": esriStreet,
-                "Topographic": openTopo,
-                "Satellite": esriSatellite
-            }, {
-                "Destinations Cluster": markerClusterGroup
-            }, { position: 'topright' }).addTo(map);
         });
+
+    // Sync Overlay Dropdown Controls cleanly without overlapping Leaflet controls
+    const boundariesCheck = document.getElementById('toggleBoundariesCheck');
+    if (boundariesCheck) {
+        boundariesCheck.addEventListener('change', function () {
+            if (!districtsGeoJsonLayer) return;
+            if (this.checked) {
+                districtsGeoJsonLayer.addTo(map);
+            } else {
+                map.removeLayer(districtsGeoJsonLayer);
+            }
+        });
+    }
+
+    const sidebarHubsCheck = document.getElementById('toggleTransportHubsCheck');
+    const overlayHubsCheck = document.getElementById('toggleOverlayHubsCheck');
+    if (sidebarHubsCheck && overlayHubsCheck) {
+        overlayHubsCheck.addEventListener('change', function () {
+            if (sidebarHubsCheck.checked !== this.checked) {
+                sidebarHubsCheck.checked = this.checked;
+                sidebarHubsCheck.dispatchEvent(new Event('change'));
+            }
+        });
+        sidebarHubsCheck.addEventListener('change', function () {
+            overlayHubsCheck.checked = this.checked;
+        });
+    }
 
     let destinationMarkersMap = {};
 
@@ -2009,11 +2138,27 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Check deep-link filters (?category=...&district=...) before initial render
+    const urlParams = new URLSearchParams(window.location.search);
+    const catParam = urlParams.get('category');
+    const distParam = urlParams.get('district');
+    if (catParam) {
+        const catSel = document.getElementById('categoryFilter');
+        if (catSel && Array.from(catSel.options).some(o => o.value === catParam)) {
+            catSel.value = catParam;
+        }
+    }
+    if (distParam) {
+        const distSel = document.getElementById('districtFilter');
+        if (distSel && Array.from(distSel.options).some(o => o.value === distParam)) {
+            distSel.value = distParam;
+        }
+    }
+
     // Initial Render (Strictly filtered by default to VERIFIED destinations!)
-    applyFilters(false);
+    applyFilters(Boolean(catParam || distParam));
 
     // Initial check for query param (e.g. ?place=kovalam-beach&add_to_trip=1 or ?recommended=1)
-    const urlParams = new URLSearchParams(window.location.search);
     const placeParam = urlParams.get('place');
     const addToTripParam = urlParams.get('add_to_trip');
     const recIdsElem = document.getElementById('recommended-ids-data');

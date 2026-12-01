@@ -40,14 +40,14 @@ class Command(BaseCommand):
 
         # 2. Ensure Categories exist
         categories_data = [
-            ("Beaches and Coastal Attractions", "beaches-and-coastal", "bi-water", "Pristine sandy shores, rocky sea cliffs, and coastal fishing harbours."),
-            ("Hill Stations and Nature", "hill-stations-and-nature", "bi-tree", "Misty peaks, biodiversity-rich river valleys, and mountain trekking trails."),
-            ("Waterfalls", "waterfalls", "bi-moisture", "Cascading forest water streams and natural rocky waterfalls."),
-            ("Wildlife and Ecotourism", "wildlife-and-ecotourism", "bi-shield-check", "Protected forest sanctuaries, rehabilitation centers, and safari parks."),
-            ("Dams, Lakes and Backwaters", "dams-lakes-and-backwaters", "bi-tsunami", "Picturesque reservoirs, boating villages, and backwater lagoons."),
+            ("Beaches and Coastal Attractions", "beaches-and-coastal", "bi-umbrella", "Pristine sandy shores, rocky sea cliffs, and coastal fishing harbours."),
+            ("Hill Stations and Nature", "hill-stations-and-nature", "bi-tree-fill", "Misty peaks, biodiversity-rich river valleys, and mountain trekking trails."),
+            ("Waterfalls", "waterfalls", "bi-droplet-fill", "Cascading forest water streams and natural rocky waterfalls."),
+            ("Wildlife and Ecotourism", "wildlife-and-ecotourism", "bi-binoculars-fill", "Protected forest sanctuaries, rehabilitation centers, and safari parks."),
+            ("Dams, Lakes and Backwaters", "dams-lakes-and-backwaters", "bi-water", "Picturesque reservoirs, boating villages, and backwater lagoons."),
             ("Temples and Religious Attractions", "temples-and-religious", "bi-flower1", "Ancient pilgrimage temples, Dravidian architecture, and mutts."),
             ("Historical Places and Museums", "historical-places-and-museums", "bi-bank", "Colonial forts, royal Travancore palaces, and art galleries."),
-            ("Parks, Culture and Entertainment", "parks-culture-and-entertainment", "bi-stars", "Botanical parks, craft villages, planetariums, and auditoriums."),
+            ("Parks, Culture and Entertainment", "parks-culture-and-entertainment", "bi-palette", "Botanical parks, craft villages, planetariums, and auditoriums."),
         ]
 
         categories_map = {}

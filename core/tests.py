@@ -71,3 +71,33 @@ class DataVerificationPolicyTests(TestCase):
             is_demo=True
         )
         self.assertTrue(record.is_demo)
+
+
+class CoreUIAlignmentAndSymbolsTests(TestCase):
+    """Verify home, navbar, and interactive map UI alignment and category symbols."""
+
+    def test_01_home_renders_clean_navbar_metrics_and_proper_symbols(self):
+        from django.core.management import call_command
+
+        call_command('import_thiruvananthapuram_destinations')
+        call_command('sync_structured_tourism_data')
+
+        res = self.client.get('/')
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'white-space: nowrap')
+        self.assertContains(res, 'Kerala<span class="text-warning">Smart</span>Tour')
+        self.assertContains(res, 'bi-umbrella')
+        self.assertContains(res, 'bi-tree-fill')
+        self.assertContains(res, 'bi-droplet-fill')
+        self.assertContains(res, 'bi-binoculars-fill')
+        self.assertNotContains(res, 'bi-tsunami')
+        self.assertNotContains(res, 'Phase 2.1 - Tourist Auth')
+
+    def test_02_interactive_map_has_unified_layer_controls_and_no_chat_zoom_overlap(self):
+        res = self.client.get('/destinations/map/')
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'map-layer-switcher')
+        self.assertContains(res, 'map-legend-pill')
+        self.assertContains(res, 'toggleBoundariesCheck')
+        self.assertNotContains(res, 'L.control.layers(')
+        self.assertNotContains(res, 'id="keralaChatWidgetRoot"')

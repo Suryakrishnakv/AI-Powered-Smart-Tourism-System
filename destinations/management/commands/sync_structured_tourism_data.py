@@ -6,6 +6,7 @@ from django.db import transaction
 from django.utils import timezone
 from core.models import VerificationStatus
 from destinations.models import (
+    Category,
     CoordinateAuditLog,
     Destination,
     DestinationEntryFee,
@@ -68,10 +69,25 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         with transaction.atomic():
+            self._sync_category_icons()
             self._apply_verified_gps_and_image_fixes()
             self._sync_schedules_permits_and_fees()
             self._seed_transport_hubs()
         self.stdout.write(self.style.SUCCESS('Structured tourism metadata sync completed cleanly.'))
+
+    def _sync_category_icons(self):
+        icon_map = {
+            'beaches-and-coastal': 'bi-umbrella',
+            'hill-stations-and-nature': 'bi-tree-fill',
+            'waterfalls': 'bi-droplet-fill',
+            'wildlife-and-ecotourism': 'bi-binoculars-fill',
+            'dams-lakes-and-backwaters': 'bi-water',
+            'temples-and-religious': 'bi-flower1',
+            'historical-places-and-museums': 'bi-bank',
+            'parks-culture-and-entertainment': 'bi-palette',
+        }
+        for slug, icon in icon_map.items():
+            Category.objects.filter(slug=slug).exclude(icon=icon).update(icon=icon)
 
     def _apply_verified_gps_and_image_fixes(self):
         gps_fixes = [

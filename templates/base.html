@@ -38,26 +38,64 @@
 
         /* Navbar */
         .navbar-kerala {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(11, 110, 79, 0.1);
+            border-bottom: 1px solid rgba(11, 110, 79, 0.12);
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
             transition: all 0.3s ease;
+        }
+
+        .navbar-kerala .navbar-brand {
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .brand-text {
             font-weight: 700;
             color: var(--primary-emerald);
-            letter-spacing: -0.5px;
+            letter-spacing: -0.4px;
         }
 
-        .nav-link {
+        .navbar-kerala .navbar-nav {
+            gap: 4px;
+            align-items: center;
+        }
+
+        .navbar-kerala .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-size: 0.9rem;
             font-weight: 500;
             color: #475569 !important;
-            transition: color 0.2s ease;
+            padding: 7px 11px !important;
+            border-radius: 8px;
+            line-height: 1.25;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .nav-link:hover, .nav-link.active {
+        .navbar-kerala .nav-link i {
+            font-size: 0.95rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .navbar-kerala .nav-link:hover {
             color: var(--primary-emerald) !important;
+            background-color: rgba(11, 110, 79, 0.06);
+        }
+
+        .navbar-kerala .nav-link.active {
+            color: var(--primary-emerald) !important;
+            background-color: rgba(11, 110, 79, 0.1);
+            font-weight: 600;
+        }
+
+        .navbar-auth-actions {
+            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         .btn-kerala-primary {
@@ -116,56 +154,75 @@
 <body>
 
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-kerala sticky-top py-3">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+    <nav class="navbar navbar-expand-xl navbar-kerala sticky-top py-2">
+        <div class="container-xl">
+            <a class="navbar-brand d-flex align-items-center gap-2 me-lg-3" href="{% url 'core:home' %}">
                 <i class="bi bi-compass-fill fs-3 text-success"></i>
                 <span class="brand-text fs-4">Kerala<span class="text-warning">Smart</span>Tour</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent" aria-controls="navContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                {% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+                <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-2">
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'core:home' %}"><i class="bi bi-house me-1"></i>Home</a>
+                        <a class="nav-link {% if ns == 'core' and url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">
+                            <i class="bi bi-house-door"></i><span>Home</span>
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'destinations:kerala_map' %}"><i class="bi bi-map-fill text-success me-1"></i>Interactive Map</a>
+                        <a class="nav-link" href="{% url 'core:home' %}#districts">
+                            <i class="bi bi-grid-1x2"></i><span>14 Districts</span>
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'destinations:trips_dashboard' %}"><i class="bi bi-signpost-split-fill text-success me-1"></i>Trip Planner</a>
+                        <a class="nav-link {% if ns == 'destinations' and url_name == 'kerala_map' %}active{% endif %}" href="{% url 'destinations:kerala_map' %}">
+                            <i class="bi bi-map-fill text-success"></i><span>Interactive Map</span>
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'recommendations:dashboard' %}"><i class="bi bi-stars text-warning me-1"></i>AI Picks</a>
+                        <a class="nav-link {% if ns == 'destinations' and 'trip' in url_name %}active{% endif %}" href="{% url 'destinations:trips_dashboard' %}">
+                            <i class="bi bi-signpost-split-fill text-success"></i><span>Trip Planner</span>
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'recommendations:chatbot' %}"><i class="bi bi-robot text-success me-1"></i>Assistant</a>
-                    </li>
-                    {% if user.is_staff %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'destinations:admin_map_manager' %}"><i class="bi bi-shield-check text-warning me-1"></i>Admin Map</a>
+                        <a class="nav-link {% if ns == 'recommendations' and url_name != 'chatbot' and url_name != 'admin_analytics' %}active{% endif %}" href="{% url 'recommendations:dashboard' %}">
+                            <i class="bi bi-stars text-warning"></i><span>AI Picks</span>
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'recommendations:admin_analytics' %}"><i class="bi bi-graph-up-arrow text-info me-1"></i>AI Stats</a>
-                    </li>
-                    {% endif %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'core:home' %}#districts"><i class="bi bi-geo-alt me-1"></i>14 Districts</a>
+                        <a class="nav-link {% if ns == 'recommendations' and url_name == 'chatbot' %}active{% endif %}" href="{% url 'recommendations:chatbot' %}">
+                            <i class="bi bi-chat-square-text text-success"></i><span>Assistant</span>
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'core:home' %}#features"><i class="bi bi-stars me-1"></i>AI Features</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'core:about' %}"><i class="bi bi-info-circle me-1"></i>About</a>
+                        <a class="nav-link {% if ns == 'core' and url_name == 'about' %}active{% endif %}" href="{% url 'core:about' %}">
+                            <i class="bi bi-info-circle"></i><span>About</span>
+                        </a>
                     </li>
                 </ul>
-                <div class="d-flex align-items-center gap-2">
+                {% endwith %}
+                <div class="d-flex align-items-center gap-2 navbar-auth-actions ms-xl-3">
+                    {% if user.is_staff %}
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-inline-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-shield-check text-success"></i><span>Staff</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+                                <li><a class="dropdown-item py-2" href="{% url 'destinations:admin_map_manager' %}"><i class="bi bi-map me-2 text-warning"></i>Admin Map Manager</a></li>
+                                <li><a class="dropdown-item py-2" href="{% url 'admin:destinations_destination_audit_report' %}"><i class="bi bi-clipboard-data me-2 text-success"></i>Data Audit Report</a></li>
+                                <li><a class="dropdown-item py-2" href="{% url 'recommendations:admin_analytics' %}"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>AI Analytics</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item py-2" href="/admin/"><i class="bi bi-shield-lock me-2 text-secondary"></i>Django Admin</a></li>
+                            </ul>
+                        </div>
+                    {% endif %}
                     {% if user.is_authenticated %}
                         <div class="dropdown">
-                            <button class="btn btn-kerala-outline btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <button class="btn btn-kerala-outline btn-sm dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 {% if user.tourist_profile.profile_image %}
-                                    <img src="{{ user.tourist_profile.profile_image.url }}" alt="{{ user.username }}" class="rounded-circle object-fit-cover" style="width: 24px; height: 24px;">
+                                    <img src="{{ user.tourist_profile.profile_image.url }}" alt="{{ user.username }}" class="rounded-circle object-fit-cover" style="width: 22px; height: 22px;">
                                 {% else %}
                                     <i class="bi bi-person-circle"></i>
                                 {% endif %}
@@ -179,7 +236,7 @@
                                 </li>
                                 <li>
                                     <a class="dropdown-item py-2" href="{% url 'accounts:profile_edit' %}">
-                                        <i class="bi bi-geo-alt me-2 text-danger"></i>Edit Profile & GPS
+                                        <i class="bi bi-geo-alt me-2 text-danger"></i>Edit Profile &amp; GPS
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
@@ -191,13 +248,13 @@
                             </ul>
                         </div>
                     {% else %}
-                        <a href="{% url 'accounts:login' %}" class="btn btn-kerala-outline btn-sm">
-                            <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                        <a href="{% url 'accounts:login' %}" class="btn btn-kerala-outline btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-box-arrow-in-right"></i><span>Login</span>
                         </a>
-                        <a href="{% url 'accounts:register' %}" class="btn btn-kerala-primary btn-sm">
-                            <i class="bi bi-person-plus me-1"></i>Register
+                        <a href="{% url 'accounts:register' %}" class="btn btn-kerala-primary btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-person-plus"></i><span>Register</span>
                         </a>
-                        <a href="/admin/" class="btn btn-outline-secondary btn-sm ms-1" title="Staff & Admin Portal">
+                        <a href="/admin/" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center" title="Staff & Admin Portal" aria-label="Staff & Admin Portal">
                             <i class="bi bi-shield-lock"></i>
                         </a>
                     {% endif %}
@@ -273,24 +330,25 @@
                         </div>
                         <div class="d-flex align-items-center justify-content-between">
                             <span class="text-light small">Current Phase</span>
-                            <span class="text-warning small font-monospace">Phase 2.1 - Tourist Auth</span>
+                            <span class="text-warning small font-monospace">Phase 3 &mdash; AI Travel &amp; GIS</span>
                         </div>
                     </div>
                 </div>
             </div>
             <hr class="border-secondary opacity-25 my-4">
             <div class="text-center text-secondary small">
-                © {% now "Y" %} Kerala Smart Tourism & Intelligent Travel Management System. All rights reserved.
+                &copy; {% now "Y" %} Kerala Smart Tourism &amp; Intelligent Travel Management System. All rights reserved.
             </div>
         </div>
     </footer>
     {% endblock %}
 
+    {% block chat_widget %}
     <!-- Floating Kerala Smart Travel Assistant Widget -->
     <div id="keralaChatWidgetRoot" style="position:fixed;bottom:18px;right:18px;z-index:1060;">
         <div id="keralaChatPanel" class="card shadow-lg border-0 rounded-4 d-none mb-2" style="width:335px;max-width:92vw;">
             <div class="card-header text-white d-flex justify-content-between align-items-center py-2 px-3" style="background:#074732;border-top-left-radius:14px;border-top-right-radius:14px;">
-                <span class="fw-bold small"><i class="bi bi-robot text-warning me-1"></i>Kerala Smart Travel Assistant</span>
+                <span class="fw-bold small d-inline-flex align-items-center gap-1"><i class="bi bi-chat-square-text-fill text-warning"></i>Kerala Smart Travel Assistant</span>
                 <div class="d-flex gap-2 align-items-center">
                     <a href="{% url 'recommendations:chatbot' %}" class="text-white-50 small text-decoration-none" title="Full Screen"><i class="bi bi-arrows-fullscreen"></i></a>
                     <button type="button" class="btn-close btn-close-white btn-sm" id="closeWidgetChatBtn" aria-label="Close"></button>
@@ -298,7 +356,7 @@
             </div>
             <div id="widgetChatBody" class="card-body p-2 bg-light small" style="height:260px;overflow-y:auto;">
                 <div class="p-2 bg-white border rounded-3 mb-2">
-                    Ask me about any of Kerala's 14 districts, nearby places, opening hours, entry fees, or ₹ budgets!
+                    Ask me about any of Kerala's 14 districts, nearby places, opening hours, entry fees, or &#8377; budgets!
                 </div>
             </div>
             <form id="widgetChatForm" class="card-footer bg-white p-2 border-top d-flex gap-1">
@@ -311,6 +369,7 @@
             <span class="small fw-semibold">Travel Assistant</span>
         </button>
     </div>
+    {% endblock %}
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

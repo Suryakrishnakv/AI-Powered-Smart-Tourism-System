@@ -6,15 +6,15 @@
 <style>
     /* Hero Section */
     .hero-kerala {
-        background: linear-gradient(135deg, rgba(7, 71, 50, 0.92) 0%, rgba(11, 110, 79, 0.85) 100%),
+        background: linear-gradient(135deg, rgba(7, 71, 50, 0.93) 0%, rgba(11, 110, 79, 0.86) 100%),
                     url('https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
         color: #ffffff;
-        padding: 90px 0 100px 0;
+        padding: 84px 0 92px 0;
         position: relative;
     }
 
     .hero-badge {
-        background: rgba(232, 168, 56, 0.2);
+        background: rgba(232, 168, 56, 0.18);
         color: #ffe3a3;
         border: 1px solid rgba(232, 168, 56, 0.4);
         padding: 6px 16px;
@@ -27,53 +27,136 @@
         margin-bottom: 20px;
     }
 
+    .hero-stats-strip {
+        margin-top: -42px;
+        position: relative;
+        z-index: 10;
+    }
+
+    .hero-stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 100%;
+    }
+
+    .hero-stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: #eafaf1;
+        color: var(--primary-emerald);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
     .feature-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 16px;
-        padding: 28px 24px;
-        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        padding: 26px 24px;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         height: 100%;
+        display: flex;
+        flex-direction: column;
     }
 
     .feature-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 16px 32px rgba(11, 110, 79, 0.08);
-        border-color: #cbd5e1;
+        transform: translateY(-5px);
+        box-shadow: 0 16px 32px rgba(11, 110, 79, 0.09);
+        border-color: rgba(11, 110, 79, 0.28);
     }
 
     .feature-icon-wrapper {
-        width: 54px;
-        height: 54px;
+        width: 52px;
+        height: 52px;
         border-radius: 12px;
         background: #eafaf1;
         color: var(--primary-emerald);
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.5rem;
-        margin-bottom: 18px;
+        font-size: 1.45rem;
+        margin-bottom: 16px;
+        flex-shrink: 0;
     }
 
     .district-pill {
         background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 12px 16px;
+        border: 1px solid #d1fae5;
+        border-radius: 12px;
+        padding: 12px 14px;
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 10px;
         font-weight: 500;
         color: #1e293b;
         transition: all 0.2s ease;
         text-decoration: none;
+        height: 100%;
     }
 
     .district-pill:hover {
         border-color: var(--primary-emerald);
-        background: #f0fdf4;
+        background: #ecfdf5;
         color: var(--primary-dark);
         transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(11, 110, 79, 0.08);
+    }
+
+    .district-pin-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--primary-emerald);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .category-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.2s ease;
+    }
+
+    .category-card:hover {
+        border-color: var(--primary-emerald);
+        box-shadow: 0 10px 24px rgba(11, 110, 79, 0.08);
+        transform: translateY(-3px);
+        color: inherit;
+    }
+
+    .category-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: #eafaf1;
+        color: var(--primary-emerald);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
     }
 </style>
 {% endblock %}
@@ -94,12 +177,59 @@
                     Personalized destination recommendations, GPS-powered nearby exploration, automated day-wise itineraries, verified transit schedules, and precision travel budget tracking.
                 </p>
                 <div class="d-flex flex-wrap justify-content-center gap-3">
-                    <a href="{% url 'destinations:kerala_map' %}" class="btn btn-warning btn-lg px-4 fw-semibold text-dark shadow-sm">
-                        <i class="bi bi-map-fill me-2"></i>Interactive Kerala Map
+                    <a href="{% url 'destinations:kerala_map' %}" class="btn btn-warning btn-lg px-4 fw-semibold text-dark shadow-sm d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-map-fill"></i><span>Interactive Kerala Map</span>
                     </a>
-                    <a href="#districts" class="btn btn-outline-light btn-lg px-4">
-                        <i class="bi bi-compass me-2"></i>Explore 14 Districts
+                    <a href="{% url 'destinations:trip_create' %}" class="btn btn-light btn-lg px-4 fw-semibold text-success shadow-sm d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-signpost-split-fill"></i><span>Plan Multi-Day Trip</span>
                     </a>
+                    <a href="#districts" class="btn btn-outline-light btn-lg px-4 d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-compass"></i><span>Explore 14 Districts</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Metrics Bar -->
+<section class="hero-stats-strip">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="hero-stat-card">
+                    <div class="hero-stat-icon"><i class="bi bi-geo-alt-fill"></i></div>
+                    <div>
+                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">{{ total_destinations|default:"627" }}</div>
+                        <div class="small text-muted">Curated Destinations</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="hero-stat-card">
+                    <div class="hero-stat-icon"><i class="bi bi-grid-1x2-fill"></i></div>
+                    <div>
+                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">{{ active_districts_count|default:"14" }} / 14</div>
+                        <div class="small text-muted">Kerala Districts</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="hero-stat-card">
+                    <div class="hero-stat-icon"><i class="bi bi-signpost-split-fill"></i></div>
+                    <div>
+                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">OSRM Routing</div>
+                        <div class="small text-muted">Smart Route Optimizer</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="hero-stat-card">
+                    <div class="hero-stat-icon"><i class="bi bi-stars"></i></div>
+                    <div>
+                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">AI Travel Engine</div>
+                        <div class="small text-muted">Picks &amp; Grounded Chat</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -112,7 +242,7 @@
         <div class="text-center mb-5">
             <span class="text-success fw-bold text-uppercase small tracking-wide">Intelligent Travel Architecture</span>
             <h2 class="font-heading fw-bold mt-1">Key System Capabilities</h2>
-            <p class="text-muted">Designed specifically for Kerala's diverse geography — from coastal backwaters to misty highlands.</p>
+            <p class="text-muted">Designed specifically for Kerala's diverse geography &mdash; from coastal backwaters to misty highlands.</p>
         </div>
 
         <div class="row g-4">
@@ -122,20 +252,26 @@
                         <i class="bi bi-cpu"></i>
                     </div>
                     <h5 class="fw-bold mb-2">AI Recommendation Engine</h5>
-                    <p class="text-muted small">
-                        Calculates optimal destinations matching your travel style, budget, days, and interests using Scikit-learn analytics.
+                    <p class="text-muted small mb-3">
+                        Calculates optimal destinations matching your travel style, budget, days, and interests using verified destination scoring.
                     </p>
+                    <a href="{% url 'recommendations:dashboard' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
+                        <span>Explore AI Picks</span><i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6">
                 <div class="feature-card">
                     <div class="feature-icon-wrapper">
-                        <i class="bi bi-geo-fill"></i>
+                        <i class="bi bi-crosshair"></i>
                     </div>
                     <h5 class="fw-bold mb-2">GPS-Based Nearby Discovery</h5>
-                    <p class="text-muted small">
-                        Live browser geolocation calculates direct & road distance to nearby attractions, viewpoints, and amenities on Leaflet maps.
+                    <p class="text-muted small mb-3">
+                        Live browser geolocation calculates direct and road distance to nearby attractions, viewpoints, and transport hubs on the interactive map.
                     </p>
+                    <a href="{% url 'destinations:kerala_map' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
+                        <span>Open Interactive Map</span><i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6">
@@ -144,42 +280,54 @@
                         <i class="bi bi-calendar2-range"></i>
                     </div>
                     <h5 class="fw-bold mb-2">Day-Wise Itinerary Planner</h5>
-                    <p class="text-muted small">
-                        Generates sequenced, editable daily itineraries based on verified opening hours, visit durations, and geographic clusters.
+                    <p class="text-muted small mb-3">
+                        Generates sequenced, editable daily itineraries factoring in opening hours, weekly closing days, and geographic route order.
                     </p>
+                    <a href="{% url 'destinations:trips_dashboard' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
+                        <span>Open Trip Planner</span><i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6">
                 <div class="feature-card">
                     <div class="feature-icon-wrapper">
-                        <i class="bi bi-bus-front"></i>
+                        <i class="bi bi-train-front"></i>
                     </div>
-                    <h5 class="fw-bold mb-2">Verified Transportation</h5>
-                    <p class="text-muted small">
-                        KSRTC, private buses, rail, flight, and taxi routes with verified timetables, fares, and operator contact records.
+                    <h5 class="fw-bold mb-2">Verified Transport Gateways</h5>
+                    <p class="text-muted small mb-3">
+                        Airports, railway junctions, KSRTC hill hubs, and Kochi Water Metro terminals integrated with route distance checks.
                     </p>
+                    <a href="{% url 'destinations:kerala_map' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
+                        <span>View Transport Hubs</span><i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6">
                 <div class="feature-card">
                     <div class="feature-icon-wrapper">
-                        <i class="bi bi-houses"></i>
+                        <i class="bi bi-chat-square-text"></i>
                     </div>
-                    <h5 class="fw-bold mb-2">Accommodation Management</h5>
-                    <p class="text-muted small">
-                        Resorts, homestays, and hotels across 14 districts with verified pricing, room capacities, and amenity listings.
+                    <h5 class="fw-bold mb-2">Smart Travel Assistant</h5>
+                    <p class="text-muted small mb-3">
+                        Ask district questions, entry fees, opening hours, permits, and &#8377; budget itineraries grounded in verified Kerala records.
                     </p>
+                    <a href="{% url 'recommendations:chatbot' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
+                        <span>Launch Assistant</span><i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6">
                 <div class="feature-card">
                     <div class="feature-icon-wrapper">
-                        <i class="bi bi-calculator"></i>
+                        <i class="bi bi-wallet2"></i>
                     </div>
-                    <h5 class="fw-bold mb-2">Precision Expense Calculator</h5>
-                    <p class="text-muted small">
-                        Categorized budget breakdowns with live vs. verified price distinctions and cost-per-traveller metrics.
+                    <h5 class="fw-bold mb-2">Permit &amp; Budget Summary</h5>
+                    <p class="text-muted small mb-3">
+                        Structured entry fees, forest permit advisories, and printable PDF-ready multi-day trip summaries across every stop.
                     </p>
+                    <a href="{% url 'recommendations:trip_suggestor' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
+                        <span>Try AI Budget Planner</span><i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
@@ -194,26 +342,26 @@
                 <span class="text-success fw-bold text-uppercase small">Geographic Coverage</span>
                 <h2 class="font-heading fw-bold mt-1 mb-0">All 14 Kerala Districts</h2>
             </div>
-            <p class="text-muted mb-0 mt-2 mt-md-0">Ready for complete destination cataloging</p>
+            <p class="text-muted mb-0 mt-2 mt-md-0">Select any district to explore curated attractions and coordinates</p>
         </div>
 
         <div class="row g-3">
             {% for dist in districts %}
             <div class="col-xl-3 col-lg-4 col-md-6">
                 {% if dist.slug %}
-                <a href="{% url 'destinations:district_list' dist.slug %}" class="district-pill border-success shadow-sm" style="background: #f0fdf4;">
-                    <span class="badge bg-success text-white rounded-circle p-2">
-                        <i class="bi bi-pin-map-fill"></i>
-                    </span>
-                    <span class="fw-bold text-success">{{ dist.name }}</span>
-                    <span class="badge bg-success-subtle text-success ms-auto small">{{ dist.count }} Places</span>
+                <a href="{% url 'destinations:district_list' dist.slug %}" class="district-pill shadow-sm" style="background: #f8fdf9;">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="district-pin-icon"><i class="bi bi-geo-alt-fill"></i></span>
+                        <span class="fw-semibold text-dark text-truncate">{{ dist.name }}</span>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle flex-shrink-0" style="white-space: nowrap;">{{ dist.count }} Places</span>
                 </a>
                 {% else %}
                 <div class="district-pill opacity-75">
-                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-circle p-2">
-                        <i class="bi bi-pin-map-fill"></i>
-                    </span>
-                    <span>{{ dist.name }}</span>
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="district-pin-icon bg-secondary bg-opacity-25 text-secondary"><i class="bi bi-geo-alt"></i></span>
+                        <span class="text-truncate">{{ dist.name }}</span>
+                    </div>
                 </div>
                 {% endif %}
             </div>
@@ -228,18 +376,22 @@
         <div class="text-center mb-5">
             <span class="text-success fw-bold text-uppercase small">Destination Diversity</span>
             <h2 class="font-heading fw-bold mt-1">Tourism Categories</h2>
+            <p class="text-muted">Filter destinations by landscape, culture, wildlife, or heritage directly on the map</p>
         </div>
 
         <div class="row g-4">
             {% for cat in categories %}
-            <div class="col-lg-4 col-md-6">
-                <div class="p-4 bg-white rounded-3 border h-100">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <i class="bi {{ cat.icon }} fs-3 text-success"></i>
-                        <h5 class="fw-bold mb-0">{{ cat.name }}</h5>
+            <div class="col-lg-3 col-md-6">
+                <a href="{% url 'destinations:kerala_map' %}{% if cat.slug %}?category={{ cat.slug }}{% endif %}" class="category-card">
+                    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                        <span class="category-icon-box"><i class="bi {{ cat.icon }}"></i></span>
+                        {% if cat.count %}
+                        <span class="badge bg-light text-secondary border" style="white-space: nowrap;">{{ cat.count }} Places</span>
+                        {% endif %}
                     </div>
-                    <p class="text-muted small mb-0">{{ cat.desc }}</p>
-                </div>
+                    <h6 class="fw-bold mb-2 text-dark">{{ cat.name }}</h6>
+                    <p class="text-muted small mb-0 mt-auto">{{ cat.desc }}</p>
+                </a>
             </div>
             {% endfor %}
         </div>

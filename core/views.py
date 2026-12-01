@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.db.models import Count
-from destinations.models import District
+from destinations.models import Category, Destination, District
 
 
 def home(request):
@@ -23,17 +23,36 @@ def home(request):
         }
         for name in district_names
     ]
-    categories = [
-        {"name": "Hill Stations", "icon": "bi-triangle", "desc": "Misty peaks & tea gardens of Munnar & Wayanad"},
-        {"name": "Beaches", "icon": "bi-water", "desc": "Golden shores of Kovalam, Varkala & Kollam"},
-        {"name": "Backwaters", "icon": "bi-tsunami", "desc": "Serene houseboat trails in Ashtamudi & Alappuzha"},
-        {"name": "Waterfalls", "icon": "bi-moisture", "desc": "Cascades of Athirappilly, Meenmutty & Palaruvi"},
-        {"name": "Wildlife Sanctuaries", "icon": "bi-shield-check", "desc": "Periyar, Shendurney & Wayanad reserves"},
-        {"name": "Heritage & Culture", "icon": "bi-bank", "desc": "Fort Kochi, Punalur Bridge & royal palaces"}
-    ]
+
+    db_categories = list(
+        Category.objects.annotate(dest_count=Count("destinations")).order_by("id")
+    )
+    if db_categories:
+        categories = [
+            {
+                "name": c.name,
+                "slug": c.slug,
+                "icon": c.icon or "bi-geo-alt",
+                "desc": c.description,
+                "count": c.dest_count,
+            }
+            for c in db_categories
+        ]
+    else:
+        categories = [
+            {"name": "Hill Stations and Nature", "slug": "hill-stations-and-nature", "icon": "bi-tree-fill", "desc": "Misty peaks & tea gardens of Munnar & Wayanad", "count": 0},
+            {"name": "Beaches and Coastal Attractions", "slug": "beaches-and-coastal", "icon": "bi-umbrella", "desc": "Golden shores of Kovalam, Varkala & Kollam", "count": 0},
+            {"name": "Dams, Lakes and Backwaters", "slug": "dams-lakes-and-backwaters", "icon": "bi-water", "desc": "Serene houseboat trails in Ashtamudi & Alappuzha", "count": 0},
+            {"name": "Waterfalls", "slug": "waterfalls", "icon": "bi-droplet-fill", "desc": "Cascades of Athirappilly, Meenmutty & Palaruvi", "count": 0},
+            {"name": "Wildlife and Ecotourism", "slug": "wildlife-and-ecotourism", "icon": "bi-binoculars-fill", "desc": "Periyar, Shendurney & Wayanad reserves", "count": 0},
+            {"name": "Historical Places and Museums", "slug": "historical-places-and-museums", "icon": "bi-bank", "desc": "Fort Kochi, Punalur Bridge & royal palaces", "count": 0},
+        ]
+
     return render(request, 'home.html', {
         'districts': districts,
         'categories': categories,
+        'total_destinations': Destination.objects.count(),
+        'active_districts_count': len(active_districts),
     })
 
 
