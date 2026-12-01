@@ -298,41 +298,48 @@
     <footer class="footer-kerala pt-5 pb-4 mt-5">
         <div class="container">
             <div class="row g-4">
-                <div class="col-lg-5">
+                <div class="col-lg-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <i class="bi bi-compass-fill fs-3 text-success"></i>
                         <h4 class="mb-0 text-white font-heading">Kerala Smart Tourism</h4>
                     </div>
-                    <p class="text-secondary pe-lg-4">
-                        Intelligent AI-powered travel management system exclusively designed for exploring God's Own Country across all 14 districts.
+                    <p class="text-secondary pe-lg-3 small lh-lg mb-0">
+                        Explore God's Own Country across all 14 districts with verified tourist destinations, interactive maps, smart multi-day routes, and tailored travel guidance.
                     </p>
-                    <div class="d-flex gap-3 text-secondary fs-5 mt-3">
-                        <a href="#"><i class="bi bi-facebook"></i></a>
-                        <a href="#"><i class="bi bi-instagram"></i></a>
-                        <a href="#"><i class="bi bi-twitter-x"></i></a>
-                        <a href="#"><i class="bi bi-youtube"></i></a>
-                    </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
-                    <h5 class="text-white mb-3 font-heading">Key Modules</h5>
-                    <ul class="list-unstyled d-flex flex-column gap-2 text-secondary">
-                        <li><i class="bi bi-check2 text-success me-2"></i>AI Destination Recommender</li>
-                        <li><i class="bi bi-check2 text-success me-2"></i>GPS Nearby Attractions</li>
-                        <li><i class="bi bi-check2 text-success me-2"></i>Automated Day-Wise Itinerary</li>
-                        <li><i class="bi bi-check2 text-success me-2"></i>Live Expense Calculator</li>
-                        <li><i class="bi bi-check2 text-success me-2"></i>Verified Transport & Stays</li>
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="text-white text-uppercase small fw-bold mb-3" style="letter-spacing: 0.6px;">Explore &amp; Plan</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li><a href="{% url 'destinations:kerala_map' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Interactive Kerala Map</a></li>
+                        <li><a href="{% url 'core:home' %}#districts" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>All 14 Kerala Districts</a></li>
+                        <li><a href="{% url 'destinations:trips_dashboard' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Smart Trip Planner</a></li>
+                        <li><a href="{% url 'recommendations:dashboard' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>AI Travel Recommendations</a></li>
+                        <li><a href="{% url 'core:about' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>About Kerala Smart Tour</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-4 col-md-6">
-                    <h5 class="text-white mb-3 font-heading">Project Status</h5>
-                    <div class="bg-dark p-3 rounded-3 border border-secondary border-opacity-25">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="text-light small">Django & PostgreSQL</span>
-                            <span class="badge bg-success">Active & Verified</span>
+                    <h6 class="text-white text-uppercase small fw-bold mb-3" style="letter-spacing: 0.6px;">Traveler Information</h6>
+                    <div class="p-3 rounded-3 border border-secondary border-opacity-25" style="background: rgba(255, 255, 255, 0.04);">
+                        <div class="d-flex align-items-start gap-2 mb-2 small">
+                            <i class="bi bi-geo-alt-fill text-success mt-1"></i>
+                            <div>
+                                <span class="text-white d-block fw-semibold">Coverage</span>
+                                <span class="text-secondary">Thiruvananthapuram to Kasaragod (14 Districts)</span>
+                            </div>
                         </div>
-                        <div class="d-flex align-items-center justify-content-between">
-                            <span class="text-light small">Current Phase</span>
-                            <span class="text-warning small font-monospace">Phase 3 &mdash; AI Travel &amp; GIS</span>
+                        <div class="d-flex align-items-start gap-2 mb-2 small">
+                            <i class="bi bi-sun-fill text-warning mt-1"></i>
+                            <div>
+                                <span class="text-white d-block fw-semibold">Best Travel Seasons</span>
+                                <span class="text-secondary">Oct &ndash; Mar (Peak) &bull; Jun &ndash; Sep (Monsoon)</span>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start gap-2 small">
+                            <i class="bi bi-telephone-fill text-success mt-1"></i>
+                            <div>
+                                <span class="text-white d-block fw-semibold">Tourism Helpline</span>
+                                <span class="text-secondary">1800-425-4747 / +91 471 2321132</span>
+                            </div>
                         </div>
                     </div>
                 </div>

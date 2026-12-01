@@ -91,7 +91,9 @@ class CoreUIAlignmentAndSymbolsTests(TestCase):
         self.assertContains(res, 'bi-droplet-fill')
         self.assertContains(res, 'bi-binoculars-fill')
         self.assertNotContains(res, 'bi-tsunami')
-        self.assertNotContains(res, 'Phase 2.1 - Tourist Auth')
+        self.assertNotContains(res, 'Project Status')
+        self.assertNotContains(res, 'Django & PostgreSQL')
+        self.assertContains(res, 'Traveler Information')
         self.assertNotContains(res, 'id="keralaChatWidgetRoot"')
         self.assertNotContains(res, 'href="/recommendations/chat/"')
 
