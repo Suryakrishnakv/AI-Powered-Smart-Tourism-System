@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Data Quality Management Centre | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include 'analytics/_admin_nav.html' with active_tab='quality' page_heading='Data Quality Management Centre' %}
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-2 col-6"><div class="p-3 bg-white rounded-4 border shadow-sm"><small class="text-muted">Destinations Flagged</small><div class="fs-3 fw-bold text-warning-emphasis">{{ dq.summary_counts.destination_flagged }}</div></div></div>
+            <div class="col-md-2 col-6"><div class="p-3 bg-white rounded-4 border shadow-sm"><small class="text-muted">Broken Image Links</small><div class="fs-3 fw-bold text-danger">{{ dq.summary_counts.broken_destination_images }}</div></div></div>
+            <div class="col-md-2 col-6"><div class="p-3 bg-white rounded-4 border shadow-sm"><small class="text-muted">Transport Incomplete</small><div class="fs-3 fw-bold text-primary">{{ dq.summary_counts.transport_incomplete }}</div></div></div>
+            <div class="col-md-3 col-6"><div class="p-3 bg-white rounded-4 border shadow-sm"><small class="text-muted">Accommodations Incomplete</small><div class="fs-3 fw-bold text-success">{{ dq.summary_counts.accommodation_incomplete }}</div></div></div>
+            <div class="col-md-3 col-12"><div class="p-3 bg-white rounded-4 border shadow-sm"><small class="text-muted">Emergency Incomplete</small><div class="fs-3 fw-bold text-dark">{{ dq.summary_counts.emergency_incomplete }}</div></div></div>
+        </div>
+
+        <form method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4 row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">District Filter</label>
+                <select name="district" class="form-select form-select-sm">
+                    <option value="">All 14 Districts</option>
+                    {% for dist in districts %}
+                    <option value="{{ dist.slug }}" {% if selected_district == dist.slug %}selected{% endif %}>{{ dist.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">Destination Anomaly Type</label>
+                <select name="issue" class="form-select form-select-sm">
+                    <option value="">All Flagged Destination Issues</option>
+                    <option value="missing_gps" {% if selected_issue == 'missing_gps' %}selected{% endif %}>Missing GPS Coordinates</option>
+                    <option value="out_of_district" {% if selected_issue == 'out_of_district' %}selected{% endif %}>Out-of-District / Boundary Check</option>
+                    <option value="duplicate_name" {% if selected_issue == 'duplicate_name' %}selected{% endif %}>Duplicate Names</option>
+                    <option value="duplicate_coords" {% if selected_issue == 'duplicate_coords' %}selected{% endif %}>Duplicate GPS Coordinates</option>
+                    <option value="missing_image" {% if selected_issue == 'missing_image' %}selected{% endif %}>Missing Destination Image</option>
+                    <option value="missing_source" {% if selected_issue == 'missing_source' %}selected{% endif %}>Missing Official Source URL</option>
+                    <option value="missing_desc" {% if selected_issue == 'missing_desc' %}selected{% endif %}>Incomplete Descriptions</option>
+                    <option value="non_verified" {% if selected_issue == 'non_verified' %}selected{% endif %}>Non-Verified (Pending / Expired)</option>
+                    <option value="expired_validity" {% if selected_issue == 'expired_validity' %}selected{% endif %}>Expired Verification Dates</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Inspect Quality</button>
+                <a href="{% url 'analytics:export_report' %}?type=data_quality&format=csv&district={{ selected_district }}" class="btn btn-outline-success btn-sm">Export CSV</a>
+            </div>
+        </form>
+
+        <div class="alert alert-secondary small mb-4">
+            <i class="bi bi-shield-check me-1"></i>
+            Non-destructive audit policy: Questionable records are flagged for manual review and audit-logged updates; records are never deleted automatically.
+        </div>
+
+        <!-- Destinations Quality Queue + Safe Inline Fix -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Destination Quality Queue ({{ dq.destination_audit.filtered_rows|length }})</h5>
+                <a href="{% url 'destinations:admin_map_manager' %}" class="btn btn-outline-warning btn-sm text-dark">Open GPS Coordinate Fixer</a>
+            </div>
+            {% if dq.destination_audit.filtered_rows %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle small">
+                    <thead class="table-light">
+                        <tr><th>Destination</th><th>District</th><th>Status</th><th>Detected Issues</th><th>Safe Metadata Correction</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for row in dq.destination_audit.filtered_rows|slice:":40" %}
+                        <tr>
+                            <td class="fw-bold"><a href="{{ row.destination.get_absolute_url }}" target="_blank" class="text-dark">{{ row.destination.name }}</a></td>
+                            <td>{{ row.destination.district.name }}</td>
+                            <td><span class="badge bg-secondary">{{ row.destination.verification_status }}</span></td>
+                            <td>
+                                {% for iss in row.issues %}
+                                <span class="badge bg-warning-subtle text-dark border mb-1">{{ iss }}</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <form method="post" class="d-flex flex-wrap gap-1 align-items-center">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="fix_destination">
+                                    <input type="hidden" name="destination_id" value="{{ row.destination.id }}">
+                                    <input type="text" name="source_name" value="{{ row.destination.source_name }}" class="form-control form-control-sm" style="width:140px;" placeholder="Official source">
+                                    <select name="mark_status" class="form-select form-select-sm" style="width:110px;">
+                                        {% for val, lbl in status_choices %}
+                                        <option value="{{ val }}" {% if row.destination.verification_status == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-success btn-sm py-0 px-2">Save</button>
+                                    <a href="/admin/destinations/destination/{{ row.destination.id }}/change/" class="btn btn-outline-dark btn-sm py-0 px-2" target="_blank">Edit</a>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="small text-muted mb-0">No destination quality anomalies matched the selected filter.</p>
+            {% endif %}
+        </div>
+
+        <!-- Transport, Stays & Emergency Queues -->
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <h6 class="fw-bold mb-2">Incomplete Transport Hubs ({{ dq.hub_issues|length }})</h6>
+                    {% for h in dq.hub_issues|slice:":12" %}
+                    <div class="p-2 border-bottom small">
+                        <strong>{{ h.name }}</strong> ({{ h.district }})<br>
+                        <span class="text-muted">{{ h.issues|join:", " }}</span>
+                        <a href="{{ h.admin_url }}" target="_blank" class="d-block small text-primary">Edit Record</a>
+                    </div>
+                    {% empty %}<p class="small text-muted mb-0">All TransportHub records pass metadata checks.</p>{% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <h6 class="fw-bold mb-2">Incomplete Accommodations ({{ dq.stay_issues|length }})</h6>
+                    {% for s in dq.stay_issues|slice:":12" %}
+                    <div class="p-2 border-bottom small">
+                        <strong>{{ s.name }}</strong> ({{ s.district }})<br>
+                        <span class="text-muted">{{ s.issues|join:", " }}</span>
+                        <a href="{{ s.admin_url }}" target="_blank" class="d-block small text-primary">Edit Property</a>
+                    </div>
+                    {% empty %}<p class="small text-muted mb-0">All Accommodation records pass checks.</p>{% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <h6 class="fw-bold mb-2">Incomplete Emergency Records ({{ dq.emergency_issues|length }})</h6>
+                    {% for e in dq.emergency_issues|slice:":12" %}
+                    <div class="p-2 border-bottom small">
+                        <strong>{{ e.name }}</strong> ({{ e.district }})<br>
+                        <span class="text-muted">{{ e.issues|join:", " }}</span>
+                        <a href="{{ e.admin_url }}" target="_blank" class="d-block small text-primary">Edit Facility</a>
+                    </div>
+                    {% empty %}<p class="small text-muted mb-0">All EmergencyService records pass checks.</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

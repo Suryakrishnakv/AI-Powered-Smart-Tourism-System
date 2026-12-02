@@ -5,7 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -597,6 +597,7 @@ def trip_mutate_view(request, trip_id):
         recalculate_trip_from_stops(trip, optimize_each_day=False)
         messages.success(request, 'Updated starting location / accommodation estimate and recalculated trip.')
 
+    SavedTrip.objects.filter(pk=trip.pk).update(sync_version=F('sync_version') + 1)
     return redirect('destinations:trip_detail', trip_id=trip.id)
 
 

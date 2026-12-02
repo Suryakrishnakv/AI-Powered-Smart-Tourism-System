@@ -6,7 +6,8 @@ import os
 from django.shortcuts import render, get_object_or_404
 from django.conf import settings
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponse
-from django.db.models import Q
+from django.db.models import F, Q
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import csrf_exempt
 from core.models import VerificationStatus
@@ -247,6 +248,16 @@ def destination_detail_view(request, district_slug, slug):
         district__slug=district_slug,
         slug=slug
     )
+    # Phase 7: Track genuine destination detail views safely without touching main Destination rows
+    try:
+        from analytics.models import DestinationViewStat
+        stat_obj, _ = DestinationViewStat.objects.get_or_create(destination=destination)
+        DestinationViewStat.objects.filter(pk=stat_obj.pk).update(
+            view_count=F('view_count') + 1,
+            last_viewed_at=timezone.now(),
+        )
+    except Exception:
+        pass
     gallery_images = destination.gallery_images.all()
 
     # Calculate real nearest destinations across database using Haversine distance
@@ -633,6 +644,19 @@ def api_save_trip(request):
         estimated_duration_min = 0
 
     notes = payload.get('notes', '').strip()
+    client_sync_id = str(payload.get('client_sync_id', '') or '').strip()[:80]
+    if client_sync_id:
+        existing = SavedTrip.objects.filter(user=request.user, client_sync_id=client_sync_id).first()
+        if existing:
+            return JsonResponse({
+                'status': 'success',
+                'duplicate_skipped': True,
+                'message': f"Trip '{existing.title}' already synchronized.",
+                'trip_id': existing.id,
+                'title': existing.title,
+                'sync_version': existing.sync_version,
+                'detail_url': f"/destinations/trips/{existing.id}/",
+            })
 
     trip = SavedTrip.objects.create(
         user=request.user,
@@ -641,6 +665,7 @@ def api_save_trip(request):
         total_distance_km=total_distance_km,
         estimated_duration_min=estimated_duration_min,
         trip_status=SavedTrip.TripStatus.UPCOMING,
+        client_sync_id=client_sync_id,
     )
 
     seen_dest_ids = set()
@@ -712,6 +737,182 @@ def api_list_trips(request):
         })
 
     return JsonResponse({'status': 'success', 'trips': data})
+
+
+@require_GET
+def api_offline_bundle(request):
+    """
+    Phase 7 PWA Offline Bundle: returns authenticated tourist's SavedTrips + favourite Destinations
+    with server timestamps and sync_version for safe IndexedDB caching.
+    Never includes passwords, credentials, or live weather/fare guarantees.
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse({'status': 'error', 'message': 'Authentication required.'}, status=401)
+
+    trips_data = []
+    for t in SavedTrip.objects.filter(user=request.user).prefetch_related('stops__destination__district')[:25]:
+        trips_data.append({
+            'id': t.id,
+            'title': t.title,
+            'notes': t.notes,
+            'trip_status': t.trip_status,
+            'sync_version': t.sync_version,
+            'total_distance_km': float(t.total_distance_km or 0),
+            'updated_at': t.updated_at.isoformat(),
+            'stops': [
+                {
+                    'id': s.destination.id,
+                    'day_number': s.day_number,
+                    'name': s.destination.name,
+                    'district': s.destination.district.name,
+                    'lat': float(s.destination.latitude),
+                    'lng': float(s.destination.longitude),
+                }
+                for s in t.stops.order_by('day_number', 'day_stop_order')
+            ],
+        })
+
+    dest_map = {}
+    for fav in FavoriteDestination.objects.filter(user=request.user).select_related('destination__district')[:30]:
+        d = fav.destination
+        dest_map[d.id] = {
+            'id': d.id,
+            'name': d.name,
+            'district': d.district.name,
+            'opening_hours': d.opening_hours or 'Not available',
+            'entry_fee': d.entry_fee or 'Not available',
+            'safety_instructions': d.safety_instructions or 'Follow official authority signs.',
+            'lat': float(d.latitude),
+            'lng': float(d.longitude),
+        }
+    for t in trips_data:
+        for s in t['stops']:
+            if s['id'] not in dest_map:
+                d = Destination.objects.filter(id=s['id']).select_related('district').first()
+                if d:
+                    dest_map[d.id] = {
+                        'id': d.id,
+                        'name': d.name,
+                        'district': d.district.name,
+                        'opening_hours': d.opening_hours or 'Not available',
+                        'entry_fee': d.entry_fee or 'Not available',
+                        'safety_instructions': d.safety_instructions or 'Follow official authority signs.',
+                        'lat': float(d.latitude),
+                        'lng': float(d.longitude),
+                    }
+
+    return JsonResponse({
+        'status': 'success',
+        'server_timestamp': timezone.now().isoformat(),
+        'trips': trips_data,
+        'destinations': list(dest_map.values()),
+    })
+
+
+@require_POST
+def api_trip_sync(request):
+    """
+    Phase 7 Offline Synchronization API:
+    - Idempotent creation via client_sync_id (prevents duplicate trip creation)
+    - Optimistic version concurrency via base_sync_version (protects newer server edits with 409 / conflict status)
+    - Strictly scoped to request.user
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse({'status': 'error', 'message': 'Authentication required.'}, status=401)
+
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+    except Exception:
+        return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+    is_batch = isinstance(payload.get('actions'), list)
+    actions = payload['actions'] if is_batch else [payload]
+    results = []
+    has_conflict = False
+
+    for act in actions[:25]:
+        cid = str(act.get('client_sync_id', '') or '').strip()[:80]
+        trip_id = act.get('trip_id')
+
+        if trip_id:
+            trip = SavedTrip.objects.filter(id=trip_id, user=request.user).first()
+            if not trip:
+                results.append({'client_sync_id': cid, 'status': 'error', 'message': 'Trip not found or access denied.'})
+                continue
+            base_ver = act.get('base_sync_version')
+            if base_ver is not None:
+                try:
+                    if int(base_ver) < trip.sync_version:
+                        has_conflict = True
+                        results.append({
+                            'client_sync_id': cid,
+                            'trip_id': trip.id,
+                            'status': 'conflict',
+                            'message': 'Server has newer updates; stale offline data was not overwritten.',
+                            'server_sync_version': trip.sync_version,
+                            'server_title': trip.title,
+                            'server_notes': trip.notes,
+                            'server_updated_at': trip.updated_at.isoformat(),
+                        })
+                        continue
+                except (ValueError, TypeError):
+                    pass
+
+            if 'title' in act and str(act['title']).strip():
+                trip.title = str(act['title']).strip()[:200]
+            if 'notes' in act:
+                trip.notes = str(act['notes'] or '').strip()
+            if act.get('trip_status') in dict(SavedTrip.TripStatus.choices):
+                trip.trip_status = act['trip_status']
+            trip.sync_version = trip.sync_version + 1
+            trip.save(update_fields=['title', 'notes', 'trip_status', 'sync_version', 'updated_at'])
+            results.append({
+                'client_sync_id': cid,
+                'trip_id': trip.id,
+                'status': 'synced',
+                'sync_version': trip.sync_version,
+            })
+        else:
+            if cid:
+                existing = SavedTrip.objects.filter(user=request.user, client_sync_id=cid).first()
+                if existing:
+                    results.append({
+                        'client_sync_id': cid,
+                        'trip_id': existing.id,
+                        'status': 'duplicate_skipped',
+                        'sync_version': existing.sync_version,
+                    })
+                    continue
+            title = str(act.get('title', 'Offline Planned Kerala Trip')).strip()[:200] or 'Offline Planned Kerala Trip'
+            notes = str(act.get('notes', '') or '').strip()
+            trip = SavedTrip.objects.create(
+                user=request.user,
+                title=title,
+                notes=notes,
+                client_sync_id=cid,
+                trip_status=SavedTrip.TripStatus.DRAFT,
+            )
+            dest_ids = act.get('destination_ids') or []
+            for idx, did in enumerate(dest_ids[:15], start=1):
+                dest = Destination.objects.filter(id=did).first()
+                if dest:
+                    SavedTripStop.objects.create(
+                        trip=trip, destination=dest, day_number=1, day_stop_order=idx, stop_order=idx
+                    )
+            results.append({
+                'client_sync_id': cid,
+                'trip_id': trip.id,
+                'status': 'synced',
+                'created': True,
+                'sync_version': trip.sync_version,
+            })
+
+    http_status = 409 if (not is_batch and has_conflict) else 200
+    return JsonResponse({
+        'status': 'conflict' if (not is_batch and has_conflict) else 'success',
+        'has_conflicts': has_conflict,
+        'results': results,
+    }, status=http_status)
 
 
 @require_GET

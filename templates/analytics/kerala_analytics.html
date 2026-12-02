@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}14-District Tourism Analytics | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include 'analytics/_admin_nav.html' with active_tab='kerala' page_heading='Kerala 14-District Tourism Analytics' %}
+
+        <!-- Filter Bar -->
+        <form id="analyticsFilterForm" method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4 row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">From Date</label>
+                <input type="date" name="date_from" value="{{ metrics.filters.date_from }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">To Date</label>
+                <input type="date" name="date_to" value="{{ metrics.filters.date_to }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">District</label>
+                <select name="district" class="form-select form-select-sm">
+                    <option value="">All 14 Kerala Districts</option>
+                    {% for dist in districts %}
+                    <option value="{{ dist.slug }}" {% if metrics.filters.district == dist.slug %}selected{% endif %}>{{ dist.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Category</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if metrics.filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Apply Filters</button>
+                <a href="{% url 'analytics:kerala_analytics' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+
+        <div class="alert alert-info border-info small mb-4">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            <strong>Inventory vs Visitor Activity Honesty:</strong> Destination inventory counts reflect curated PostgreSQL listings; tourist activity columns (`Tracked Views`, `Favourites`, `Trip Stops`, `Reviews`) strictly measure authentic tourist interactions recorded in the platform.
+        </div>
+
+        <!-- 4 Chart.js Interactive Visuals -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-3">District Comparison: Destinations vs Stays &amp; Hubs</h6>
+                    <canvas id="chartDistrictComparison" height="160"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-3">Destination Category Distribution</h6>
+                    <canvas id="chartCategoryPie" height="160"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-3">Monthly Tourist Registrations &amp; Trip Creations</h6>
+                    <canvas id="chartTrendsLine" height="160"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-3">Actual District Tourist Activity (Views, Favourites &amp; Trip Stops)</h6>
+                    <canvas id="chartActivityBar" height="160"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- District Breakdown Table -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h6 class="fw-bold mb-3">District-Wise Inventory &amp; Tourist Activity Matrix</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>District</th>
+                            <th class="text-end">Total Inventory</th>
+                            <th class="text-end">Verified</th>
+                            <th class="text-end">Hubs</th>
+                            <th class="text-end">Verified Stays</th>
+                            <th class="text-end">Tracked Views</th>
+                            <th class="text-end">Favourites</th>
+                            <th class="text-end">Trip Stops</th>
+                            <th class="text-end">Approved Reviews</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in metrics.district_analytics %}
+                        <tr>
+                            <td class="fw-bold">{{ d.district }}</td>
+                            <td class="text-end">{{ d.destinations_total }}</td>
+                            <td class="text-end text-success fw-semibold">{{ d.destinations_verified }}</td>
+                            <td class="text-end">{{ d.transport_hubs }}</td>
+                            <td class="text-end">{{ d.verified_stays }}</td>
+                            <td class="text-end">{{ d.tracked_views }}</td>
+                            <td class="text-end">{{ d.favourites }}</td>
+                            <td class="text-end">{{ d.trip_stops }}</td>
+                            <td class="text-end">{{ d.approved_reviews }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Popular / Most Viewed / Favourited Tables -->
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <h6 class="fw-bold mb-2">Most Viewed Destinations</h6>
+                    {% if metrics.most_viewed %}
+                        <ul class="list-group list-group-flush small">
+                            {% for item in metrics.most_viewed %}
+                            <li class="list-group-item px-0 d-flex justify-content-between">
+                                <span>{{ item.name }} <small class="text-muted">({{ item.district }})</small></span>
+                                <span class="badge bg-primary">{{ item.view_count }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="small text-muted mb-0">No destination page views recorded yet since view tracking was enabled.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <h6 class="fw-bold mb-2">Most Favourited Destinations</h6>
+                    {% if metrics.most_favourited %}
+                        <ul class="list-group list-group-flush small">
+                            {% for item in metrics.most_favourited %}
+                            <li class="list-group-item px-0 d-flex justify-content-between">
+                                <span>{{ item.destination__name }} <small class="text-muted">({{ item.destination__district__name }})</small></span>
+                                <span class="badge bg-danger">{{ item.count }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="small text-muted mb-0">No user favourites recorded in selected filters.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <h6 class="fw-bold mb-2">Popular Trip Stop Destinations</h6>
+                    {% if metrics.popular_trip_destinations %}
+                        <ul class="list-group list-group-flush small">
+                            {% for item in metrics.popular_trip_destinations %}
+                            <li class="list-group-item px-0 d-flex justify-content-between">
+                                <span>{{ item.destination__name }} <small class="text-muted">({{ item.destination__district__name }})</small></span>
+                                <span class="badge bg-success">{{ item.count }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="small text-muted mb-0">No saved trip stop records matched these filters.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{{ metrics_json|json_script:"kerala-analytics-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof Chart === 'undefined') return;
+    const raw = JSON.parse(document.getElementById('kerala-analytics-data').textContent);
+    const palette = ['#0b6e4f','#0ea5e9','#eab308','#6366f1','#dc2626','#14b8a6','#f97316','#8b5cf6','#64748b'];
+
+    new Chart(document.getElementById('chartDistrictComparison'), {
+        type: 'bar',
+        data: {
+            labels: raw.district_analytics.map(d => d.district),
+            datasets: [
+                { label: 'Destinations', data: raw.district_analytics.map(d => d.destinations_total), backgroundColor: '#0b6e4f' },
+                { label: 'Transport Hubs', data: raw.district_analytics.map(d => d.transport_hubs), backgroundColor: '#0ea5e9' },
+                { label: 'Verified Stays', data: raw.district_analytics.map(d => d.verified_stays), backgroundColor: '#eab308' }
+            ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById('chartCategoryPie'), {
+        type: 'pie',
+        data: {
+            labels: raw.category_distribution.map(c => c.category__name),
+            datasets: [{ data: raw.category_distribution.map(c => c.count), backgroundColor: palette }]
+        }
+    });
+
+    const allMonthLabels = Array.from(new Set([
+        ...raw.monthly_registrations.map(r => r.label),
+        ...raw.monthly_trips.map(t => t.label)
+    ]));
+    const regMap = Object.fromEntries(raw.monthly_registrations.map(r => [r.label, r.count]));
+    const tripMap = Object.fromEntries(raw.monthly_trips.map(t => [t.label, t.count]));
+    new Chart(document.getElementById('chartTrendsLine'), {
+        type: 'line',
+        data: {
+            labels: allMonthLabels.length ? allMonthLabels : ['Current Month'],
+            datasets: [
+                { label: 'New Tourists', data: allMonthLabels.map(m => regMap[m] || 0), borderColor: '#0b6e4f', tension: 0.25 },
+                { label: 'Created Trips', data: allMonthLabels.map(m => tripMap[m] || 0), borderColor: '#0ea5e9', tension: 0.25 }
+            ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById('chartActivityBar'), {
+        type: 'bar',
+        data: {
+            labels: raw.district_analytics.map(d => d.district),
+            datasets: [
+                { label: 'Tracked Views', data: raw.district_analytics.map(d => d.tracked_views), backgroundColor: '#6366f1' },
+                { label: 'Favourites', data: raw.district_analytics.map(d => d.favourites), backgroundColor: '#dc2626' },
+                { label: 'Trip Stops', data: raw.district_analytics.map(d => d.trip_stops), backgroundColor: '#14b8a6' }
+            ]
+        },
+        options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+    });
+});
+</script>
+{% endblock %}

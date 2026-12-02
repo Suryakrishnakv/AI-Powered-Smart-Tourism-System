@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}System Health Monitoring | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include 'analytics/_admin_nav.html' with active_tab='health' page_heading='System Health, Freshness &amp; Integration Monitor' %}
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Database Connection</small>
+                    <div class="fs-4 fw-bold {% if health.database.connected %}text-success{% else %}text-danger{% endif %}">
+                        {% if health.database.connected %}<i class="bi bi-check-circle-fill me-1"></i>Connected{% else %}Disconnected{% endif %}
+                    </div>
+                    <div class="small text-muted">{{ health.database.version }} &bull; Latency: {{ health.database.latency_ms }} ms</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Django Application &amp; Cache</small>
+                    <div class="fs-4 fw-bold text-primary">{{ health.application.status }} (Django {{ health.application.django_version }})</div>
+                    <div class="small text-muted">Cache Backend: {% if health.application.cache_ok %}Healthy{% else %}Unavailable{% endif %} &bull; Checked: {{ health.application.checked_at }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Secret Protection Policy</small>
+                    <div class="fs-6 fw-bold text-success"><i class="bi bi-lock-fill me-1"></i>Verified Safe Output</div>
+                    <div class="small text-muted">Secret keys, DB passwords, API tokens &amp; environment secrets are strictly hidden.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-3">External &amp; Internal Integration Status</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm small mb-0">
+                            <thead class="table-light"><tr><th>Integration</th><th>Status</th><th>Last Sync</th><th>Notes</th></tr></thead>
+                            <tbody>
+                                {% for api in health.api_integrations %}
+                                <tr>
+                                    <td class="fw-semibold">{{ api.name }}</td>
+                                    <td><span class="badge bg-success-subtle text-success">{{ api.status }}</span></td>
+                                    <td>{{ api.last_sync }}</td>
+                                    <td class="text-muted">{{ api.notes }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-3">Dataset Freshness Summary</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm small mb-0">
+                            <thead class="table-light"><tr><th>Dataset</th><th class="text-end">Records</th><th class="text-end">Verified</th><th class="text-end">Latest Verified</th></tr></thead>
+                            <tbody>
+                                {% for f in health.freshness %}
+                                <tr>
+                                    <td class="fw-semibold">{{ f.dataset }}</td>
+                                    <td class="text-end">{{ f.records }}</td>
+                                    <td class="text-end text-success fw-semibold">{{ f.verified_count }}</td>
+                                    <td class="text-end">{{ f.latest_verified }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h6 class="fw-bold mb-3">Sanitized Runtime Error / Warning Summaries</h6>
+            {% if health.error_summaries %}
+            <div class="table-responsive">
+                <table class="table table-sm small mb-0">
+                    <thead class="table-light"><tr><th>Severity</th><th>Component</th><th>Message Summary</th><th>Count</th><th>Last Seen</th></tr></thead>
+                    <tbody>
+                        {% for err in health.error_summaries %}
+                        <tr>
+                            <td><span class="badge bg-warning text-dark">{{ err.severity }}</span></td>
+                            <td>{{ err.component }}</td>
+                            <td>{{ err.message_summary }}</td>
+                            <td>{{ err.occurrence_count }}</td>
+                            <td>{{ err.last_occurred_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="small text-success mb-0"><i class="bi bi-check-circle me-1"></i>No runtime warning or error summaries logged.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

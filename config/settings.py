@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'transport',
     'accommodations',
     'safety',
+    'analytics',
 ]
 
 AUTHENTICATION_BACKENDS = [

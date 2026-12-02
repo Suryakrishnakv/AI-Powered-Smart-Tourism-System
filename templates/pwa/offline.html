@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Offline Travel Library &amp; Sync | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%); color: #fff;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2"><i class="bi bi-wifi-off me-1"></i>Progressive Web App Offline Mode</span>
+                    <h1 class="font-heading fw-bold h3 mb-1">Offline Travel Library &amp; Sync Center</h1>
+                    <p class="small text-white-50 mb-0">Access your cached Kerala trips, destination guides, and statutory emergency contacts anywhere.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span id="pwaNetStatusBadge" class="badge bg-light text-dark px-3 py-2">Checking connection...</span>
+                    <button type="button" id="pwaRefreshOfflineBundleBtn" class="btn btn-warning btn-sm fw-semibold text-dark">
+                        <i class="bi bi-cloud-arrow-down me-1"></i>Download My Offline Bundle
+                    </button>
+                    <button type="button" id="pwaSyncNowBtn" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-arrow-repeat me-1"></i>Sync Pending Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Explicit Non-Live & Security Notices -->
+        <div class="alert alert-warning border-warning small mb-4">
+            <h6 class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Important Offline Data Notices</h6>
+            <ul class="mb-0 ps-3">
+                <li>Cached destination/trip data shows its exact <strong>Last Saved Timestamp</strong>.</li>
+                <li>Offline data <strong>never</strong> presents cached weather forecasts as live weather, cached transport schedules/fares as current, or expired alerts as active.</li>
+                <li>Passwords, tokens, and private account settings are <strong>never</strong> cached offline; map tiles are never bulk-downloaded without provider permission.</li>
+            </ul>
+        </div>
+
+        <div id="pwaSyncFeedback" class="alert alert-info d-none small mb-4"></div>
+
+        <!-- Emergency Static Helpline Reference (Always Safe Offline) -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 border-start border-4 border-danger">
+            <h5 class="font-heading fw-bold text-danger mb-2"><i class="bi bi-telephone-plus-fill me-2"></i>Kerala Emergency Helplines (Always Available Offline)</h5>
+            <div class="row g-2 small">
+                <div class="col-md-3 col-6"><div class="p-2 bg-light rounded border"><strong>All-in-One Emergency:</strong> <span class="text-danger fw-bold">112</span></div></div>
+                <div class="col-md-3 col-6"><div class="p-2 bg-light rounded border"><strong>Kerala Police:</strong> <span class="text-danger fw-bold">100</span></div></div>
+                <div class="col-md-3 col-6"><div class="p-2 bg-light rounded border"><strong>Ambulance (Kaniv):</strong> <span class="text-danger fw-bold">108</span></div></div>
+                <div class="col-md-3 col-6"><div class="p-2 bg-light rounded border"><strong>Fire / Tourist Help:</strong> <span class="text-danger fw-bold">101 / 1800-425-4747</span></div></div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Cached Trips + Offline Safe Note Update Queue -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-signpost-split text-success me-2"></i>Cached Saved Trips</h5>
+                        <span id="offlinePendingCount" class="badge bg-secondary">0 pending sync</span>
+                    </div>
+                    <div id="offlineTripsList" class="small text-muted">Loading locally saved trips from IndexedDB...</div>
+                </div>
+            </div>
+
+            <!-- Cached Destinations -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt text-primary me-2"></i>Cached Destinations</h5>
+                    <div id="offlineDestsList" class="small text-muted">Loading locally saved destinations from IndexedDB...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.KeralaPWA) {
+        window.KeralaPWA.renderOfflineLibraryPage();
+    }
+});
+</script>
+{% endblock %}

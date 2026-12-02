@@ -1,0 +1,240 @@
+from functools import wraps
+import json
+
+from django.contrib import messages
+from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_GET, require_POST
+
+from analytics.models import AdminAuditLog
+from analytics.services.data_quality import (
+    apply_safe_destination_correction,
+    build_comprehensive_quality_center,
+)
+from analytics.services.health import get_system_health_status
+from analytics.services.metrics import (
+    get_executive_dashboard_metrics,
+    get_unified_admin_map_payload,
+)
+from analytics.services.reports import (
+    REPORT_LABELS,
+    build_report_dataset,
+    export_report_csv,
+    export_report_pdf,
+    export_report_xlsx,
+)
+from core.models import VerificationStatus
+from destinations.models import Category, District
+
+
+def _client_ip(request):
+    xff = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    if xff:
+        return xff.split(',')[0].strip()
+    return request.META.get('REMOTE_ADDR')
+
+
+def admin_page_required(view_func):
+    """Enforce authenticated staff access; return explicit 403 Forbidden for non-staff tourists."""
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect(f"/accounts/login/?next={request.path}")
+        if not request.user.is_staff:
+            return HttpResponseForbidden('403 Forbidden — Authorized Kerala Tourism administrators only.')
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+def admin_api_required(view_func):
+    """JSON API staff guard: 401 when unauthenticated, 403 when non-staff."""
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse({'status': 'error', 'message': 'Authentication required.'}, status=401)
+        if not request.user.is_staff:
+            return JsonResponse({'status': 'error', 'message': 'Administrator permissions required.'}, status=403)
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+@admin_page_required
+@require_GET
+def admin_dashboard_view(request):
+    """Executive Phase 7 Admin Command Center using live PostgreSQL records."""
+    metrics = get_executive_dashboard_metrics()
+    return render(request, 'analytics/dashboard.html', {
+        'metrics': metrics,
+        'metrics_json': json.dumps({
+            'verification_distribution': metrics['destinations']['verification_distribution'],
+            'district_analytics': metrics['district_analytics'],
+            'monthly_registrations': metrics['tourists']['monthly_registrations'],
+            'monthly_trips': metrics['trips']['monthly_trips'],
+        }),
+    })
+
+
+@admin_page_required
+@require_GET
+def kerala_analytics_view(request):
+    """14-District Tourism Analytics with dynamic date/district/category filters & Chart.js visuals."""
+    date_from = request.GET.get('date_from', '').strip()
+    date_to = request.GET.get('date_to', '').strip()
+    district_slug = request.GET.get('district', '').strip()
+    category_slug = request.GET.get('category', '').strip()
+
+    metrics = get_executive_dashboard_metrics(
+        date_from=date_from, date_to=date_to, district_slug=district_slug, category_slug=category_slug
+    )
+    return render(request, 'analytics/kerala_analytics.html', {
+        'metrics': metrics,
+        'metrics_json': json.dumps({
+            'verification_distribution': metrics['destinations']['verification_distribution'],
+            'category_distribution': metrics['destinations']['category_distribution'],
+            'district_analytics': metrics['district_analytics'],
+            'monthly_registrations': metrics['tourists']['monthly_registrations'],
+            'monthly_trips': metrics['trips']['monthly_trips'],
+        }),
+        'districts': District.objects.all().order_by('name'),
+        'categories': Category.objects.all().order_by('name'),
+    })
+
+
+@admin_api_required
+@require_GET
+def api_analytics_summary(request):
+    """Filterable JSON analytics feed backing dynamic Chart.js refreshes."""
+    metrics = get_executive_dashboard_metrics(
+        date_from=request.GET.get('date_from', '').strip(),
+        date_to=request.GET.get('date_to', '').strip(),
+        district_slug=request.GET.get('district', '').strip(),
+        category_slug=request.GET.get('category', '').strip(),
+    )
+    # Remove QuerySet objects so response is purely JSON serializable
+    safe_payload = {k: v for k, v in metrics.items() if k != 'recent_admin_audits'}
+    return JsonResponse({'status': 'success', 'analytics': safe_payload})
+
+
+@admin_page_required
+@require_GET
+def admin_unified_map_view(request):
+    """Unified Admin Kerala Map: Destinations, Stays, Transport Hubs, Emergency Facilities & Festivals."""
+    payload = get_unified_admin_map_payload()
+    return render(request, 'analytics/admin_map.html', {
+        'districts': District.objects.all().order_by('name'),
+        'categories': Category.objects.all().order_by('name'),
+        'status_choices': VerificationStatus.choices,
+        'map_payload_json': json.dumps(payload),
+        'counts': {k: len(v) for k, v in payload.items()},
+    })
+
+
+@admin_page_required
+def data_quality_center_view(request):
+    """Admin Data Quality Management Centre with non-destructive issue filters and safe updates."""
+    if request.method == 'POST':
+        action = request.POST.get('action', '').strip()
+        if action == 'fix_destination':
+            dest_id = request.POST.get('destination_id', '').strip()
+            if not dest_id.isdigit():
+                messages.error(request, 'Invalid destination ID.')
+                return redirect('analytics:data_quality')
+            dest, changes = apply_safe_destination_correction(
+                actor=request.user,
+                destination_id=int(dest_id),
+                updates={
+                    'source_name': request.POST.get('source_name', ''),
+                    'source_url': request.POST.get('source_url', ''),
+                    'contact_info': request.POST.get('contact_info', ''),
+                    'opening_hours': request.POST.get('opening_hours', ''),
+                    'mark_status': request.POST.get('mark_status', ''),
+                },
+                ip_address=_client_ip(request),
+            )
+            if changes:
+                messages.success(request, f'Saved audit-logged update ({", ".join(changes)}) for {dest.name}.')
+            else:
+                messages.info(request, f'No changes supplied for {dest.name}.')
+            return redirect('analytics:data_quality')
+
+    district_slug = request.GET.get('district', '').strip()
+    issue_filter = request.GET.get('issue', '').strip()
+    dq = build_comprehensive_quality_center(district_slug=district_slug, issue_filter=issue_filter)
+    return render(request, 'analytics/data_quality.html', {
+        'dq': dq,
+        'districts': District.objects.all().order_by('name'),
+        'selected_district': district_slug,
+        'selected_issue': issue_filter,
+        'status_choices': VerificationStatus.choices,
+    })
+
+
+@admin_page_required
+@require_GET
+def reports_hub_view(request):
+    """Report builder & export center (PDF, Excel .xlsx, CSV)."""
+    report_type = request.GET.get('type', 'tourism_summary').strip()
+    district_slug = request.GET.get('district', '').strip()
+    date_from = request.GET.get('date_from', '').strip()
+    date_to = request.GET.get('date_to', '').strip()
+
+    dataset = build_report_dataset(report_type, district_slug=district_slug, date_from=date_from, date_to=date_to)
+    return render(request, 'analytics/reports.html', {
+        'report_types': REPORT_LABELS.items(),
+        'selected_type': dataset['report_type'],
+        'selected_district': district_slug,
+        'date_from': date_from,
+        'date_to': date_to,
+        'districts': District.objects.all().order_by('name'),
+        'dataset': {
+            **dataset,
+            'rows': dataset['rows'][:100],
+            'total_rows': len(dataset['rows']),
+        },
+    })
+
+
+@admin_page_required
+@require_GET
+def export_report_download_view(request):
+    """Authorized report export supporting CSV, PDF (ReportLab), and Excel (.xlsx)."""
+    report_type = request.GET.get('type', 'tourism_summary').strip()
+    fmt = request.GET.get('format', 'csv').strip().lower()
+    district_slug = request.GET.get('district', '').strip()
+    date_from = request.GET.get('date_from', '').strip()
+    date_to = request.GET.get('date_to', '').strip()
+
+    dataset = build_report_dataset(report_type, district_slug=district_slug, date_from=date_from, date_to=date_to)
+    safe_name = f"kerala_{dataset['report_type']}"
+
+    AdminAuditLog.objects.create(
+        actor=request.user,
+        action_type=AdminAuditLog.ActionType.REPORT_EXPORT,
+        target_model=dataset['report_type'],
+        summary=f'Exported {dataset["title"]} as {fmt.upper()} ({len(dataset["rows"])} rows)',
+        ip_address=_client_ip(request),
+    )
+
+    if fmt == 'pdf':
+        resp = HttpResponse(export_report_pdf(dataset), content_type='application/pdf')
+        resp['Content-Disposition'] = f'attachment; filename="{safe_name}.pdf"'
+        return resp
+    if fmt in ('xlsx', 'excel'):
+        resp = HttpResponse(
+            export_report_xlsx(dataset),
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        resp['Content-Disposition'] = f'attachment; filename="{safe_name}.xlsx"'
+        return resp
+
+    resp = HttpResponse(export_report_csv(dataset), content_type='text/csv; charset=utf-8')
+    resp['Content-Disposition'] = f'attachment; filename="{safe_name}.csv"'
+    return resp
+
+
+@admin_page_required
+@require_GET
+def system_health_view(request):
+    """Safe runtime & DB health monitor (zero secrets, tokens, or passwords exposed)."""
+    health = get_system_health_status()
+    return render(request, 'analytics/system_health.html', {'health': health})

@@ -1,3 +1,4 @@
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.db.models import Count
 from destinations.models import Category, Destination, District
@@ -59,3 +60,52 @@ def home(request):
 def about(request):
     """About Kerala Smart Tourism."""
     return render(request, 'about.html')
+
+
+def pwa_manifest_view(request):
+    """Serve Web App Manifest with valid application/manifest+json content type."""
+    manifest = {
+        'name': 'Kerala Smart Tourism & Travel Manager',
+        'short_name': 'KeralaTour',
+        'description': 'Verified Kerala 14-district destinations, interactive maps, smart multi-day trips, safety alerts & offline itinerary access.',
+        'start_url': '/',
+        'scope': '/',
+        'display': 'standalone',
+        'orientation': 'portrait-primary',
+        'background_color': '#f7faf8',
+        'theme_color': '#0b6e4f',
+        'icons': [
+            {
+                'src': '/static/images/pwa/icon-192.png',
+                'sizes': '192x192',
+                'type': 'image/png',
+                'purpose': 'any maskable',
+            },
+            {
+                'src': '/static/images/pwa/icon-512.png',
+                'sizes': '512x512',
+                'type': 'image/png',
+                'purpose': 'any maskable',
+            },
+        ],
+        'shortcuts': [
+            {'name': 'Interactive Kerala Map', 'url': '/destinations/map/', 'icons': [{'src': '/static/images/pwa/icon-192.png', 'sizes': '192x192'}]},
+            {'name': 'My Saved Trips', 'url': '/destinations/trips/', 'icons': [{'src': '/static/images/pwa/icon-192.png', 'sizes': '192x192'}]},
+            {'name': 'Emergency SOS', 'url': '/safety/sos/', 'icons': [{'src': '/static/images/pwa/icon-192.png', 'sizes': '192x192'}]},
+            {'name': 'Offline Travel Library', 'url': '/offline/', 'icons': [{'src': '/static/images/pwa/icon-192.png', 'sizes': '192x192'}]},
+        ],
+    }
+    return JsonResponse(manifest, content_type='application/manifest+json')
+
+
+def pwa_service_worker_view(request):
+    """Serve root-scoped PWA service worker without caching auth, admin, or map tile domains."""
+    resp = render(request, 'pwa/sw.js', content_type='application/javascript; charset=utf-8')
+    resp['Service-Worker-Allowed'] = '/'
+    resp['Cache-Control'] = 'no-cache'
+    return resp
+
+
+def offline_library_view(request):
+    """Offline fallback & IndexedDB travel library with non-live warnings and sync status."""
+    return render(request, 'pwa/offline.html')

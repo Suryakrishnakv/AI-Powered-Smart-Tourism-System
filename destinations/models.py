@@ -346,6 +346,14 @@ class SavedTrip(models.Model):
     estimated_accommodation_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     estimated_other_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     is_public = models.BooleanField(default=False, verbose_name="Shared Publicly")
+    client_sync_id = models.CharField(
+        max_length=80, blank=True, db_index=True,
+        help_text="Client-generated offline sync ID for idempotent synchronization without duplicates."
+    )
+    sync_version = models.PositiveIntegerField(
+        default=1,
+        help_text="Server revision counter used to detect and protect against stale offline overwrites."
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -369,6 +377,11 @@ class SavedTrip(models.Model):
             models.CheckConstraint(
                 condition=Q(total_budget__isnull=True) | Q(total_budget__gte=0),
                 name='savedtrip_non_negative_budget',
+            ),
+            models.UniqueConstraint(
+                fields=['user', 'client_sync_id'],
+                condition=Q(client_sync_id__gt=''),
+                name='savedtrip_unique_client_sync_per_user',
             ),
         ]
 

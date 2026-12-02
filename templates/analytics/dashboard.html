@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Executive Dashboard | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include 'analytics/_admin_nav.html' with active_tab='dashboard' page_heading='Executive Tourism & Operations Dashboard' %}
+
+        <!-- Primary KPIs strictly from PostgreSQL -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Registered Tourists</small>
+                    <div class="fs-2 fw-bold text-success">{{ metrics.tourists.total }}</div>
+                    <div class="small text-muted">Active: <strong>{{ metrics.tourists.active }}</strong> &bull; Inactive: {{ metrics.tourists.inactive }}</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Kerala Destinations</small>
+                    <div class="fs-2 fw-bold text-primary">{{ metrics.destinations.total }}</div>
+                    <div class="small text-muted">Verified: <strong class="text-success">{{ metrics.destinations.verified }}</strong> &bull; Pending: {{ metrics.destinations.pending }} &bull; Expired: {{ metrics.destinations.expired }}</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Saved Trips</small>
+                    <div class="fs-2 fw-bold text-dark">{{ metrics.trips.total }}</div>
+                    <div class="small text-muted">Completed: <strong>{{ metrics.trips.completed }}</strong> &bull; Upcoming: {{ metrics.trips.upcoming }} &bull; Draft: {{ metrics.trips.draft }}</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">AI &amp; Safety Operations</small>
+                    <div class="fs-2 fw-bold text-warning-emphasis">{{ metrics.ai.recommendations_generated }}</div>
+                    <div class="small text-muted">Reco Logs &bull; Chats: {{ metrics.ai.chat_sessions }} &bull; Active Alerts: {{ metrics.safety.alerts_active }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Module Inventory KPIs -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 bg-white rounded-4 border shadow-sm h-100">
+                    <div class="small fw-bold text-primary mb-1"><i class="bi bi-bus-front-fill me-1"></i>Transport Network</div>
+                    <div class="fs-5 fw-bold">{{ metrics.transport.hubs_verified }} / {{ metrics.transport.hubs_total }} Hubs Verified</div>
+                    <small class="text-muted">Operators: {{ metrics.transport.providers_total }} &bull; Sources: {{ metrics.transport.sources_total }}</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 bg-white rounded-4 border shadow-sm h-100">
+                    <div class="small fw-bold text-success mb-1"><i class="bi bi-building-fill me-1"></i>Accommodations</div>
+                    <div class="fs-5 fw-bold">{{ metrics.accommodations.stays_verified }} / {{ metrics.accommodations.stays_total }} Stays Verified</div>
+                    <small class="text-muted">Room Categories: {{ metrics.accommodations.rooms_total }} &bull; Pending: {{ metrics.accommodations.stays_pending }}</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 bg-white rounded-4 border shadow-sm h-100">
+                    <div class="small fw-bold text-warning-emphasis mb-1"><i class="bi bi-calendar-event-fill me-1"></i>Festivals &amp; Weather</div>
+                    <div class="fs-5 fw-bold">{{ metrics.safety.festivals_confirmed }} Confirmed Festivals</div>
+                    <small class="text-muted">Pending dates: {{ metrics.safety.festivals_pending }} &bull; Weather caches: {{ metrics.safety.weather_caches }}</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 bg-white rounded-4 border shadow-sm h-100">
+                    <div class="small fw-bold text-danger mb-1"><i class="bi bi-telephone-plus-fill me-1"></i>Emergency &amp; SOS</div>
+                    <div class="fs-5 fw-bold">{{ metrics.safety.emergency_verified }} Verified Facilities</div>
+                    <small class="text-muted">Safety Rules: {{ metrics.safety.safety_notices_verified }} &bull; SOS Logs: {{ metrics.safety.sos_logs_total }}</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Charts Overview -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">14-District Destination Inventory vs Verified Records</h6>
+                        <a href="{% url 'analytics:kerala_analytics' %}" class="small text-decoration-none">Detailed Filters &rarr;</a>
+                    </div>
+                    <canvas id="dashDistrictChart" height="125"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-3">Destination Verification Status</h6>
+                    <canvas id="dashVerificationChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Admin Audit Trail -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-journal-check text-success me-2"></i>Recent Administrator Audit Actions</h6>
+            {% if metrics.recent_admin_audits %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>Summary</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for log in metrics.recent_admin_audits %}
+                        <tr>
+                            <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ log.actor.username|default:"System" }}</td>
+                            <td><span class="badge bg-secondary-subtle text-dark">{{ log.get_action_type_display }}</span></td>
+                            <td>{{ log.target_model }} {{ log.target_id }}</td>
+                            <td>{{ log.summary }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="small text-muted mb-0">No administrative actions recorded yet in this session.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{{ metrics_json|json_script:"dash-metrics-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof Chart === 'undefined') return;
+    const raw = JSON.parse(document.getElementById('dash-metrics-data').textContent);
+
+    const dCtx = document.getElementById('dashDistrictChart');
+    if (dCtx) {
+        new Chart(dCtx, {
+            type: 'bar',
+            data: {
+                labels: raw.district_analytics.map(d => d.district),
+                datasets: [
+                    { label: 'Verified Destinations', data: raw.district_analytics.map(d => d.destinations_verified), backgroundColor: '#0b6e4f' },
+                    { label: 'Pending / Review', data: raw.district_analytics.map(d => d.destinations_pending), backgroundColor: '#eab308' }
+                ]
+            },
+            options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+        });
+    }
+
+    const vCtx = document.getElementById('dashVerificationChart');
+    if (vCtx) {
+        new Chart(vCtx, {
+            type: 'doughnut',
+            data: {
+                labels: raw.verification_distribution.map(v => v.status),
+                datasets: [{
+                    data: raw.verification_distribution.map(v => v.count),
+                    backgroundColor: ['#0ea5e9', '#0b6e4f', '#64748b', '#eab308', '#dc2626']
+                }]
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

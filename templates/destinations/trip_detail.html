@@ -45,11 +45,21 @@
                     </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="saveTripOfflineBtn" class="btn btn-outline-success btn-sm"><i class="bi bi-cloud-arrow-down me-1"></i>Save Offline</button>
+                    <a href="{% url 'core:offline' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-wifi-off me-1"></i>Offline Sync</a>
                     <a href="{% url 'destinations:trip_edit' trip.id %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
                     <a href="{% url 'destinations:trip_print' trip.id %}" target="_blank" class="btn btn-outline-dark btn-sm"><i class="bi bi-printer me-1"></i>Print HTML</a>
                     <a href="{% url 'destinations:trip_pdf' trip.id %}" class="btn btn-kerala-outline btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
                     <a href="{% url 'destinations:trips_dashboard' %}" class="btn btn-light btn-sm border">All Trips</a>
                 </div>
+                <script>
+                document.getElementById('saveTripOfflineBtn')?.addEventListener('click', async function() {
+                    if (window.KeralaPWA) {
+                        await window.KeralaPWA.downloadOfflineBundle();
+                        this.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Saved Offline';
+                    }
+                });
+                </script>
             </div>
 
             <!-- Route Comparison Bar -->
