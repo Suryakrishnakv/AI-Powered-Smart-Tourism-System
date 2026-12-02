@@ -275,6 +275,18 @@ def destination_detail_view(request, district_slug, slug):
         float(destination.latitude), float(destination.longitude), limit=4, max_km=50.0, include_road=False
     )
 
+    # Phase 6: Live Open-Meteo Weather & Destination Safety Bundle
+    from safety.services.safety_engine import get_destination_safety_bundle
+    from safety.services.weather import get_weather_for_location
+    safety_bundle = get_destination_safety_bundle(destination)
+    dest_weather = get_weather_for_location(
+        float(destination.latitude),
+        float(destination.longitude),
+        location_name=destination.name,
+        district=destination.district,
+        destination=destination,
+    )
+
     return render(request, 'destinations/destination_detail.html', {
         'destination': destination,
         'gallery_images': gallery_images,
@@ -284,6 +296,8 @@ def destination_detail_view(request, district_slug, slug):
         'reviews_count': destination.approved_reviews_count,
         'connectivity': connectivity,
         'nearby_stays': nearby_stays,
+        'safety_bundle': safety_bundle,
+        'dest_weather': dest_weather,
     })
 
 
@@ -363,12 +377,24 @@ def kerala_interactive_map_view(request):
             for h in hubs_cache
         ]),
         'accommodations_json': json.dumps(_get_verified_map_stays()),
+        'emergency_services_json': json.dumps(_get_verified_map_emergency()),
+        'festivals_json': json.dumps(_get_verified_map_festivals()),
     })
 
 
 def _get_verified_map_stays():
     from accommodations.services.search import serialize_accommodation, verified_accommodations_queryset
     return [serialize_accommodation(a) for a in verified_accommodations_queryset()]
+
+
+def _get_verified_map_emergency():
+    from safety.services.safety_engine import get_nearby_emergency_services
+    return [svc for svc in get_nearby_emergency_services(limit=60) if svc.get('lat') is not None and svc.get('lng') is not None]
+
+
+def _get_verified_map_festivals():
+    from safety.services.safety_engine import search_festivals
+    return [ev for ev in search_festivals(include_pending=False) if ev.get('lat') is not None and ev.get('lng') is not None]
 
 
 @require_GET

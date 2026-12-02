@@ -359,6 +359,10 @@ def trip_detail_view(request, trip_id):
 
     distance_saved_km = max(Decimal('0.00'), (trip.original_distance_km or Decimal('0.00')) - (trip.total_distance_km or Decimal('0.00')))
 
+    # Phase 6: Weather forecast & travel safety advisory report (never auto-modifies trip)
+    from safety.services.safety_engine import evaluate_trip_weather_and_safety
+    trip_safety_report = evaluate_trip_weather_and_safety(trip)
+
     return render(request, 'destinations/trip_detail.html', {
         'trip': trip,
         'days': days,
@@ -377,6 +381,7 @@ def trip_detail_view(request, trip_id):
         'fare_scopes': FareScopeChoices.choices,
         'verified_stays': _get_verified_stays_for_trip_select(),
         'stay_cost_scopes': _get_stay_cost_scopes(),
+        'trip_safety_report': trip_safety_report,
         'map_provider_config': provider_cfg,
         'google_maps_browser_key': settings.GOOGLE_MAPS_BROWSER_KEY if provider_cfg['active_provider'] == 'google' else '',
     })
@@ -537,6 +542,30 @@ def trip_mutate_view(request, trip_id):
             )
             recalculate_trip_from_stops(trip, optimize_each_day=False)
             messages.success(request, f"Added '{dest.name}' to Day {target_day}.")
+
+    elif action == 'accept_alternative':
+        stop = get_object_or_404(SavedTripStop, id=request.POST.get('stop_id'), trip=trip)
+        try:
+            alt_dest_id = int(request.POST.get('destination_id', 0))
+        except ValueError:
+            alt_dest_id = 0
+        alt_dest = Destination.objects.filter(
+            id=alt_dest_id,
+            verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE],
+        ).first()
+        if not alt_dest:
+            messages.error(request, 'Alternative destination not found or not verified.')
+        elif SavedTripStop.objects.filter(trip=trip, destination=alt_dest).exclude(id=stop.id).exists():
+            messages.warning(request, f"'{alt_dest.name}' is already in this trip itinerary.")
+        else:
+            old_name = stop.destination.name
+            stop.destination = alt_dest
+            stop.save(update_fields=['destination'])
+            recalculate_trip_from_stops(trip, optimize_each_day=False)
+            messages.success(
+                request,
+                f"Replaced '{old_name}' with alternative '{alt_dest.name}' on Day {stop.day_number} after your confirmation.",
+            )
 
     elif action == 'update_logistics':
         start_hub_raw = request.POST.get('starting_transport_hub', '').strip()

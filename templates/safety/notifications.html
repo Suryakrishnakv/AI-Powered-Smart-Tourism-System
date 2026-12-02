@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Travel Notifications | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Safety, Weather &amp; Festival Alerts</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Smart Notifications</h1>
+                <p class="text-muted small mb-0">Deduplicated non-promotional notifications respecting your configured categories and channels.</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_all_read">
+                <button type="submit" class="btn btn-outline-success btn-sm">Mark All Read ({{ unread_count }})</button>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Notification Preferences</h5>
+                    <form method="post" class="d-flex flex-column gap-2 small">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="save_prefs">
+                        <label class="form-check"><input class="form-check-input" type="checkbox" name="in_app_enabled" {% if pref.in_app_enabled %}checked{% endif %}> Enable In-App Notifications</label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" name="email_enabled" {% if pref.email_enabled %}checked{% endif %}> Email Alerts (when SMTP configured)</label>
+                        <label class="form-check text-muted"><input class="form-check-input" type="checkbox" disabled> Push Notifications (Requires Push Provider)</label>
+                        <hr class="my-1">
+                        <label class="form-check"><input class="form-check-input" type="checkbox" name="notify_weather_warnings" {% if pref.notify_weather_warnings %}checked{% endif %}> Weather Warnings</label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" name="notify_travel_advisories" {% if pref.notify_travel_advisories %}checked{% endif %}> Official Travel Advisories</label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" name="notify_festivals" {% if pref.notify_festivals %}checked{% endif %}> Upcoming Verified Festivals</label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" name="notify_closures" {% if pref.notify_closures %}checked{% endif %}> Closures &amp; Schedule Changes</label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" name="notify_trip_safety" {% if pref.notify_trip_safety %}checked{% endif %}> Trip Safety Updates</label>
+                        <button type="submit" class="btn btn-kerala-primary btn-sm mt-2">Save Preferences</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Recent Notifications</h5>
+                    {% for n in notifications %}
+                    <div class="p-3 rounded-3 border mb-2 {% if not n.is_read %}bg-success-subtle border-success-subtle{% else %}bg-light{% endif %} small">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-dark-subtle text-dark">{{ n.get_category_display }}</span>
+                            <span class="text-muted">{{ n.created_at|date:"Y-m-d H:i" }}</span>
+                        </div>
+                        <div class="fw-bold">{{ n.title }}</div>
+                        <p class="mb-1">{{ n.message }}</p>
+                        {% if n.action_url %}<a href="{{ n.action_url }}" class="text-decoration-none fw-semibold">View Details &rarr;</a>{% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="small text-muted mb-0">No active notifications right now.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.name }} | Kerala Festivals{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3 small">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'safety:festivals' %}">Kerala Festivals</a></li>
+                <li class="breadcrumb-item active">{{ event.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <span class="badge bg-success-subtle text-success">{{ event.get_category_display }}</span>
+                        <span class="badge {% if event.verification_status == 'VERIFIED' and event.dates_confirmed %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            {{ event.verification_status }} {% if not event.dates_confirmed %}(Dates PENDING Confirmation){% endif %}
+                        </span>
+                    </div>
+                    <h1 class="font-heading fw-bold mb-1">{{ event.name }}</h1>
+                    <p class="text-muted small mb-3"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ event.location_name }}, {{ event.district.name }}</p>
+                    <div class="p-3 rounded-3 bg-light border small mb-3">
+                        <div><strong>Date / Malayalam Season:</strong> {{ event.date_display }}</div>
+                        <div><strong>Schedule Note:</strong> {{ event.schedule_summary|default:"Check official organizer schedule" }}</div>
+                        <div><strong>Organizing Authority:</strong> {{ event.organizing_authority }}</div>
+                        <div><strong>Official Source:</strong> {{ event.source_name }} {% if event.official_url %}&mdash; <a href="{{ event.official_url }}" target="_blank" rel="noopener noreferrer">Official Link</a>{% endif %}</div>
+                    </div>
+                    <p class="mb-3">{{ event.description }}</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="https://www.openstreetmap.org/?mlat={{ lat }}&mlon={{ lng }}#map=15/{{ lat }}/{{ lng }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">Open Venue on Map</a>
+                        <a href="{% url 'safety:weather' %}?district={{ event.district.slug }}" class="btn btn-outline-success btn-sm">Check {{ event.district.name }} Weather</a>
+                    </div>
+                </div>
+
+                {% if nearby_attractions %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Nearby Verified Attractions</h5>
+                    <div class="row g-2">
+                        {% for d in nearby_attractions %}
+                        <div class="col-md-6">
+                            <a href="{{ d.detail_url }}" class="p-2 rounded bg-light border d-flex justify-content-between align-items-center text-decoration-none text-dark small">
+                                <span><strong>{{ d.name }}</strong> ({{ d.category }})</span>
+                                <span class="badge bg-primary-subtle text-primary">{{ d.distance_km }} km</span>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h6 class="fw-bold mb-2">Nearby Verified Stays</h6>
+                    {% for s in nearby_stays %}
+                    <div class="mb-2 pb-2 border-bottom small">
+                        <a href="{{ s.detail_url }}" class="fw-semibold text-decoration-none text-dark">{{ s.name }}</a>
+                        <div class="text-muted">{{ s.category }} &bull; {{ s.straight_line_km }} km</div>
+                    </div>
+                    {% empty %}
+                    <p class="small text-muted mb-0"><a href="{% url 'accommodations:search' %}?district={{ event.district.slug }}">Search verified stays in {{ event.district.name }}</a></p>
+                    {% endfor %}
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h6 class="fw-bold mb-2">Transport Connectivity</h6>
+                    {% for hub_type, items in nearby_hubs.items %}
+                        {% for h in items|slice:":1" %}
+                        <div class="mb-2 small">
+                            <strong>{{ h.name }}</strong> <span class="badge bg-light text-dark border">{{ h.hub_type_label }}</span>
+                            <div class="text-muted">{{ h.straight_line_km }} km straight-line</div>
+                        </div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

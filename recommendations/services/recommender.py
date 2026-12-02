@@ -452,10 +452,62 @@ class RecommendationService:
         )
 
         max_km = params.get('max_distance_km')
+        from django.utils import timezone as dj_tz
+        from safety.services.safety_engine import get_active_alerts, search_festivals
+        from safety.services.weather import get_weather_for_location
+
+        weather_snapshot = get_weather_for_location(origin_lat, origin_lng, location_name=origin_name)
+        active_alerts = get_active_alerts()
+        alert_by_dist = {}
+        alert_by_dest = {}
+        for al in active_alerts:
+            if al.affected_destination_id:
+                alert_by_dest.setdefault(al.affected_destination_id, []).append(al)
+            elif al.affected_district_id:
+                alert_by_dist.setdefault(al.affected_district.slug, []).append(al)
+            else:
+                alert_by_dist.setdefault('__all__', []).append(al)
+
+        target_month = params.get('preferred_month') or dj_tz.now().month
+        verified_festivals = search_festivals(month=target_month, include_pending=False)
+        fest_by_dist = {}
+        for f in verified_festivals:
+            fest_by_dist.setdefault(f['district_slug'], []).append(f)
+
+        is_heavy_rain = bool(weather_snapshot.get('available') and weather_snapshot.get('is_heavy_rain_or_storm'))
+        is_outdoor_ok = bool(weather_snapshot.get('available') and weather_snapshot.get('is_outdoor_favourable'))
+        indoor_cats = {'historical-places-and-museums', 'parks-culture-and-entertainment', 'temples-and-religious'}
+        outdoor_cats = {'hill-stations-and-nature', 'beaches-and-coastal', 'waterfalls', 'dams-lakes-and-backwaters'}
+
         scored_all = []
         scored_within_radius = []
         for dest in qs:
             item = cls._evaluate_destination(dest, origin_lat, origin_lng, params, cfg, feedback_map, fav_ids)
+            extra_notes = []
+            if is_heavy_rain and item['category_slug'] in indoor_cats:
+                item['score'] = round(item['score'] + 4.0, 2)
+                extra_notes.append('Indoor / sheltered attraction suited for current rainy forecast')
+            elif is_outdoor_ok and item['category_slug'] in outdoor_cats:
+                item['score'] = round(item['score'] + 3.0, 2)
+                extra_notes.append('Favourable current outdoor forecast (Open-Meteo)')
+
+            dest_alerts = alert_by_dest.get(dest.id, []) + alert_by_dist.get(item['district_slug'], []) + alert_by_dist.get('__all__', [])
+            if dest_alerts:
+                item['official_alert_notice'] = f"{dest_alerts[0].get_severity_display()}: {dest_alerts[0].title}"
+                extra_notes.append(f"Caution advised ({dest_alerts[0].title})")
+            else:
+                item['official_alert_notice'] = ''
+
+            dist_fests = fest_by_dist.get(item['district_slug'], [])
+            if dist_fests:
+                item['festival_highlight'] = f"{dist_fests[0]['name']} ({dist_fests[0]['date_display']})"
+                extra_notes.append(f"Seasonal festival nearby: {dist_fests[0]['name']}")
+            else:
+                item['festival_highlight'] = ''
+
+            if extra_notes:
+                item['reason_text'] = ' • '.join(([item['reason_text']] if item['reason_text'] else []) + extra_notes[:1])
+
             scored_all.append(item)
             if max_km is None or item['distance_km'] <= float(max_km):
                 scored_within_radius.append(item)
@@ -496,6 +548,8 @@ class RecommendationService:
             'params': params,
             'total_candidates': len(pool),
             'radius_relaxed': bool(max_km is not None and not scored_within_radius),
+            'weather_snapshot': weather_snapshot,
+            'upcoming_festivals': verified_festivals[:6],
             'top_recommendations': pool[:24],
             'sections': {
                 'near_location': near_location,

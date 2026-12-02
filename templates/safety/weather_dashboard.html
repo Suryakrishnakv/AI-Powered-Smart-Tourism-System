@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Kerala Live Weather &amp; Forecast | Open-Meteo Integration{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Open-Meteo Kerala Forecast</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Kerala Live Weather Dashboard</h1>
+                <p class="text-muted small mb-0">Forecast conditions for all 14 districts, tourist destinations, custom locations, or your GPS coordinates.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" id="detectWeatherGpsBtn" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-crosshair me-1"></i>Use My GPS
+                </button>
+                <a href="{% url 'safety:alerts' %}" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Kerala Travel Alerts
+                </a>
+            </div>
+        </div>
+
+        <form method="get" class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">District (14 Districts)</label>
+                    <select name="district" class="form-select form-select-sm">
+                        <option value="">-- Select District --</option>
+                        {% for d in districts %}
+                        <option value="{{ d.slug }}" {% if selected_district == d.slug %}selected{% endif %}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Tourist Destination</label>
+                    <select name="destination_id" class="form-select form-select-sm">
+                        <option value="">-- Or Choose Destination --</option>
+                        {% for dest in destinations %}
+                        <option value="{{ dest.id }}" {% if selected_dest_id == dest.id|stringformat:'s' %}selected{% endif %}>{{ dest.name }} ({{ dest.district.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Manual Location</label>
+                    <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="e.g. Munnar, Kovalam, Kochi">
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Check</button>
+                    <a href="?district={{ selected_district }}&destination_id={{ selected_dest_id }}&q={{ query }}&refresh=1" class="btn btn-outline-secondary btn-sm" title="Refresh API"><i class="bi bi-arrow-clockwise"></i></a>
+                </div>
+            </div>
+        </form>
+
+        {% if alerts %}
+        <div class="alert alert-warning border-0 shadow-sm rounded-4 mb-4">
+            <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i>Active Official Advisories for This Region</h6>
+            {% for a in alerts %}
+            <div class="small mb-1">
+                <span class="badge bg-dark me-1">{{ a.get_severity_display }}</span>
+                <strong>{{ a.title }}:</strong> {{ a.description }}
+                {% if a.source_url %}<a href="{{ a.source_url }}" target="_blank" rel="noopener noreferrer" class="ms-1">Official Source</a>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if weather.available %}
+        {% if weather.is_stale %}
+        <div class="alert alert-warning small mb-3"><i class="bi bi-clock-history me-1"></i>{{ weather.stale_notice }}</div>
+        {% endif %}
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 border-bottom pb-3">
+                <div>
+                    <h3 class="fw-bold mb-0"><i class="bi {{ weather.weather_icon }} text-primary me-2"></i>{{ weather.location_name }}</h3>
+                    <small class="text-muted">Source: {{ weather.source_name }} &bull; Issued: {{ weather.issued_at }} &bull; Last Updated: {{ weather.last_updated_at }}</small>
+                </div>
+                <div class="text-end">
+                    <div class="display-6 fw-bold text-success">{{ weather.current_temp_c }}&deg;C</div>
+                    <div class="small text-muted">{{ weather.weather_label }}{% if weather.apparent_temp_c is not None %} &bull; Feels like {{ weather.apparent_temp_c }}&deg;C{% endif %}</div>
+                </div>
+            </div>
+
+            <div class="row g-3 small text-center mb-3">
+                <div class="col-6 col-md-3 col-lg-2"><div class="p-2 rounded bg-light border"><div class="text-muted">Rain Prob.</div><strong>{{ weather.precipitation_prob_pct|default:"--" }}%</strong></div></div>
+                <div class="col-6 col-md-3 col-lg-2"><div class="p-2 rounded bg-light border"><div class="text-muted">Precipitation</div><strong>{{ weather.precipitation_mm|default:"0" }} mm</strong></div></div>
+                <div class="col-6 col-md-3 col-lg-2"><div class="p-2 rounded bg-light border"><div class="text-muted">Humidity</div><strong>{{ weather.humidity_pct|default:"--" }}%</strong></div></div>
+                <div class="col-6 col-md-3 col-lg-2"><div class="p-2 rounded bg-light border"><div class="text-muted">Wind</div><strong>{{ weather.wind_speed_kmh|default:"--" }} km/h ({{ weather.wind_direction_deg|default:"--" }}&deg;)</strong></div></div>
+                <div class="col-6 col-md-3 col-lg-2"><div class="p-2 rounded bg-light border"><div class="text-muted">Cloud Cover</div><strong>{{ weather.cloud_cover_pct|default:"--" }}%</strong></div></div>
+                <div class="col-6 col-md-3 col-lg-2"><div class="p-2 rounded bg-light border"><div class="text-muted">Sun</div><strong>{{ weather.sunrise|default:"--" }} / {{ weather.sunset|default:"--" }}</strong></div></div>
+            </div>
+            <p class="small text-muted mb-0"><i class="bi bi-info-circle me-1"></i>{{ weather.disclaimer }}</p>
+        </div>
+
+        <!-- 7-Day Daily Forecast -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3">7-Day Kerala Forecast</h5>
+            <div class="row g-2">
+                {% for d in weather.daily %}
+                <div class="col-6 col-md-3 col-lg">
+                    <div class="p-3 rounded-3 bg-light border text-center h-100 small">
+                        <div class="fw-bold">{{ d.date }}</div>
+                        <i class="bi {{ d.weather_icon }} fs-4 text-primary my-1 d-block"></i>
+                        <div class="text-muted" style="font-size:0.75rem;">{{ d.weather_label }}</div>
+                        <div class="fw-semibold mt-1">{{ d.temp_min }}&deg; / {{ d.temp_max }}&deg;C</div>
+                        <div class="text-muted">Rain: {{ d.precip_prob_max }}% ({{ d.precip_sum }} mm)</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 24-Hour Hourly Forecast -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-3">Next 24 Hours (Hourly Breakdown)</h5>
+            <div class="table-responsive">
+                <table class="table table-sm small align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Time (IST)</th><th>Condition</th><th>Temp</th><th>Rain Probability</th><th>Rain (mm)</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for h in weather.hourly %}
+                        <tr>
+                            <td>{{ h.time }}</td>
+                            <td><i class="bi {{ h.weather_icon }} text-primary me-1"></i>{{ h.weather_label }}</td>
+                            <td class="fw-semibold">{{ h.temp_c }}&deg;C</td>
+                            <td>{{ h.precip_prob|default:"0" }}%</td>
+                            <td>{{ h.precip_mm|default:"0" }} mm</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-danger small">{{ weather.message|default:"Weather information currently unavailable." }}</div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+document.getElementById('detectWeatherGpsBtn')?.addEventListener('click', () => {
+    if (!navigator.geolocation) { alert('Geolocation unavailable.'); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+        window.location.href = `{% url 'safety:weather' %}?lat=${pos.coords.latitude.toFixed(6)}&lng=${pos.coords.longitude.toFixed(6)}`;
+    }, () => alert('GPS permission denied; select a district or destination manually.'));
+});
+</script>
+{% endblock %}

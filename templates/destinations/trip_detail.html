@@ -424,6 +424,115 @@
                     </form>
                 </div>
 
+                <!-- Phase 6: Trip Weather Forecast, Official Warnings & Optional Alternatives -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" id="tripWeatherSafetyCard">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="font-heading fw-bold mb-0"><i class="bi bi-cloud-sun-fill text-primary me-2"></i>Weather Forecast, Official Warnings &amp; Alternatives</h5>
+                            <small class="text-muted">Open-Meteo destination forecasts &amp; verified Kerala advisories. Your itinerary is never modified automatically without your consent.</small>
+                        </div>
+                        <a href="{% url 'safety:alerts' %}" class="btn btn-outline-warning btn-sm text-dark">View All Kerala Alerts</a>
+                    </div>
+
+                    {% if trip_safety_report %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for item in trip_safety_report %}
+                        <div class="p-3 rounded-3 bg-light border trip-safety-stop" data-stop-id="{{ item.stop_id }}">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <span class="badge bg-secondary me-1">Day {{ item.day_number }}{% if item.planned_date %} ({{ item.planned_date }}){% endif %}</span>
+                                    <strong class="text-dark">{{ item.destination_name }}</strong>
+                                    <small class="text-muted">({{ item.district }})</small>
+                                </div>
+                                <div>
+                                    {% if item.is_temporarily_closed %}
+                                        <span class="badge bg-danger">Temporarily Closed</span>
+                                    {% elif item.active_alerts %}
+                                        <span class="badge bg-warning text-dark">Active Advisory</span>
+                                    {% elif item.day_forecast and item.day_forecast.is_heavy_rain_or_storm %}
+                                        <span class="badge bg-info text-dark">Heavy Rain Forecast</span>
+                                    {% elif item.weather.available %}
+                                        <span class="badge bg-success-subtle text-success">Favourable Forecast</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary">Forecast Unavailable</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {% if item.weather.available %}
+                            <div class="small text-dark mb-1">
+                                {% if item.day_forecast %}
+                                    Forecast: <strong>{{ item.day_forecast.weather_label }}</strong> &bull;
+                                    Temp: {{ item.day_forecast.temp_min|default:"?" }}&ndash;{{ item.day_forecast.temp_max|default:"?" }}&deg;C &bull;
+                                    Rain Prob: <strong>{{ item.day_forecast.precip_prob_max|default:"0" }}%</strong> ({{ item.day_forecast.precip_sum|default:"0" }} mm)
+                                {% else %}
+                                    Current: <strong>{{ item.weather.weather_label }}</strong> ({{ item.weather.current_temp_c|floatformat:1 }}&deg;C)
+                                {% endif %}
+                                {% if item.forecast_note %}
+                                    <div class="text-muted mt-1"><i class="bi bi-info-circle me-1"></i>{{ item.forecast_note }}</div>
+                                {% endif %}
+                                <div class="text-muted" style="font-size:0.72rem;">Issued: {{ item.weather.issued_at|default:"N/A"|slice:":16" }} &bull; {{ item.weather.disclaimer }}</div>
+                            </div>
+                            {% else %}
+                            <div class="small text-muted mb-1">{{ item.forecast_note }}</div>
+                            {% endif %}
+
+                            {% if item.is_temporarily_closed %}
+                            <div class="alert alert-danger py-2 px-3 small mb-2 mt-2">
+                                <strong>Closure Notice:</strong> {{ item.closure_notice|default:"Marked temporarily closed in verified schedule." }}
+                            </div>
+                            {% endif %}
+
+                            {% for al in item.active_alerts %}
+                            <div class="alert alert-warning py-2 px-3 small mb-2 mt-2">
+                                <strong>{{ al.title }} ({{ al.get_severity_display }}):</strong> {{ al.description }}
+                            </div>
+                            {% endfor %}
+
+                            {% if item.alternatives %}
+                            <div class="mt-2 pt-2 border-top alt-suggestion-box" id="altBox-{{ item.stop_id }}">
+                                <div class="small fw-bold text-primary mb-2"><i class="bi bi-lightbulb me-1"></i>Suggested Verified Alternatives (Accept or Dismiss):</div>
+                                <div class="d-flex flex-column gap-2">
+                                    {% for alt in item.alternatives %}
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 bg-white rounded border small">
+                                        <div>
+                                            <a href="{{ alt.detail_url }}" class="fw-semibold text-dark text-decoration-none" target="_blank">{{ alt.name }}</a>
+                                            <span class="text-muted">&bull; {{ alt.category }} &bull; {{ alt.distance_km }} km away</span>
+                                            <div class="text-muted" style="font-size:0.75rem;">{{ alt.reason }}</div>
+                                        </div>
+                                        <div class="d-flex gap-1">
+                                            <form method="post" action="{% url 'destinations:trip_mutate' trip.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="accept_alternative">
+                                                <input type="hidden" name="stop_id" value="{{ item.stop_id }}">
+                                                <input type="hidden" name="destination_id" value="{{ alt.destination_id }}">
+                                                <button type="submit" class="btn btn-success btn-sm py-0 px-2">Accept Alternative</button>
+                                            </form>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 dismiss-alt-btn" data-target="altBox-{{ item.stop_id }}">Reject</button>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <script>
+                    document.querySelectorAll('.dismiss-alt-btn').forEach(btn => {
+                        btn.addEventListener('click', function () {
+                            const target = document.getElementById(this.dataset.target);
+                            if (target) {
+                                target.innerHTML = '<small class="text-muted"><i class="bi bi-check me-1"></i>Suggestion dismissed by traveller — existing stop kept unchanged.</small>';
+                            }
+                        });
+                    });
+                    </script>
+                    {% else %}
+                    <p class="small text-muted mb-0">Add stops to this trip to evaluate Open-Meteo forecasts, Kerala warnings, and optional alternatives.</p>
+                    {% endif %}
+                </div>
+
                 <!-- Permit & Entry Fee Checklist -->
                 <div class="card border-0 shadow-sm rounded-4 p-4">
                     <h5 class="font-heading fw-bold mb-3"><i class="bi bi-file-earmark-check text-success me-2"></i>Permit & Entry Fee Checklist</h5>

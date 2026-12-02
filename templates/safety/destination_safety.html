@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ destination.name }} Safety &amp; Weather Information{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3 small">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></li>
+                <li class="breadcrumb-item active">Safety &amp; Weather Brief</li>
+            </ol>
+        </nav>
+
+        <h1 class="font-heading fw-bold mb-1">{{ destination.name }} — Safety &amp; Weather Brief</h1>
+        <p class="text-muted small mb-4">{{ destination.district.name }} &bull; {{ destination.category.name }}</p>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                {% if safety.is_temporarily_closed %}
+                <div class="alert alert-danger border-0 shadow-sm rounded-4 mb-4">
+                    <h6 class="fw-bold mb-1"><i class="bi bi-door-closed me-1"></i>Verified Closure Notice</h6>
+                    <p class="small mb-0">{{ safety.closure_notice|default:"Destination is currently marked temporarily closed." }}</p>
+                </div>
+                {% endif %}
+
+                {% if safety.active_alerts %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 border-start border-4 border-warning">
+                    <h5 class="fw-bold mb-2">Active Travel Alerts &amp; Advisories</h5>
+                    {% for a in safety.active_alerts %}
+                    <div class="small mb-2 pb-2 border-bottom">
+                        <span class="badge bg-warning text-dark me-1">{{ a.get_severity_display }}</span>
+                        <strong>{{ a.title }}:</strong> {{ a.description }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Verified Destination Safety &amp; Terrain Notices</h5>
+                    {% for n in safety.notices %}
+                    <div class="p-3 rounded-3 bg-light border mb-3 small">
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>{{ n.title }}</strong>
+                            <span class="badge bg-success-subtle text-success">{{ n.get_terrain_type_display }}</span>
+                        </div>
+                        <p class="mb-1">{{ n.safety_instructions }}</p>
+                        {% if n.restricted_area_note %}<div class="text-danger"><strong>Restricted:</strong> {{ n.restricted_area_note }}</div>{% endif %}
+                        {% if n.seasonal_restriction_note %}<div class="text-warning-emphasis"><strong>Seasonal:</strong> {{ n.seasonal_restriction_note }}</div>{% endif %}
+                        {% if n.requires_authorized_guide %}<span class="badge bg-danger mt-1">Authorized Guide Required</span>{% endif %}
+                        <div class="text-muted mt-1">Authority: {{ n.authority_name }} ({{ n.source_name }})</div>
+                    </div>
+                    {% endfor %}
+                    {% if safety.safety_instructions %}
+                    <div class="small"><strong>Site Instructions:</strong> {{ safety.safety_instructions }}</div>
+                    {% endif %}
+                    {% if safety.permit_requirements %}
+                    <div class="small mt-2"><strong>Permit Requirements:</strong> {{ safety.permit_requirements }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-2">Current Weather Snapshot (Open-Meteo)</h5>
+                    {% if weather.available %}
+                    <div class="fs-4 fw-bold text-success">{{ weather.current_temp_c }}&deg;C &mdash; {{ weather.weather_label }}</div>
+                    <div class="small text-muted mb-2">Rain Prob: {{ weather.precipitation_prob_pct|default:"--" }}% &bull; Humidity: {{ weather.humidity_pct|default:"--" }}% &bull; Wind: {{ weather.wind_speed_kmh|default:"--" }} km/h</div>
+                    <a href="{% url 'safety:weather' %}?destination_id={{ destination.id }}" class="btn btn-outline-success btn-sm">View 7-Day Forecast</a>
+                    {% else %}
+                    <div class="small text-muted">{{ weather.message }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h6 class="fw-bold mb-3">Nearest Verified Emergency Services</h6>
+                    {% for s in safety.nearest_emergency %}
+                    <div class="mb-2 pb-2 border-bottom small d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">{{ s.organization_name }}</div>
+                            <div class="text-muted">{{ s.category_label }}{% if s.straight_line_km %} &bull; {{ s.straight_line_km }} km{% endif %}</div>
+                        </div>
+                        <span class="badge bg-danger">{{ s.phone_number }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

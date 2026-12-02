@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Kerala Emergency Contact Directory &amp; Nearby Services{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="alert alert-danger border-0 shadow-sm rounded-4 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <strong><i class="bi bi-telephone-fill me-1"></i>Immediate Danger Notice:</strong> Always dial <strong>112</strong> (ERSS All-in-One), <strong>100</strong> (Police), <strong>101</strong> (Fire), or <strong>108</strong> (Ambulance) directly during any life-threatening emergency.
+            </div>
+            <a href="{% url 'safety:sos' %}" class="btn btn-light btn-sm fw-bold text-danger">Open SOS Assistant</a>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Verified Government &amp; District Contacts</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Kerala Emergency Directory</h1>
+                <p class="text-muted small mb-0">Police, Hospitals, Fire &amp; Rescue, Forest, Coastal Police, and District Control Rooms (1077).</p>
+            </div>
+            <button type="button" id="detectEmergGpsBtn" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-crosshair me-1"></i>Find Nearest to My GPS
+            </button>
+        </div>
+
+        <form method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="">All Service Categories</option>
+                        {% for val, label in category_choices %}<option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="district" class="form-select form-select-sm">
+                        <option value="">All 14 Districts</option>
+                        {% for d in districts %}<option value="{{ d.slug }}" {% if selected_district == d.slug %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="destination_id" class="form-select form-select-sm">
+                        <option value="">-- Or Sort Near Destination --</option>
+                        {% for d in destinations %}<option value="{{ d.id }}" {% if selected_dest_id == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }} ({{ d.district.name }})</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Search</button>
+                    <a href="{% url 'safety:emergency' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        {% if ref_label %}
+        <div class="d-flex justify-content-between align-items-center mb-3 small">
+            <span>Sorted by straight-line GPS distance from <strong>{{ ref_label }}</strong>.</span>
+            <button type="button" id="loadEmergRoadBtn" class="btn btn-outline-primary btn-sm">Load Road Distances (OSRM)</button>
+        </div>
+        {% endif %}
+
+        <div class="row g-3">
+            {% for s in services %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <span class="badge bg-danger-subtle text-danger">{{ s.category_label }}</span>
+                        {% if s.straight_line_km is not None %}
+                        <span class="badge bg-primary">{{ s.straight_line_km }} km</span>
+                        {% endif %}
+                    </div>
+                    <h6 class="fw-bold mb-1">{{ s.organization_name }}</h6>
+                    <div class="fs-5 fw-bold text-danger mb-1"><i class="bi bi-telephone me-1"></i>{{ s.phone_number }}</div>
+                    <div class="small text-muted mb-1">{{ s.address }} ({{ s.district }})</div>
+                    <div class="small text-muted mb-2 emerg-road-line" data-svc-id="{{ s.id }}"></div>
+                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small">
+                        <span class="text-muted">{{ s.source_name }}</span>
+                        {% if s.directions_url %}
+                        <a href="{{ s.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2">Map</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+document.getElementById('detectEmergGpsBtn')?.addEventListener('click', () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(pos => {
+        window.location.href = `{% url 'safety:emergency' %}?lat=${pos.coords.latitude.toFixed(6)}&lng=${pos.coords.longitude.toFixed(6)}`;
+    });
+});
+
+document.getElementById('loadEmergRoadBtn')?.addEventListener('click', async function() {
+    this.disabled = true;
+    const url = {% if selected_dest_id %}"{% url 'safety:api_emergency_nearby' %}?destination_id={{ selected_dest_id }}&road=1"{% elif ref_lat %}"{% url 'safety:api_emergency_nearby' %}?lat={{ ref_lat }}&lng={{ ref_lng }}&road=1"{% else %}""{% endif %};
+    if (!url) return;
+    const res = await fetch(url).then(r => r.json());
+    if (res.status === 'success') {
+        res.services.forEach(s => {
+            const el = document.querySelector(`.emerg-road-line[data-svc-id="${s.id}"]`);
+            if (el) {
+                el.innerHTML = s.road_distance_km != null
+                    ? `<strong class="text-success">Road: ${s.road_distance_km} km</strong> (~${s.road_duration_min} min)`
+                    : 'Road distance unavailable';
+            }
+        });
+        this.textContent = 'Road Distances Loaded';
+    }
+});
+</script>
+{% endblock %}

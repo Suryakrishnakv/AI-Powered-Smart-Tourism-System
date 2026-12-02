@@ -288,6 +288,68 @@ class TourismChatbotService:
                     'is_grounded': True,
                 }
 
+        # 4c. Verified Kerala Festivals & Events Query ("What festivals are happening in Kerala during December?")
+        if any(kw in q_lower for kw in ('festival', 'festivals', 'pooram', 'theyyam', 'onam', 'vishu', 'pongala', 'boat race', 'carnival', 'event', 'events')):
+            from recommendations.services.recommender import MONTH_NAME_INDEX
+            from safety.services.safety_engine import search_festivals
+
+            month_num = None
+            for tok in re.findall(r'[a-z]+', q_lower):
+                if tok in MONTH_NAME_INDEX:
+                    month_num = MONTH_NAME_INDEX[tok]
+                    break
+            dist_match = _match_district(q_lower)
+            events = search_festivals(
+                district_slug=dist_match.slug if dist_match else '',
+                month=month_num,
+                include_pending=False,
+            )
+            if events:
+                lines = [
+                    f"- {e['name']} ({e['district']}): {e['date_display']} — {e['location_name']}"
+                    for e in events[:6]
+                ]
+                msg = (
+                    "Verified Kerala Festivals & Events with confirmed dates/seasons:\n"
+                    + "\n".join(lines)
+                    + "\nVisit /safety/festivals/ for full calendar & pending annual festival dates."
+                )
+            else:
+                msg = (
+                    "No festival with confirmed upcoming Gregorian dates matched that filter in the verified calendar yet "
+                    "(many Kerala festivals follow Malayalam lunar dates and remain marked PENDING until official organizer announcement)."
+                )
+            reply_text, prov = format_with_optional_llm(raw_q, msg)
+            return {
+                'reply': reply_text,
+                'cards': [],
+                'retrieved_ids': [],
+                'needs_gps': False,
+                'provider_used': prov,
+                'is_grounded': True,
+            }
+
+        # 4d. Emergency Helplines & Official Travel Alerts Lookup
+        if any(kw in q_lower for kw in ('emergency', 'helpline', 'police', 'ambulance', 'sos', 'travel alert', 'flood alert', 'landslide')):
+            from safety.services.safety_engine import get_active_alerts
+            alerts = get_active_alerts()
+            alert_lines = '; '.join(f"{a.title} ({a.get_severity_display()})" for a in alerts[:3])
+            msg = (
+                "Official Kerala Emergency Helplines: Single Emergency (Police/Fire/Ambulance) = 112 | Police = 100 | "
+                "Fire = 101 | Kaniv Ambulance = 108 | KSDMA Disaster Helpline = 1070 / District DEOC = 1077 | "
+                "Kerala Tourism 24x7 Helpline = 1800-425-4747.\n"
+                f"Active Verified Advisories: {alert_lines or 'No active verified alerts logged locally; check IMD/KSDMA.'}"
+            )
+            reply_text, prov = format_with_optional_llm(raw_q, msg)
+            return {
+                'reply': reply_text,
+                'cards': [],
+                'retrieved_ids': [],
+                'needs_gps': False,
+                'provider_used': prov,
+                'is_grounded': True,
+            }
+
         # 5. Budget / Multi-Day Trip Planning Query
         budget_amt = _extract_budget_inr(raw_q)
         days_num = _extract_days(raw_q)

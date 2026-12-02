@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Kerala Festivals &amp; Cultural Calendar{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Heritage, Poorams, Boat Races &amp; Ritual Arts</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Explore Kerala Festivals</h1>
+                <p class="text-muted small mb-0">Official Kerala Tourism event calendar. Unconfirmed Gregorian annual dates are clearly labelled PENDING until announced.</p>
+            </div>
+            <a href="{% url 'safety:weather' %}" class="btn btn-outline-success btn-sm">Check Weather Before Visiting</a>
+        </div>
+
+        <form method="get" class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Search Event / Shrine</label>
+                    <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="e.g. Pooram, Theyyam, Onam...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">District</label>
+                    <select name="district" class="form-select form-select-sm">
+                        <option value="">All 14 Districts</option>
+                        {% for d in districts %}<option value="{{ d.slug }}" {% if filters.district == d.slug %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Month</label>
+                    <select name="month" class="form-select form-select-sm">
+                        <option value="">All Months</option>
+                        {% for m_val, m_label in month_choices %}<option value="{{ m_val }}" {% if filters.month == m_val %}selected{% endif %}>{{ m_label }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Category</label>
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="">All Categories</option>
+                        {% for val, label in category_choices %}<option value="{{ val }}" {% if filters.category == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-1">
+                    <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Search Events</button>
+                    <a href="{% url 'safety:festivals' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            {% for f in festivals %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-column">
+                    <div class="position-relative bg-light" style="height:155px;">
+                        <img src="{{ f.image_url }}" alt="{{ f.name }}" class="w-100 h-100 object-fit-cover">
+                        <span class="badge {% if f.verification_status == 'VERIFIED' and f.dates_confirmed %}bg-success{% else %}bg-warning text-dark{% endif %} position-absolute top-0 start-0 m-2">
+                            {% if f.dates_confirmed %}CONFIRMED{% else %}DATES PENDING{% endif %}
+                        </span>
+                    </div>
+                    <div class="p-3 flex-grow-1 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-success-subtle text-success">{{ f.category_label }}</span>
+                            <small class="text-muted">{{ f.district }}</small>
+                        </div>
+                        <h5 class="fw-bold mb-1" style="font-size:1.05rem;">{{ f.name }}</h5>
+                        <div class="small text-primary fw-semibold mb-1"><i class="bi bi-calendar-event me-1"></i>{{ f.date_display }}</div>
+                        <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ f.location_name }}</div>
+                        <p class="small text-secondary mb-3">{{ f.description|truncatechars:120 }}</p>
+                        <div class="mt-auto d-flex gap-2">
+                            <a href="{{ f.detail_url }}" class="btn btn-kerala-primary btn-sm flex-fill">Event Guide &amp; Stays</a>
+                            {% if f.official_url %}<a href="{{ f.official_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-up-right"></i></a>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12"><div class="alert alert-light border small">No verified or upcoming seasonal festivals matched your filter.</div></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'recommendations',
     'transport',
     'accommodations',
+    'safety',
 ]
 
 AUTHENTICATION_BACKENDS = [
@@ -163,3 +164,7 @@ GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '').strip()
 CHATBOT_RATE_LIMIT_PER_MIN = int(os.environ.get('CHATBOT_RATE_LIMIT_PER_MIN', '25'))
 RECOMMENDATION_CACHE_TTL_MINUTES = int(os.environ.get('RECOMMENDATION_CACHE_TTL_MINUTES', '15'))
+
+# Phase 6 Open-Meteo Weather & Emergency Assistance Configuration
+OPEN_METEO_BASE_URL = os.environ.get('OPEN_METEO_BASE_URL', 'https://api.open-meteo.com/v1/forecast').rstrip('/')
+WEATHER_CACHE_TTL_MINUTES = int(os.environ.get('WEATHER_CACHE_TTL_MINUTES', '30'))

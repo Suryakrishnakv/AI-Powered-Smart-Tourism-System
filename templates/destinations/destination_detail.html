@@ -525,6 +525,116 @@
                 });
                 </script>
 
+                <!-- Live Weather & Destination Safety Brief (Phase 6) -->
+                <div class="p-4 rounded-4 border bg-white shadow-sm mb-4" id="weatherSafetyCard">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-3">
+                        <div>
+                            <h5 class="font-heading fw-bold mb-0 text-dark">
+                                <i class="bi bi-cloud-sun-fill text-primary me-2"></i>Live Weather &amp; Travel Safety Brief
+                            </h5>
+                            <small class="text-muted">Open-Meteo weather forecast &amp; verified Kerala terrain/emergency intelligence for {{ destination.name }}</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{% url 'safety:destination_safety' destination.id %}" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-shield-exclamation me-1"></i>Full Safety Page
+                            </a>
+                            <a href="{% url 'safety:weather' %}?destination_id={{ destination.id }}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-thermometer-half me-1"></i>Hourly &amp; 7-Day Forecast
+                            </a>
+                        </div>
+                    </div>
+
+                    {% if safety_bundle.is_temporarily_closed %}
+                    <div class="alert alert-danger border-danger mb-3 small">
+                        <strong><i class="bi bi-x-octagon-fill me-1"></i>Temporary Closure Notice:</strong>
+                        {{ safety_bundle.closure_notice|default:"Temporary closure recorded in destination schedule. Check official Kerala authorities before travelling." }}
+                    </div>
+                    {% endif %}
+
+                    {% for alert in safety_bundle.active_alerts %}
+                    <div class="alert alert-warning border-warning mb-3 small">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <strong><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ alert.title }} ({{ alert.get_severity_display }})</strong>
+                            <span class="badge bg-secondary">{{ alert.verification_status }}</span>
+                        </div>
+                        <p class="mb-1 mt-1">{{ alert.description }}</p>
+                        <small class="text-muted d-block">
+                            Source: {{ alert.source_name }}
+                            {% if not alert.is_live_source_feed %}&bull; Advisory record (check live IMD/KSDMA feed for updates){% endif %}
+                        </small>
+                    </div>
+                    {% endfor %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold small text-uppercase text-muted">Current Forecast</span>
+                                    <span class="badge bg-info-subtle text-info">Open-Meteo</span>
+                                </div>
+                                {% if dest_weather.available %}
+                                    <div class="d-flex align-items-baseline gap-2 mb-1">
+                                        <span class="fs-3 fw-bold text-dark">{{ dest_weather.current_temp_c|floatformat:1 }}&deg;C</span>
+                                        <span class="text-muted small">{{ dest_weather.weather_label }}</span>
+                                    </div>
+                                    <div class="small text-muted mb-2">
+                                        Feels like: <strong>{{ dest_weather.apparent_temp_c|default:"N/A" }}&deg;C</strong> &bull;
+                                        Rain Prob: <strong>{{ dest_weather.precipitation_prob_pct|default:"0" }}%</strong> &bull;
+                                        Humidity: <strong>{{ dest_weather.humidity_pct|default:"N/A" }}%</strong> &bull;
+                                        Wind: <strong>{{ dest_weather.wind_speed_kmh|default:"N/A" }} km/h</strong>
+                                    </div>
+                                    {% if dest_weather.is_stale %}
+                                    <div class="text-warning small fw-semibold mb-1"><i class="bi bi-clock-history me-1"></i>{{ dest_weather.stale_notice }}</div>
+                                    {% endif %}
+                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                        Issued: {{ dest_weather.issued_at|default:"N/A"|slice:":16" }} &bull; Updated: {{ dest_weather.last_updated_at|default:"N/A"|slice:":16" }}<br>
+                                        {{ dest_weather.disclaimer }}
+                                    </div>
+                                {% else %}
+                                    <p class="small text-muted mb-0">{{ dest_weather.message|default:"Weather information currently unavailable." }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold small text-uppercase text-muted">Nearest Emergency Services</span>
+                                    <a href="{% url 'safety:sos' %}" class="badge bg-danger text-decoration-none">SOS &bull; 112</a>
+                                </div>
+                                {% if safety_bundle.nearest_emergency %}
+                                    <ul class="list-unstyled small mb-1">
+                                        {% for svc in safety_bundle.nearest_emergency|slice:":3" %}
+                                        <li class="mb-1 d-flex justify-content-between gap-2">
+                                            <span class="text-truncate">{{ svc.organization_name }}</span>
+                                            <strong class="text-danger text-nowrap">{{ svc.phone_number }}</strong>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                    <div class="text-muted" style="font-size: 0.75rem;">Statutory India Emergency: <strong>112</strong> &bull; Ambulance: <strong>108</strong></div>
+                                {% else %}
+                                    <div class="small text-muted">National Emergency: <strong class="text-danger">112</strong> &bull; Police: <strong>100</strong> &bull; Ambulance: <strong>108</strong></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if safety_bundle.notices %}
+                    <div class="p-3 rounded-3 bg-light border">
+                        <div class="fw-bold small text-uppercase text-muted mb-2">Verified Terrain &amp; Travel Safety Guidance</div>
+                        <ul class="list-unstyled small mb-0">
+                            {% for n in safety_bundle.notices|slice:":3" %}
+                            <li class="mb-1">
+                                <i class="bi bi-check-circle-fill text-success me-1"></i>
+                                <strong>{{ n.title }}:</strong> {{ n.safety_instructions|truncatechars:180 }}
+                                <span class="text-muted">({{ n.source_name }})</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+
                 <!-- Verified Data Source Provenance Card -->
                 <div class="p-4 rounded-4 border bg-white shadow-sm mb-4">
                     <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">

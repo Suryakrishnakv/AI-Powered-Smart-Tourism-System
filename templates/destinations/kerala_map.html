@@ -655,7 +655,7 @@
                     <i class="bi bi-layers text-success"></i>
                     <span class="d-none d-md-inline">Layers</span>
                 </button>
-                <div class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-2" aria-labelledby="mapOverlaysDropdown" style="min-width: 235px;">
+                <div class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-2" aria-labelledby="mapOverlaysDropdown" style="min-width: 245px; max-height: 75vh; overflow-y: auto;">
                     <div class="small fw-bold text-muted px-2 pb-1 mb-1 border-bottom">Map Overlays</div>
                     <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
                         <input class="form-check-input m-0" type="checkbox" id="toggleBoundariesCheck" checked>
@@ -718,6 +718,44 @@
                                 <span><i class="bi bi-compass-fill text-warning me-1"></i>Campsites</span>
                             </label>
                         </div>
+                    </div>
+                    <div class="border-top mt-2 pt-2">
+                        <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                            <input class="form-check-input m-0" type="checkbox" id="toggleEmergencyOverlayCheck">
+                            <span class="fw-semibold text-danger">Emergency Services</span>
+                        </label>
+                        <div class="ps-2">
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 emerg-type-check" type="checkbox" value="POLICE" checked>
+                                <span><i class="bi bi-shield-fill text-primary me-1"></i>Police &amp; Tourist Assistance</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 emerg-type-check" type="checkbox" value="HOSPITAL" checked>
+                                <span><i class="bi bi-hospital-fill text-danger me-1"></i>Hospitals &amp; Trauma Care</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 emerg-type-check" type="checkbox" value="FIRE_RESCUE" checked>
+                                <span><i class="bi bi-fire text-warning me-1"></i>Fire &amp; Rescue</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 emerg-type-check" type="checkbox" value="FOREST_WILDLIFE" checked>
+                                <span><i class="bi bi-tree-fill text-success me-1"></i>Forest &amp; Wildlife Posts</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 emerg-type-check" type="checkbox" value="COASTAL_MARINE" checked>
+                                <span><i class="bi bi-life-preserver text-info me-1"></i>Coastal &amp; Marine</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 emerg-type-check" type="checkbox" value="DISTRICT_CONTROL" checked>
+                                <span><i class="bi bi-telephone-fill text-dark me-1"></i>District EOC (1077)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="border-top mt-2 pt-2">
+                        <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                            <input class="form-check-input m-0" type="checkbox" id="toggleFestivalsOverlayCheck">
+                            <span class="fw-semibold text-warning"><i class="bi bi-calendar-event me-1"></i>Verified Festivals</span>
+                        </label>
                     </div>
                 </div>
             </div>
@@ -926,6 +964,9 @@
                         <a href="#" class="btn btn-outline-warning flex-fill btn-sm" id="drawerNearbyStaysLink" target="_blank">
                             <i class="bi bi-building me-1"></i>Nearby Stays
                         </a>
+                        <a href="#" class="btn btn-outline-danger flex-fill btn-sm" id="drawerSafetyLink" target="_blank">
+                            <i class="bi bi-cloud-sun me-1"></i>Weather &amp; Safety
+                        </a>
                     </div>
                 </div>
             </div>
@@ -968,6 +1009,8 @@
 {{ recommended_ids_json|json_script:"recommended-ids-data" }}
 {{ transport_hubs_json|json_script:"transport-hubs-data" }}
 {{ accommodations_json|json_script:"accommodations-map-data" }}
+{{ emergency_services_json|json_script:"emergency-services-map-data" }}
+{{ festivals_json|json_script:"festivals-map-data" }}
 {{ map_provider_config|json_script:"map-provider-config" }}
 {% endblock %}
 
@@ -1004,6 +1047,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const allTransportHubs = hubsDataElem ? JSON.parse(hubsDataElem.textContent) : [];
     const staysDataElem = document.getElementById('accommodations-map-data');
     const allAccommodations = staysDataElem ? JSON.parse(staysDataElem.textContent) : [];
+    const emergDataElem = document.getElementById('emergency-services-map-data');
+    const allEmergencyServices = emergDataElem ? JSON.parse(emergDataElem.textContent) : [];
+    const festDataElem = document.getElementById('festivals-map-data');
+    const allFestivals = festDataElem ? JSON.parse(festDataElem.textContent) : [];
     const providerConfig = JSON.parse(document.getElementById('map-provider-config').textContent);
 
     let visibleDestinations = [];
@@ -1014,6 +1061,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let nearbyPoiLayer = null;
     let transportHubsLayer = null;
     let accommodationsLayer = null;
+    let emergencyLayer = null;
+    let festivalsLayer = null;
     let selectedDestination = null;
     let districtsGeoJsonLayer = null;
     let activeGoogleMap = null;
@@ -1398,6 +1447,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('drawerHowToReachLink').href = `/transport/how-to-reach/${dest.id}/`;
         document.getElementById('drawerMultimodalLink').href = `/transport/journey-planner/?destination_id=${dest.id}`;
         document.getElementById('drawerNearbyStaysLink').href = `/stays/?destination_id=${dest.id}`;
+        document.getElementById('drawerSafetyLink').href = `/safety/destination/${dest.id}/`;
         document.getElementById('drawerExternalMapLink').href = `https://www.openstreetmap.org/?mlat=${dest.lat}&mlon=${dest.lng}#map=15/${dest.lat}/${dest.lng}`;
 
         // Save Favourite button state
@@ -2222,6 +2272,108 @@ document.addEventListener('DOMContentLoaded', function () {
             refreshAccommodationsMapLayer();
         });
     });
+
+    // Toggle Verified Kerala Emergency Services Overlay (Phase 6)
+    const EMERG_STYLE = {
+        POLICE: { color: '#1d4ed8', icon: 'bi-shield-fill' },
+        TOURIST_ASSISTANCE: { color: '#2563eb', icon: 'bi-person-badge-fill' },
+        HOSPITAL: { color: '#dc2626', icon: 'bi-hospital-fill' },
+        AMBULANCE: { color: '#b91c1c', icon: 'bi-truck' },
+        FIRE_RESCUE: { color: '#d97706', icon: 'bi-fire' },
+        FOREST_WILDLIFE: { color: '#15803d', icon: 'bi-tree-fill' },
+        COASTAL_MARINE: { color: '#0891b2', icon: 'bi-life-preserver' },
+        DISTRICT_CONTROL: { color: '#0f172a', icon: 'bi-telephone-fill' },
+    };
+
+    function refreshEmergencyMapLayer() {
+        const master = document.getElementById('toggleEmergencyOverlayCheck')?.checked;
+        if (!master) {
+            if (emergencyLayer) map.removeLayer(emergencyLayer);
+            return;
+        }
+        const enabledCats = new Set(Array.from(document.querySelectorAll('.emerg-type-check:checked')).map(c => c.value));
+        if (enabledCats.has('POLICE')) enabledCats.add('TOURIST_ASSISTANCE');
+        if (enabledCats.has('HOSPITAL')) enabledCats.add('AMBULANCE');
+
+        if (!emergencyLayer) {
+            emergencyLayer = L.layerGroup();
+        } else {
+            emergencyLayer.clearLayers();
+        }
+        allEmergencyServices.forEach(svc => {
+            if (svc.lat == null || svc.lng == null || !enabledCats.has(svc.category)) return;
+            const st = EMERG_STYLE[svc.category] || { color: '#dc2626', icon: 'bi-telephone-plus-fill' };
+            const icon = L.divIcon({
+                className: 'emergency-overlay-pin',
+                html: `<div style="background:${st.color};color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);font-size:0.75rem;"><i class="bi ${st.icon}"></i></div>`,
+                iconSize: [26, 26],
+                iconAnchor: [13, 13],
+            });
+            const m = L.marker([svc.lat, svc.lng], { icon }).bindPopup(`
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:225px;font-size:0.8rem;">
+                    <span class="badge mb-1" style="background:${st.color};">${svc.category_label}</span>
+                    <div class="fw-bold text-dark">${svc.organization_name}</div>
+                    <div class="text-muted">${svc.locality ? svc.locality + ', ' : ''}${svc.district}</div>
+                    <div class="text-muted small mt-1">${svc.address}</div>
+                    <div class="fw-bold text-danger my-1"><i class="bi bi-telephone-fill me-1"></i>${svc.phone_number}</div>
+                    <div class="text-muted" style="font-size:0.7rem;">Source: ${svc.source_name}<br>Verify capacity by phone in urgent emergencies.</div>
+                    <div class="d-flex gap-1 mt-2">
+                        <a href="tel:${svc.phone_number}" class="btn btn-danger btn-sm py-0 px-2" style="font-size:0.72rem;">Call</a>
+                        <a href="${svc.directions_url}" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size:0.72rem;" target="_blank" rel="noopener noreferrer">OSM Directions</a>
+                    </div>
+                </div>
+            `);
+            emergencyLayer.addLayer(m);
+        });
+        emergencyLayer.addTo(map);
+    }
+
+    document.getElementById('toggleEmergencyOverlayCheck')?.addEventListener('change', refreshEmergencyMapLayer);
+    document.querySelectorAll('.emerg-type-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+            const master = document.getElementById('toggleEmergencyOverlayCheck');
+            if (master && !master.checked) master.checked = true;
+            refreshEmergencyMapLayer();
+        });
+    });
+
+    // Toggle Verified Kerala Festivals Overlay (Phase 6 — confirmed VERIFIED dates only)
+    function refreshFestivalsMapLayer() {
+        const master = document.getElementById('toggleFestivalsOverlayCheck')?.checked;
+        if (!master) {
+            if (festivalsLayer) map.removeLayer(festivalsLayer);
+            return;
+        }
+        if (!festivalsLayer) {
+            festivalsLayer = L.layerGroup();
+        } else {
+            festivalsLayer.clearLayers();
+        }
+        allFestivals.forEach(ev => {
+            if (ev.lat == null || ev.lng == null) return;
+            const icon = L.divIcon({
+                className: 'festival-overlay-pin',
+                html: `<div style="background:#eab308;color:#0f172a;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-size:0.75rem;"><i class="bi bi-calendar-event-fill"></i></div>`,
+                iconSize: [26, 26],
+                iconAnchor: [13, 13],
+            });
+            const m = L.marker([ev.lat, ev.lng], { icon }).bindPopup(`
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:215px;font-size:0.8rem;">
+                    <span class="badge bg-warning text-dark mb-1">${ev.category_label}</span>
+                    <div class="fw-bold text-dark">${ev.name}</div>
+                    <div class="text-muted">${ev.location_name}, ${ev.district}</div>
+                    <div class="fw-semibold text-success my-1">${ev.date_display}</div>
+                    <div class="d-flex gap-1 mt-2">
+                        <a href="${ev.detail_url}" class="btn btn-warning btn-sm py-0 px-2" style="font-size:0.72rem;" target="_blank">Festival Details</a>
+                    </div>
+                </div>
+            `);
+            festivalsLayer.addLayer(m);
+        });
+        festivalsLayer.addTo(map);
+    }
+
+    document.getElementById('toggleFestivalsOverlayCheck')?.addEventListener('change', refreshFestivalsMapLayer);
 
     // Drawer: Save Favourite Button
     document.getElementById('drawerFavoriteBtn').addEventListener('click', async () => {

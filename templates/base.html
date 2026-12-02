@@ -214,6 +214,22 @@
                             {% endif %}
                         </ul>
                     </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if ns == 'safety' %}active{% endif %}" href="{% url 'safety:weather' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-shield-fill-check text-danger"></i><span>Safety</span>
+                        </a>
+                        <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-1">
+                            <li><a class="dropdown-item py-2" href="{% url 'safety:weather' %}"><i class="bi bi-cloud-sun me-2 text-primary"></i>Weather Forecast</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'safety:alerts' %}"><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Kerala Travel Alerts</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'safety:festivals' %}"><i class="bi bi-calendar-event me-2 text-success"></i>Explore Festivals</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'safety:emergency' %}"><i class="bi bi-telephone-plus me-2 text-danger"></i>Emergency Directory</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'safety:sos' %}"><i class="bi bi-exclamation-octagon me-2 text-danger"></i>SOS Assistance</a></li>
+                            {% if user.is_authenticated %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'safety:notifications' %}"><i class="bi bi-bell me-2 text-info"></i>Smart Notifications</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link {% if ns == 'recommendations' and url_name != 'chatbot' and url_name != 'admin_analytics' %}active{% endif %}" href="{% url 'recommendations:dashboard' %}">
                             <i class="bi bi-stars text-warning"></i><span>AI Picks</span>
@@ -234,6 +250,9 @@
                 </ul>
                 {% endwith %}
                 <div class="d-flex align-items-center gap-2 navbar-auth-actions ms-xl-3">
+                    <a href="{% url 'safety:sos' %}" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1 fw-semibold rounded-pill px-2.5" style="white-space: nowrap;" title="Emergency Contacts & SOS Assistance">
+                        <i class="bi bi-exclamation-octagon-fill"></i><span>SOS</span>
+                    </a>
                     {% if user.is_staff %}
                         <div class="dropdown">
                             <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-inline-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -243,6 +262,7 @@
                                 <li><a class="dropdown-item py-2" href="{% url 'destinations:admin_map_manager' %}"><i class="bi bi-map me-2 text-warning"></i>Admin Map Manager</a></li>
                                 <li><a class="dropdown-item py-2" href="{% url 'transport:admin_manager' %}"><i class="bi bi-bus-front me-2 text-primary"></i>Admin Transport Manager</a></li>
                                 <li><a class="dropdown-item py-2" href="{% url 'accommodations:admin_manager' %}"><i class="bi bi-building-check me-2 text-success"></i>Admin Stay Manager</a></li>
+                                <li><a class="dropdown-item py-2" href="{% url 'safety:admin_manager' %}"><i class="bi bi-shield-exclamation me-2 text-danger"></i>Admin Safety &amp; Festivals</a></li>
                                 <li><a class="dropdown-item py-2" href="{% url 'admin:destinations_destination_audit_report' %}"><i class="bi bi-clipboard-data me-2 text-success"></i>Data Audit Report</a></li>
                                 <li><a class="dropdown-item py-2" href="{% url 'recommendations:admin_analytics' %}"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>AI Analytics</a></li>
                                 <li><hr class="dropdown-divider"></li>
@@ -346,6 +366,9 @@
                         <li><a href="{% url 'transport:search' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Find Transport to Destination</a></li>
                         <li><a href="{% url 'transport:nearby_hubs' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Kerala Transport Hubs</a></li>
                         <li><a href="{% url 'accommodations:search' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Find Your Stay in Kerala</a></li>
+                        <li><a href="{% url 'safety:weather' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Live Weather &amp; Advisories</a></li>
+                        <li><a href="{% url 'safety:festivals' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Kerala Cultural Festivals</a></li>
+                        <li><a href="{% url 'safety:emergency' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Emergency Directory &amp; SOS</a></li>
                         <li><a href="{% url 'recommendations:dashboard' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>AI Travel Recommendations</a></li>
                         <li><a href="{% url 'core:about' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>About Kerala Smart Tour</a></li>
                     </ul>
