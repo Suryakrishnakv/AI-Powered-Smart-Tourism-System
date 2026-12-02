@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}My Favourite Stays | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Saved Hospitality Shortlist</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">My Favourite Stays</h1>
+                <p class="text-muted small mb-0">Private list of verified Kerala accommodations saved to your tourist account.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'accommodations:search' %}" class="btn btn-kerala-primary btn-sm">Explore More Stays</a>
+                <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary btn-sm">My Dashboard</a>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            {% for s in favourite_stays %}
+            <div class="col-md-6 col-lg-4" id="favCard-{{ s.id }}">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <span class="badge bg-success-subtle text-success">{{ s.category }}</span>
+                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 remove-fav-stay-btn" data-id="{{ s.id }}">Remove</button>
+                    </div>
+                    <h6 class="fw-bold mb-1"><a href="{{ s.detail_url }}" class="text-decoration-none text-dark">{{ s.name }}</a></h6>
+                    <div class="small text-muted mb-2">{{ s.locality }}, {{ s.district }}</div>
+                    <div class="small fw-semibold mb-3">{{ s.price_display }}</div>
+                    <div class="mt-auto d-flex gap-2">
+                        <a href="{{ s.detail_url }}" class="btn btn-outline-success btn-sm flex-fill">Open Details</a>
+                        {% if s.booking_url %}
+                        <a href="{{ s.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-kerala-primary btn-sm">Booking Portal</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-light border small">You have not saved any favourite accommodations yet. <a href="{% url 'accommodations:search' %}">Browse verified Kerala stays</a> to shortlist options.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+document.querySelectorAll('.remove-fav-stay-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const sid = btn.dataset.id;
+        const resp = await fetch("{% url 'accommodations:api_toggle_favourite' %}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ accommodation_id: sid }),
+        });
+        const data = await resp.json();
+        if (data.status === 'success' && !data.is_favourite) {
+            document.getElementById(`favCard-${sid}`)?.remove();
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Kerala Accommodation Map | Hotels, Resorts, Homestays, KTDC &amp; Houseboats{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container-fluid px-lg-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+                <h2 class="font-heading fw-bold mb-0">Kerala Verified Accommodation Map</h2>
+                <small class="text-muted">Showing {{ stays_count }} verified stays across all 14 districts (never plots rejected/unverified records).</small>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'accommodations:search' %}" class="btn btn-outline-success btn-sm">List &amp; Filter View</a>
+                <a href="{% url 'destinations:kerala_map' %}" class="btn btn-kerala-primary btn-sm">Full Destination + Transport + Stay Map</a>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <h6 class="fw-bold mb-2">Filter Stay Layers</h6>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">District</label>
+                        <select id="mapStayDistrict" class="form-select form-select-sm">
+                            <option value="">All 14 Districts</option>
+                            {% for d in districts %}<option value="{{ d.slug }}">{{ d.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Max Published Tariff (&#8377;)</label>
+                        <input type="number" id="mapStayMaxPrice" class="form-control form-control-sm" placeholder="Optional">
+                    </div>
+                    <label class="form-label small fw-semibold mt-1">Marker Categories</label>
+                    <div class="d-flex flex-column gap-1 small mb-3">
+                        {% for val, label in marker_groups %}
+                        <label class="form-check mb-0">
+                            <input type="checkbox" class="form-check-input stay-map-group" value="{{ val }}" checked> {{ label }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div id="mapStayVisibleCount" class="small text-muted fw-semibold border-top pt-2"></div>
+                </div>
+            </div>
+            <div class="col-lg-9">
+                <div id="staysLeafletMap" class="rounded-4 shadow-sm border" style="height: 620px; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+{{ stays_json|json_script:"stays-map-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const stays = JSON.parse(document.getElementById('stays-map-data').textContent || '[]');
+    const map = L.map('staysLeafletMap').setView([9.95, 76.55], 8);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const GROUP_STYLE = {
+        HOTEL: { color: '#1d4ed8', icon: 'bi-building' },
+        RESORT: { color: '#0ea5e9', icon: 'bi-sun-fill' },
+        HOMESTAY: { color: '#db2777', icon: 'bi-house-heart-fill' },
+        KTDC: { color: '#0b6e4f', icon: 'bi-award-fill' },
+        FOREST_ECO: { color: '#15803d', icon: 'bi-tree-fill' },
+        HOUSEBOAT: { color: '#0891b2', icon: 'bi-water' },
+        CAMPSITE: { color: '#d97706', icon: 'bi-compass-fill' },
+    };
+
+    const layerGroup = L.layerGroup().addTo(map);
+    const focusParam = new URLSearchParams(window.location.search).get('focus');
+    const markersById = {};
+
+    function renderStayMarkers() {
+        layerGroup.clearLayers();
+        const distSlug = document.getElementById('mapStayDistrict').value;
+        const maxPriceVal = parseFloat(document.getElementById('mapStayMaxPrice').value);
+        const activeGroups = new Set(Array.from(document.querySelectorAll('.stay-map-group:checked')).map(c => c.value));
+
+        let shown = 0;
+        stays.forEach(s => {
+            if (!activeGroups.has(s.map_marker_group)) return;
+            if (distSlug && s.district_slug !== distSlug) return;
+            if (!isNaN(maxPriceVal)) {
+                if (s.lowest_price === null || s.lowest_price > maxPriceVal) return;
+            }
+            shown++;
+            const st = GROUP_STYLE[s.map_marker_group] || { color: '#0b6e4f', icon: 'bi-building' };
+            const icon = L.divIcon({
+                className: 'stay-map-pin',
+                html: `<div style="background:${st.color};color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-size:0.8rem;"><i class="bi ${st.icon}"></i></div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14],
+            });
+            const portalBtn = s.booking_url ? `<a href="${s.booking_url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm py-0 px-2">Portal</a>` : '';
+            const m = L.marker([s.lat, s.lng], { icon }).bindPopup(`
+                <div style="min-width:220px;font-size:0.82rem;">
+                    <span class="badge mb-1" style="background:${st.color};">${s.category}</span>
+                    <div class="fw-bold">${s.name}</div>
+                    <div class="text-muted">${s.locality}, ${s.district}</div>
+                    <div class="my-1 fw-semibold">${s.price_display}</div>
+                    <div class="d-flex gap-1 mt-2">
+                        <a href="${s.detail_url}" class="btn btn-success btn-sm py-0 px-2">Details</a>
+                        <a href="${s.directions_url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm py-0 px-2">Directions</a>
+                        ${portalBtn}
+                    </div>
+                </div>
+            `);
+            layerGroup.addLayer(m);
+            markersById[String(s.id)] = m;
+        });
+        document.getElementById('mapStayVisibleCount').textContent = `Visible Verified Stays: ${shown}`;
+    }
+
+    document.getElementById('mapStayDistrict').addEventListener('change', renderStayMarkers);
+    document.getElementById('mapStayMaxPrice').addEventListener('input', renderStayMarkers);
+    document.querySelectorAll('.stay-map-group').forEach(cb => cb.addEventListener('change', renderStayMarkers));
+
+    renderStayMarkers();
+    if (focusParam && markersById[focusParam]) {
+        const m = markersById[focusParam];
+        map.setView(m.getLatLng(), 14);
+        m.openPopup();
+    }
+});
+</script>
+{% endblock %}

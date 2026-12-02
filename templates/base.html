@@ -198,6 +198,22 @@
                             <li><a class="dropdown-item py-2" href="{% url 'transport:expense_calculator' %}"><i class="bi bi-calculator me-2 text-success"></i>Expense Calculator</a></li>
                         </ul>
                     </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if ns == 'accommodations' %}active{% endif %}" href="{% url 'accommodations:search' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-building-fill text-success"></i><span>Stays</span>
+                        </a>
+                        <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-1">
+                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:search' %}"><i class="bi bi-search me-2 text-success"></i>Find Your Stay</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:list' %}"><i class="bi bi-grid me-2 text-primary"></i>14-District Stays</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:nearby' %}"><i class="bi bi-geo-alt me-2 text-danger"></i>Nearby Stays (GPS)</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:compare' %}"><i class="bi bi-layout-split me-2 text-warning"></i>Compare Stays</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:map' %}"><i class="bi bi-map me-2 text-info"></i>Accommodation Map</a></li>
+                            {% if user.is_authenticated %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:favourites' %}"><i class="bi bi-heart-fill me-2 text-danger"></i>My Favourite Stays</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link {% if ns == 'recommendations' and url_name != 'chatbot' and url_name != 'admin_analytics' %}active{% endif %}" href="{% url 'recommendations:dashboard' %}">
                             <i class="bi bi-stars text-warning"></i><span>AI Picks</span>
@@ -226,6 +242,7 @@
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
                                 <li><a class="dropdown-item py-2" href="{% url 'destinations:admin_map_manager' %}"><i class="bi bi-map me-2 text-warning"></i>Admin Map Manager</a></li>
                                 <li><a class="dropdown-item py-2" href="{% url 'transport:admin_manager' %}"><i class="bi bi-bus-front me-2 text-primary"></i>Admin Transport Manager</a></li>
+                                <li><a class="dropdown-item py-2" href="{% url 'accommodations:admin_manager' %}"><i class="bi bi-building-check me-2 text-success"></i>Admin Stay Manager</a></li>
                                 <li><a class="dropdown-item py-2" href="{% url 'admin:destinations_destination_audit_report' %}"><i class="bi bi-clipboard-data me-2 text-success"></i>Data Audit Report</a></li>
                                 <li><a class="dropdown-item py-2" href="{% url 'recommendations:admin_analytics' %}"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>AI Analytics</a></li>
                                 <li><hr class="dropdown-divider"></li>
@@ -328,6 +345,7 @@
                         <li><a href="{% url 'destinations:trips_dashboard' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Smart Trip Planner</a></li>
                         <li><a href="{% url 'transport:search' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Find Transport to Destination</a></li>
                         <li><a href="{% url 'transport:nearby_hubs' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Kerala Transport Hubs</a></li>
+                        <li><a href="{% url 'accommodations:search' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Find Your Stay in Kerala</a></li>
                         <li><a href="{% url 'recommendations:dashboard' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>AI Travel Recommendations</a></li>
                         <li><a href="{% url 'core:about' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>About Kerala Smart Tour</a></li>
                     </ul>

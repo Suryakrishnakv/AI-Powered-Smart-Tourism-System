@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ stay.name }} | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3 small">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'accommodations:search' %}">Find Stays</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'accommodations:search' %}?district={{ stay.district_slug }}">{{ stay.district }}</a></li>
+                <li class="breadcrumb-item active">{{ stay.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Left Main Column -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                    <div class="position-relative bg-light" style="height: 310px;">
+                        <img src="{{ stay.image_url }}" alt="{{ stay.name }}" class="w-100 h-100 object-fit-cover" onerror="this.onerror=null;this.src='{{ stay.fallback_image_url }}';">
+                        <span class="badge {{ acc.status_badge_class }} position-absolute top-0 start-0 m-3 px-3 py-2">{{ stay.verification_status }}</span>
+                        {% if not stay.has_verified_photo %}
+                        <span class="badge bg-dark bg-opacity-75 position-absolute bottom-0 start-0 m-3">Labelled Category Placeholder (No Official Photo Uploaded)</span>
+                        {% endif %}
+                    </div>
+                    <div class="p-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <span class="badge bg-success-subtle text-success mb-1">{{ stay.category }}</span>
+                                <h1 class="font-heading fw-bold mb-1" style="font-size:1.75rem;">{{ stay.name }}</h1>
+                                <p class="text-muted small mb-0"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ stay.full_address }} &bull; {{ stay.district }}</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" id="toggleStayFavBtn" class="btn {% if stay.is_favourite %}btn-danger{% else %}btn-outline-danger{% endif %} btn-sm">
+                                    <i class="bi {% if stay.is_favourite %}bi-heart-fill{% else %}bi-heart{% endif %} me-1"></i>
+                                    <span id="favStayTxt">{% if stay.is_favourite %}Saved{% else %}Save Stay{% endif %}</span>
+                                </button>
+                                <a href="{% url 'accommodations:compare' %}?ids={{ stay.id }}" class="btn btn-outline-primary btn-sm">Compare</a>
+                            </div>
+                        </div>
+                        <p class="mt-3 mb-3">{{ stay.description }}</p>
+
+                        <!-- Facilities & Accessibility Grid -->
+                        <div class="row g-2 small mb-3">
+                            <div class="col-sm-6 col-md-4"><div class="p-2 bg-light rounded border"><strong>A/C:</strong> {{ stay.has_ac|yesno:"Available,No / Check Room" }}</div></div>
+                            <div class="col-sm-6 col-md-4"><div class="p-2 bg-light rounded border"><strong>Attached Bath:</strong> {{ stay.has_attached_bathroom|yesno:"Available,Not available" }}</div></div>
+                            <div class="col-sm-6 col-md-4"><div class="p-2 bg-light rounded border"><strong>Food Facility:</strong> {{ stay.has_food_facility|yesno:"Available,Not available" }}</div></div>
+                            <div class="col-sm-6 col-md-4"><div class="p-2 bg-light rounded border"><strong>Parking:</strong> {{ stay.has_parking|yesno:"Available,Not available" }}</div></div>
+                            <div class="col-sm-6 col-md-4"><div class="p-2 bg-light rounded border"><strong>Check-in:</strong> {{ stay.check_in_time }}</div></div>
+                            <div class="col-sm-6 col-md-4"><div class="p-2 bg-light rounded border"><strong>Check-out:</strong> {{ stay.check_out_time }}</div></div>
+                        </div>
+                        <div class="small text-muted">
+                            <strong>Accessibility:</strong> {{ stay.accessibility_info }} &bull;
+                            <strong>Cancellation Policy:</strong> {{ stay.cancellation_policy }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Room Types & Transparent Pricing Table -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h4 class="font-heading fw-bold mb-1">Room Types &amp; Published Tariffs</h4>
+                    <p class="text-muted small mb-3">Prices are never invented. Where official dynamic tariffs are hosted externally, rates display as unavailable for direct verification.</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Room Type</th>
+                                    <th>Occupancy / Beds</th>
+                                    <th>Rooms Count</th>
+                                    <th>Published Price</th>
+                                    <th>Basis / Nature</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in stay.rooms %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ r.room_name }}</strong>
+                                        <div class="small text-muted">{{ r.room_category_label }} &bull; {{ r.has_ac|yesno:"A/C,Non-A/C" }}</div>
+                                    </td>
+                                    <td class="small">Max {{ r.max_occupancy }} pax &bull; {{ r.number_of_beds }} bed(s)</td>
+                                    <td class="small">{{ r.total_rooms_count|default:"Not available" }}</td>
+                                    <td class="fw-semibold">{% if r.published_price is not None %}&#8377;{{ r.published_price }}{% else %}<span class="text-muted">Not available</span>{% endif %}</td>
+                                    <td class="small"><span class="badge bg-light text-dark border">{{ r.price_basis }}</span><br><span class="text-muted">{{ r.price_nature }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-muted small">Room specifications not yet published locally.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Nearby Tourist Destinations -->
+                {% if nearby_destinations %}
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="font-heading fw-bold mb-3">Verified Destinations Near This Stay</h5>
+                    <div class="row g-2">
+                        {% for d in nearby_destinations %}
+                        <div class="col-md-6">
+                            <a href="{{ d.detail_url }}" class="p-2 rounded-3 bg-light border d-flex justify-content-between align-items-center text-decoration-none text-dark small">
+                                <span><strong>{{ d.name }}</strong> ({{ d.category }})</span>
+                                <span class="badge bg-primary-subtle text-primary">{{ d.distance_km }} km</span>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Booking Portal, Add-to-Trip & Provenance Column -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-2"><i class="bi bi-building-check text-success me-2"></i>Booking &amp; Availability</h5>
+                    <div class="alert alert-warning small mb-3">
+                        <i class="bi bi-info-circle me-1"></i>{{ stay.availability_notice }}
+                    </div>
+                    <ul class="list-unstyled small mb-3">
+                        <li class="mb-2"><strong>Provider:</strong> {{ stay.provider_name }}</li>
+                        <li class="mb-2"><strong>Contact:</strong> {{ stay.contact_number }}</li>
+                        <li class="mb-2"><strong>GPS:</strong> <span class="font-monospace">{{ stay.lat }}, {{ stay.lng }}</span></li>
+                    </ul>
+                    <div class="d-grid gap-2">
+                        {% if stay.booking_url %}
+                        <a href="{{ stay.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-kerala-primary btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Open Official Booking Portal
+                        </a>
+                        {% endif %}
+                        {% if stay.official_website and stay.official_website != stay.booking_url %}
+                        <a href="{{ stay.official_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm">
+                            Official Property Page
+                        </a>
+                        {% endif %}
+                        <a href="{{ stay.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-sign-turn-right me-1"></i>Get Directions (Map)
+                        </a>
+                    </div>
+                    <p class="text-muted mt-2 mb-0" style="font-size:0.73rem;">Visiting an external website does not confirm a reservation. We never collect payment card details.</p>
+                </div>
+
+                <!-- Add Stay to SavedTrip Form -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-2"><i class="bi bi-luggage text-primary me-2"></i>Add Stay to SavedTrip</h5>
+                    {% if user.is_authenticated and user_trips %}
+                    <form id="detailAddTripStayForm" class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Trip</label>
+                            <select id="detailTripId" class="form-select form-select-sm" required>
+                                {% for t in user_trips %}
+                                <option value="{{ t.id }}">{{ t.title }} ({{ t.number_of_travellers }} pax)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Room Type</label>
+                            <select id="detailRoomTypeId" class="form-select form-select-sm">
+                                <option value="">-- Select Later / Standard --</option>
+                                {% for r in stay.rooms %}
+                                <option value="{{ r.id }}">{{ r.room_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Check-in</label>
+                            <input type="date" id="detailCheckIn" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Check-out</label>
+                            <input type="date" id="detailCheckOut" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Rooms</label>
+                            <input type="number" id="detailRoomsCount" value="1" min="1" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Expected Cost (&#8377;)</label>
+                            <input type="number" id="detailEnteredCost" step="0.01" min="0" class="form-control form-control-sm" placeholder="Optional">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Cost Scope</label>
+                            <select id="detailPricingScope" class="form-select form-select-sm">
+                                {% for val, label in cost_scopes %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-semibold">Attach Stay to Trip Budget</button>
+                            <div id="detailTripStayMsg" class="small mt-2 d-none"></div>
+                        </div>
+                    </form>
+                    {% elif user.is_authenticated %}
+                    <p class="small text-muted mb-2">You have no saved trips yet.</p>
+                    <a href="{% url 'destinations:trip_planner_form' %}" class="btn btn-outline-success btn-sm w-100">Create a SavedTrip First</a>
+                    {% else %}
+                    <p class="small text-muted mb-2">Sign in to attach accommodations to your SavedTrips or save favourites.</p>
+                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-success btn-sm w-100">Login to Plan Stay</a>
+                    {% endif %}
+                </div>
+
+                <!-- Verification Record -->
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h6 class="fw-bold mb-2">Verification Record</h6>
+                    <div class="small text-muted">
+                        <div><strong>Source:</strong> {{ stay.source_name }}</div>
+                        <div><strong>Status:</strong> {{ stay.verification_status }}</div>
+                        <div><strong>Last Verified:</strong> {{ stay.last_verified_date|default:"Not available" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.getElementById('toggleStayFavBtn')?.addEventListener('click', async function() {
+    const resp = await fetch("{% url 'accommodations:api_toggle_favourite' %}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify({ accommodation_id: {{ stay.id }} }),
+    });
+    if (resp.status === 401) {
+        window.location.href = "{% url 'accounts:login' %}?next={{ request.path }}";
+        return;
+    }
+    const data = await resp.json();
+    if (data.status === 'success') {
+        this.classList.toggle('btn-danger', data.is_favourite);
+        this.classList.toggle('btn-outline-danger', !data.is_favourite);
+        this.querySelector('i').className = data.is_favourite ? 'bi bi-heart-fill me-1' : 'bi bi-heart me-1';
+        document.getElementById('favStayTxt').textContent = data.is_favourite ? 'Saved' : 'Save Stay';
+    }
+});
+
+document.getElementById('detailAddTripStayForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const tid = document.getElementById('detailTripId').value;
+    const payload = {
+        accommodation_id: {{ stay.id }},
+        room_type_id: document.getElementById('detailRoomTypeId').value,
+        check_in_date: document.getElementById('detailCheckIn').value,
+        check_out_date: document.getElementById('detailCheckOut').value,
+        rooms_count: document.getElementById('detailRoomsCount').value,
+        entered_cost: document.getElementById('detailEnteredCost').value,
+        pricing_scope: document.getElementById('detailPricingScope').value,
+    };
+    const resp = await fetch(`/stays/api/trip/${tid}/stays/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify(payload),
+    });
+    const res = await resp.json();
+    const box = document.getElementById('detailTripStayMsg');
+    box.classList.remove('d-none');
+    if (res.status === 'success') {
+        box.className = 'small mt-2 text-success fw-semibold';
+        box.innerHTML = `Saved to Trip! Updated stay total: &#8377;${res.trip_accommodation_cost}. <a href="/destinations/trips/${tid}/">Open Trip</a>`;
+    } else {
+        box.className = 'small mt-2 text-danger';
+        box.textContent = res.message || 'Could not add stay.';
+    }
+});
+</script>
+{% endblock %}

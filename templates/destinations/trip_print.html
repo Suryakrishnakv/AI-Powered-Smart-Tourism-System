@@ -82,6 +82,18 @@
             </div>
         </div>
         {% endif %}
+        {% if expenses.stay_summary and expenses.stay_summary.stays %}
+        <div class="col-12">
+            <div class="card p-3">
+                <h6 class="fw-bold">Planned Accommodations (Verified Stays)</h6>
+                <ul class="small mb-0">
+                    {% for st in expenses.stay_summary.stays %}
+                    <li>{{ st.accommodation_name }} ({{ st.category }}, {{ st.district }}): {{ st.rooms_count }}R &times; {{ st.nights_count }}N — {% if st.total_stay_cost is not None %}₹{{ st.total_stay_cost }} ({{ st.pricing_scope_label }}){% else %}Not entered{% endif %}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
         <div class="col-md-7">
             <div class="card p-3 h-100">
                 <h6 class="fw-bold">Permit & Entry Fee Checklist</h6>

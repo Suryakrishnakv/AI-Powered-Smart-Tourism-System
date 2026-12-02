@@ -182,6 +182,38 @@ def generate_trip_pdf_bytes(trip, expenses):
         elements.append(st)
         elements.append(Spacer(1, 3 * mm))
 
+    # Verified Accommodation Plan (Phase 5)
+    stay_summary = expenses.get('stay_summary')
+    if stay_summary and stay_summary.get('stays'):
+        elements.append(Paragraph('Planned Accommodations (Verified Stays)', h2_style))
+        stay_rows = [['Property', 'Category / District', 'Stay Window', 'Rooms x Nights', 'Stay Cost']]
+        for st_row in stay_summary['stays']:
+            win = (
+                f"{st_row['check_in_date']} to {st_row['check_out_date']}"
+                if st_row.get('check_in_date') and st_row.get('check_out_date')
+                else f"Day {st_row['start_day_number']} - Day {st_row['end_day_number']}"
+            )
+            cost_str = _inr(st_row['total_stay_cost']) if st_row.get('total_stay_cost') is not None else 'Not entered'
+            stay_rows.append([
+                Paragraph(_safe(st_row['accommodation_name']), body_style),
+                _safe(f"{st_row['category']} ({st_row['district']})"),
+                _safe(win),
+                f"{st_row['rooms_count']}R x {st_row['nights_count']}N",
+                cost_str,
+            ])
+        ac_tbl = Table(stay_rows, colWidths=[52 * mm, 42 * mm, 36 * mm, 24 * mm, 23 * mm])
+        ac_tbl.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0b6e4f')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#cbd5e1')),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('PADDING', (0, 0), (-1, -1), 4),
+        ]))
+        elements.append(ac_tbl)
+        elements.append(Spacer(1, 3 * mm))
+
     # Expense Summary
     elements.append(Paragraph('Trip Expense Summary (Transparent Estimates)', h2_style))
     exp_rows = [

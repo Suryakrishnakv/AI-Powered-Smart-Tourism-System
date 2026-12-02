@@ -455,6 +455,76 @@
                 </script>
                 {% endif %}
 
+                <!-- Places to Stay Near This Destination (Phase 5 Smart Accommodations) -->
+                <div class="p-4 bg-white rounded-4 border shadow-sm mb-4" id="nearbyStaysCard">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-3">
+                        <div>
+                            <h5 class="font-heading fw-bold mb-0 text-dark">
+                                <i class="bi bi-building-fill text-success me-2"></i>Places to Stay Near This Destination
+                            </h5>
+                            <small class="text-muted">Verified Kerala hotels, KTDC resorts, homestays &amp; eco-lodges near {{ destination.name }}</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if nearby_stays %}
+                            <button type="button" id="loadStayRoadMetricsBtn" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-sign-turn-right me-1"></i>Load Road Distances
+                            </button>
+                            {% endif %}
+                            <a href="{% url 'accommodations:search' %}?destination_id={{ destination.id }}" class="btn btn-kerala-primary btn-sm">Find All Stays</a>
+                        </div>
+                    </div>
+                    {% if nearby_stays %}
+                    <div class="row g-3">
+                        {% for s in nearby_stays %}
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light border h-100 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                    <span class="badge bg-success-subtle text-success">{{ s.category }}</span>
+                                    <span class="badge bg-primary-subtle text-primary">{{ s.straight_line_km }} km</span>
+                                </div>
+                                <h6 class="fw-bold mb-1"><a href="{{ s.detail_url }}" class="text-decoration-none text-dark">{{ s.name }}</a></h6>
+                                <div class="small text-muted mb-1 dest-stay-dist" data-stay-id="{{ s.id }}">Straight-line: <strong>{{ s.straight_line_km }} km</strong></div>
+                                <div class="small text-muted mb-1">Rooms: {{ s.rooms|length }} verified type(s) &bull; Tariff: <strong>{{ s.price_display }}</strong></div>
+                                <div class="small text-muted mb-2">Contact: {{ s.contact_number }}</div>
+                                <div class="mt-auto d-flex gap-1 pt-2 border-top">
+                                    <a href="{{ s.detail_url }}" class="btn btn-outline-success btn-sm py-0 px-2">Details</a>
+                                    <a href="{{ s.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm py-0 px-2">Directions</a>
+                                    {% if s.booking_url %}
+                                    <a href="{{ s.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm py-0 px-2">Booking Link</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="small text-muted mb-0">No verified properties recorded within 50 km straight-line radius yet. <a href="{% url 'accommodations:search' %}?district={{ destination.district.slug }}">Browse all verified stays in {{ destination.district.name }}</a>.</p>
+                    {% endif %}
+                </div>
+                <script>
+                document.getElementById('loadStayRoadMetricsBtn')?.addEventListener('click', async function() {
+                    const btn = this;
+                    btn.disabled = true;
+                    btn.textContent = 'Calculating OSRM...';
+                    try {
+                        const res = await fetch("{% url 'accommodations:api_nearby' %}?destination_id={{ destination.id }}&road=1");
+                        const data = await res.json();
+                        if (data.status === 'success' && data.stays) {
+                            data.stays.forEach(s => {
+                                const el = document.querySelector(`.dest-stay-dist[data-stay-id="${s.id}"]`);
+                                if (el) {
+                                    const rPart = s.road_distance_km != null
+                                        ? ` &bull; Road: <strong class="text-success">${s.road_distance_km} km</strong> (~${s.road_duration_min} min)`
+                                        : ' &bull; Road distance unavailable';
+                                    el.innerHTML = `Straight-line: <strong>${s.straight_line_km} km</strong>${rPart}`;
+                                }
+                            });
+                            btn.textContent = 'Road Distances Loaded';
+                        } else { btn.disabled = false; btn.textContent = 'Retry'; }
+                    } catch (e) { btn.disabled = false; btn.textContent = 'Retry'; }
+                });
+                </script>
+
                 <!-- Verified Data Source Provenance Card -->
                 <div class="p-4 rounded-4 border bg-white shadow-sm mb-4">
                     <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">

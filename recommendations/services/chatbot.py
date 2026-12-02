@@ -223,6 +223,71 @@ class TourismChatbotService:
                     'is_grounded': True,
                 }
 
+        # 4b. Verified Accommodation / Stay Lookup ("hotels in Munnar", "KTDC", "homestays", "houseboats")
+        if any(kw in q_lower for kw in ('stay in', 'stays in', 'hotel', 'hotels', 'resort', 'resorts', 'homestay', 'homestays', 'houseboat', 'houseboats', 'ktdc', 'accommodation', 'where to stay', 'eco-lodge', 'eco lodge')):
+            from accommodations.services.recommender import AccommodationRecommendationService
+            dist_match = _match_district(q_lower)
+            loc_q = ''
+            for city in KERALA_CITY_COORDS:
+                if city in q_lower:
+                    loc_q = city
+                    break
+            cat_slug = ''
+            if 'homestay' in q_lower:
+                cat_slug = 'homestays'
+            elif 'houseboat' in q_lower:
+                cat_slug = 'houseboats'
+            elif 'ktdc' in q_lower:
+                cat_slug = 'ktdc-properties'
+            elif 'forest' in q_lower or 'eco' in q_lower:
+                cat_slug = 'forest-and-eco-tourism-accommodation'
+
+            stays_rec = AccommodationRecommendationService.recommend(
+                user=user,
+                location_query=loc_q or (dist_match.name if dist_match else ''),
+                district_slug=dist_match.slug if dist_match else '',
+                preferred_categories=[cat_slug] if cat_slug else None,
+                limit=5,
+            )
+            stays = stays_rec.get('recommendations') or []
+            if stays:
+                if cat_slug:
+                    filtered_cat = [s for s in stays if s['category_slug'] == cat_slug or (cat_slug == 'ktdc-properties' and 'KTDC' in s['provider_name'])]
+                    if filtered_cat:
+                        stays = filtered_cat
+                lines = [
+                    f"- {s['name']} ({s['category']}, {s['district']}) | Tariff: {s['price_display']}"
+                    for s in stays[:5]
+                ]
+                msg = (
+                    "Verified Kerala Stays matching your query:\n"
+                    + "\n".join(lines)
+                    + "\nNote: Confirm live room availability and current tariff on the official booking portal."
+                )
+                reply_text, prov = format_with_optional_llm(raw_q, msg)
+                return {
+                    'reply': reply_text,
+                    'cards': [
+                        {
+                            'id': s['id'],
+                            'name': s['name'],
+                            'district': s['district'],
+                            'category': s['category'],
+                            'description': s['price_display'],
+                            'distance_km': s['straight_line_km'],
+                            'detail_url': s['detail_url'],
+                            'map_url': '/stays/map/',
+                            'opening_hours': s['check_in_time'],
+                            'entry_fee': s['price_display'],
+                        }
+                        for s in stays[:4]
+                    ],
+                    'retrieved_ids': [],
+                    'needs_gps': False,
+                    'provider_used': prov,
+                    'is_grounded': True,
+                }
+
         # 5. Budget / Multi-Day Trip Planning Query
         budget_amt = _extract_budget_inr(raw_q)
         days_num = _extract_days(raw_q)

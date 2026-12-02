@@ -150,11 +150,14 @@ def recommendations_dashboard_view(request):
         ('Hidden Gems of Kerala', data['sections']['hidden_gems'], 'bi-gem text-warning-emphasis'),
         ('Explore Other Districts', data['sections']['other_districts'], 'bi-compass-fill text-secondary'),
     ]
+    from accommodations.services.recommender import AccommodationRecommendationService
+    stay_reco = AccommodationRecommendationService.recommend(user=request.user, limit=4)
     return render(request, 'recommendations/dashboard.html', {
         'pref': pref,
         'reco': data,
         'sections_meta': sections_meta,
         'include_pending': include_pending,
+        'recommended_stays': stay_reco.get('recommendations', []),
     })
 
 

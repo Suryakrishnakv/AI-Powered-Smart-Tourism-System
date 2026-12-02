@@ -269,6 +269,12 @@ def destination_detail_view(request, district_slug, slug):
     from transport.services.connectivity import get_destination_connectivity
     connectivity = get_destination_connectivity(destination, include_road=False)
 
+    # Phase 5: Nearby Verified Accommodations ("Places to Stay Near This Destination")
+    from accommodations.services.search import find_nearby_accommodations
+    nearby_stays = find_nearby_accommodations(
+        float(destination.latitude), float(destination.longitude), limit=4, max_km=50.0, include_road=False
+    )
+
     return render(request, 'destinations/destination_detail.html', {
         'destination': destination,
         'gallery_images': gallery_images,
@@ -277,6 +283,7 @@ def destination_detail_view(request, district_slug, slug):
         'average_rating': destination.average_rating,
         'reviews_count': destination.approved_reviews_count,
         'connectivity': connectivity,
+        'nearby_stays': nearby_stays,
     })
 
 
@@ -355,7 +362,13 @@ def kerala_interactive_map_view(request):
             }
             for h in hubs_cache
         ]),
+        'accommodations_json': json.dumps(_get_verified_map_stays()),
     })
+
+
+def _get_verified_map_stays():
+    from accommodations.services.search import serialize_accommodation, verified_accommodations_queryset
+    return [serialize_accommodation(a) for a in verified_accommodations_queryset()]
 
 
 @require_GET

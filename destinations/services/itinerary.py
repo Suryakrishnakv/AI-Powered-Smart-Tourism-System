@@ -258,7 +258,15 @@ def calculate_trip_expenses(trip):
     entry_cost = (summary['confirmed_entry_total'] + summary['estimated_entry_total']).quantize(Decimal('0.01'))
     permit_cost = summary['permit_charges_known']
     other_cost = summary['activity_charges_known']
-    accommodation_cost = Decimal(str(trip.estimated_accommodation_cost or 0)).quantize(Decimal('0.01'))
+
+    stay_summary = None
+    if trip.accommodation_stays.exists():
+        from accommodations.services.pricing import calculate_trip_accommodation_summary
+        stay_summary = calculate_trip_accommodation_summary(trip)
+        accommodation_cost = stay_summary['total_accommodation_cost']
+        trip.estimated_accommodation_cost = accommodation_cost
+    else:
+        accommodation_cost = Decimal(str(trip.estimated_accommodation_cost or 0)).quantize(Decimal('0.01'))
 
     trip.estimated_transport_cost = transport_cost
     trip.estimated_entry_cost = entry_cost
@@ -266,7 +274,7 @@ def calculate_trip_expenses(trip):
     trip.estimated_other_cost = other_cost
     trip.save(update_fields=[
         'estimated_transport_cost', 'estimated_entry_cost',
-        'estimated_permit_cost', 'estimated_other_cost', 'updated_at',
+        'estimated_permit_cost', 'estimated_other_cost', 'estimated_accommodation_cost', 'updated_at',
     ])
 
     total_cost = (transport_cost + entry_cost + permit_cost + accommodation_cost + other_cost).quantize(Decimal('0.01'))
@@ -284,6 +292,10 @@ def calculate_trip_expenses(trip):
             else (transport_cost / travellers).quantize(Decimal('0.01'))
         ),
         'segment_summary': segment_summary,
+        'stay_summary': stay_summary,
+        'accommodation_per_night': stay_summary['cost_per_night'] if stay_summary else Decimal('0.00'),
+        'accommodation_total_nights': stay_summary['total_nights'] if stay_summary else trip.duration_days,
+        'accommodation_per_traveller': stay_summary['cost_per_traveller'] if stay_summary else (accommodation_cost / travellers).quantize(Decimal('0.01')),
         'transport_note': transport_note,
         'entry_cost': entry_cost,
         'permit_cost': permit_cost,

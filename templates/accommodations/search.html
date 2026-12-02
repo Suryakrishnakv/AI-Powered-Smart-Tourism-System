@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Your Stay in Kerala | Verified Hotels, KTDC, Homestays &amp; Eco-Lodges{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Verified Kerala Hospitality</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Find Your Stay in Kerala</h1>
+                <p class="text-muted small mb-0">Discover verified KTDC resorts, accredited homestays, houseboats, eco-lodges, and hotels across all 14 districts.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'accommodations:compare' %}" id="compareBarBtn" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-layout-split me-1"></i>Compare (<span id="compareCount">0</span>/4)
+                </a>
+                <a href="{% url 'accommodations:map' %}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-map me-1"></i>Stay Map
+                </a>
+                <a href="{% url 'accommodations:nearby' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-geo-alt me-1"></i>Nearby Finder
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'accommodations:favourites' %}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-heart me-1"></i>My Favourites
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Comprehensive Stay Filter Form -->
+        <form method="get" class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Search Property / Keyword</label>
+                    <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="e.g. KTDC, Munnar, Houseboat, Gavi...">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">District (14 Districts)</label>
+                    <select name="district" class="form-select form-select-sm">
+                        <option value="">All Kerala Districts</option>
+                        {% for d in districts %}
+                        <option value="{{ d.slug }}" {% if filters.district == d.slug %}selected{% endif %}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Near Tourist Destination</label>
+                    <select name="destination_id" class="form-select form-select-sm">
+                        <option value="">-- Any Destination --</option>
+                        {% for dest in destinations %}
+                        <option value="{{ dest.id }}" {% if filters.destination_id == dest.id|stringformat:'s' %}selected{% endif %}>{{ dest.name }} ({{ dest.district.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Stay Category (All 14)</label>
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="">All Stay Categories</option>
+                        {% for c in categories %}
+                        <option value="{{ c.slug }}" {% if filters.category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Starting / Nearby Location</label>
+                    <input type="text" name="location" value="{{ filters.location }}" class="form-control form-control-sm" placeholder="e.g. Munnar, Kovalam, Kochi">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Check-in</label>
+                    <input type="date" name="check_in" value="{{ filters.check_in }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Check-out</label>
+                    <input type="date" name="check_out" value="{{ filters.check_out }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Sort Results</label>
+                    <select name="sort" class="form-select form-select-sm">
+                        <option value="distance" {% if filters.sort == 'distance' %}selected{% endif %}>Distance / District</option>
+                        <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Name (A-Z)</option>
+                        <option value="price_low" {% if filters.sort == 'price_low' %}selected{% endif %}>Verified Price (Low-High)</option>
+                        <option value="price_high" {% if filters.sort == 'price_high' %}selected{% endif %}>Verified Price (High-Low)</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold">Adults</label>
+                    <input type="number" name="adults" min="1" max="20" value="{{ filters.adults }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold">Children</label>
+                    <input type="number" name="children" min="0" max="15" value="{{ filters.children }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold">Rooms</label>
+                    <input type="number" name="rooms" min="1" max="10" value="{{ filters.rooms }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold">Min Tariff (&#8377;)</label>
+                    <input type="number" name="min_budget" min="0" value="{{ filters.min_budget }}" class="form-control form-control-sm" placeholder="Optional">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold">Max Tariff (&#8377;)</label>
+                    <input type="number" name="max_budget" min="0" value="{{ filters.max_budget }}" class="form-control form-control-sm" placeholder="Published only">
+                </div>
+                <div class="col-6 col-md-2 d-flex align-items-end gap-1">
+                    <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Search Stays</button>
+                    <a href="{% url 'accommodations:search' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+
+                <div class="col-12 d-flex flex-wrap gap-3 pt-1 border-top small">
+                    <label class="form-check form-check-inline mb-0">
+                        <input class="form-check-input" type="checkbox" name="family_friendly" value="1" {% if filters.family_friendly %}checked{% endif %}> Family-Friendly
+                    </label>
+                    <label class="form-check form-check-inline mb-0">
+                        <input class="form-check-input" type="checkbox" name="accessible" value="1" {% if filters.accessible %}checked{% endif %}> Wheelchair Accessible
+                    </label>
+                    <label class="form-check form-check-inline mb-0">
+                        <input class="form-check-input" type="checkbox" name="ac" value="1" {% if filters.ac %}checked{% endif %}> Air Conditioning (A/C)
+                    </label>
+                    {% for f in facilities %}
+                    <label class="form-check form-check-inline mb-0">
+                        <input class="form-check-input" type="checkbox" name="facility" value="{{ f.slug }}" {% if f.slug in filters.facility_slugs %}checked{% endif %}> {{ f.name }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </form>
+
+        <!-- AI Stay Recommendations Strip -->
+        {% if ai_recommendations %}
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-0"><i class="bi bi-stars text-warning me-2"></i>Recommended Stays for Your Travel Profile</h5>
+                    <small class="text-muted">Ranked using destination proximity, travel style, accessibility, and verified hospitality metadata.</small>
+                </div>
+                <span class="badge bg-success-subtle text-success">Verified DB Engine</span>
+            </div>
+            <div class="row g-3">
+                {% for rec in ai_recommendations %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="p-3 rounded-3 bg-light border h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-1 mb-1">
+                            <span class="badge bg-success-subtle text-success">{{ rec.category }}</span>
+                            <span class="badge bg-dark-subtle text-dark">{{ rec.district }}</span>
+                        </div>
+                        <h6 class="fw-bold small mb-1"><a href="{{ rec.detail_url }}" class="text-decoration-none text-dark">{{ rec.name }}</a></h6>
+                        <p class="small text-muted mb-2" style="font-size:0.78rem;">{{ rec.recommendation_reasons.0 }}</p>
+                        <div class="mt-auto small fw-semibold text-primary">{{ rec.price_display }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Notice on Live Availability & Tariff Honesty -->
+        <div class="alert alert-light border small d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <span><i class="bi bi-shield-check text-success me-1"></i>Showing <strong>{{ total_count }}</strong> verified Kerala properties{% if reference.label %} near <strong>{{ reference.label }}</strong>{% endif %}.</span>
+            <span class="text-muted">{{ live_avail_msg }}</span>
+        </div>
+
+        <!-- Accommodation Result Cards -->
+        <div class="row g-4">
+            {% for stay in page_obj %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-column">
+                    <div class="position-relative bg-light" style="height:175px;">
+                        <img src="{{ stay.image_url }}" alt="{{ stay.name }}" class="w-100 h-100 object-fit-cover" onerror="this.onerror=null;this.src='{{ stay.fallback_image_url }}';">
+                        <span class="badge bg-success position-absolute top-0 start-0 m-2">{{ stay.verification_status }}</span>
+                        {% if not stay.has_verified_photo %}
+                        <span class="badge bg-dark bg-opacity-75 position-absolute bottom-0 start-0 m-2" style="font-size:0.7rem;">Official Category Placeholder</span>
+                        {% endif %}
+                        {% if stay.straight_line_km is not None %}
+                        <span class="badge bg-primary position-absolute top-0 end-0 m-2">{{ stay.straight_line_km }} km</span>
+                        {% endif %}
+                    </div>
+                    <div class="p-3 flex-grow-1 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-success-subtle text-success">{{ stay.category }}</span>
+                            <small class="text-muted">{{ stay.district }}</small>
+                        </div>
+                        <h5 class="fw-bold mb-1" style="font-size:1.02rem;">{{ stay.name }}</h5>
+                        <div class="small text-muted mb-2"><i class="bi bi-geo-alt text-danger me-1"></i>{{ stay.locality }}</div>
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            {% for f in stay.facilities|slice:":4" %}
+                            <span class="badge bg-light text-secondary border" style="font-size:0.7rem;"><i class="bi {{ f.icon }} me-1"></i>{{ f.name }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="p-2 rounded-3 bg-light border small mb-3">
+                            <div class="text-muted" style="font-size:0.74rem;">Published Tariff:</div>
+                            <div class="fw-semibold text-dark">{{ stay.price_display }}</div>
+                        </div>
+
+                        <div class="mt-auto d-flex flex-column gap-2">
+                            <div class="d-flex gap-2">
+                                <a href="{{ stay.detail_url }}" class="btn btn-kerala-primary btn-sm flex-fill">View Details</a>
+                                <a href="{% url 'accommodations:map' %}?focus={{ stay.id }}" class="btn btn-outline-secondary btn-sm" title="View on Map"><i class="bi bi-map"></i></a>
+                                {% if stay.booking_url %}
+                                <a href="{{ stay.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm" title="Official Booking Link"><i class="bi bi-box-arrow-up-right"></i></a>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-1 border-top small">
+                                <label class="form-check mb-0" style="cursor:pointer;">
+                                    <input type="checkbox" class="form-check-input compare-stay-check" value="{{ stay.id }}"> Compare
+                                </label>
+                                {% if user.is_authenticated and user_trips %}
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-primary add-stay-modal-btn" data-stay-id="{{ stay.id }}" data-stay-name="{{ stay.name }}">
+                                    <i class="bi bi-plus-circle me-1"></i>Add to Trip
+                                </button>
+                                {% elif user.is_authenticated %}
+                                <a href="{% url 'destinations:trip_planner_form' %}" class="small text-decoration-none">Create Trip</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-warning small">No verified accommodations matched those filters. Try widening the district, budget, or facility filters.</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4 d-flex justify-content-center">
+            <ul class="pagination pagination-sm">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&district={{ filters.district }}&category={{ filters.category }}&sort={{ filters.sort }}">Prev</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&district={{ filters.district }}&category={{ filters.category }}&sort={{ filters.sort }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+
+{% if user.is_authenticated and user_trips %}
+<!-- Quick Add to Trip Modal -->
+<div class="modal fade" id="addStayTripModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Add Stay to SavedTrip</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="quickAddStayForm" class="modal-body pt-0">
+                <input type="hidden" id="modalStayId">
+                <p class="small text-muted mb-2">Property: <strong id="modalStayName"></strong></p>
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Select Saved Trip</label>
+                    <select id="modalTripId" class="form-select form-select-sm" required>
+                        {% for t in user_trips %}
+                        <option value="{{ t.id }}">{{ t.title }} ({{ t.starting_location_name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Check-In</label>
+                        <input type="date" id="modalCheckIn" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Check-Out</label>
+                        <input type="date" id="modalCheckOut" class="form-control form-control-sm">
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Rooms</label>
+                        <input type="number" id="modalRooms" value="1" min="1" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Expected Cost (&#8377; Opt.)</label>
+                        <input type="number" id="modalCost" step="0.01" min="0" class="form-control form-control-sm" placeholder="Optional">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-kerala-primary btn-sm w-100">Save Stay to Trip</button>
+                <div id="modalStayMsg" class="small mt-2 d-none"></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+(() => {
+    const selected = new Set();
+    const compareBtn = document.getElementById('compareBarBtn');
+    const compareCount = document.getElementById('compareCount');
+    document.querySelectorAll('.compare-stay-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+            if (cb.checked) {
+                if (selected.size >= 4) { cb.checked = false; alert('You can compare up to 4 properties at once.'); return; }
+                selected.add(cb.value);
+            } else {
+                selected.delete(cb.value);
+            }
+            if (compareCount) compareCount.textContent = selected.size;
+            if (compareBtn) {
+                compareBtn.href = selected.size > 0
+                    ? "{% url 'accommodations:compare' %}?ids_csv=" + encodeURIComponent(Array.from(selected).join(','))
+                    : "{% url 'accommodations:compare' %}";
+            }
+        });
+    });
+
+    const modalEl = document.getElementById('addStayTripModal');
+    if (modalEl) {
+        const bsModal = new bootstrap.Modal(modalEl);
+        document.querySelectorAll('.add-stay-modal-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('modalStayId').value = btn.dataset.stayId;
+                document.getElementById('modalStayName').textContent = btn.dataset.stayName;
+                document.getElementById('modalStayMsg').classList.add('d-none');
+                bsModal.show();
+            });
+        });
+        document.getElementById('quickAddStayForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const tripId = document.getElementById('modalTripId').value;
+            const payload = {
+                accommodation_id: document.getElementById('modalStayId').value,
+                check_in_date: document.getElementById('modalCheckIn').value,
+                check_out_date: document.getElementById('modalCheckOut').value,
+                rooms_count: document.getElementById('modalRooms').value,
+                entered_cost: document.getElementById('modalCost').value,
+                pricing_scope: 'TOTAL_BOOKING',
+            };
+            const resp = await fetch(`/stays/api/trip/${tripId}/stays/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify(payload),
+            });
+            const res = await resp.json();
+            const box = document.getElementById('modalStayMsg');
+            box.classList.remove('d-none');
+            if (res.status === 'success') {
+                box.className = 'small mt-2 text-success fw-semibold';
+                box.textContent = 'Added stay to your SavedTrip budget! Redirecting...';
+                setTimeout(() => { window.location.href = `/destinations/trips/${tripId}/`; }, 900);
+            } else {
+                box.className = 'small mt-2 text-danger';
+                box.textContent = res.message || 'Could not add stay.';
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

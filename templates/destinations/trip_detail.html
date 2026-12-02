@@ -333,6 +333,97 @@
                     </form>
                 </div>
 
+                <!-- Phase 5: Planned Accommodations (Trip Accommodation Planner) -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="font-heading fw-bold mb-0"><i class="bi bi-building-fill text-success me-2"></i>Planned Accommodations</h5>
+                            <small class="text-muted">Assign verified stays to trip dates or days without double-counting multi-night charges.</small>
+                        </div>
+                        <a href="{% url 'accommodations:search' %}" class="btn btn-outline-success btn-sm">Browse Stays</a>
+                    </div>
+
+                    {% if expenses.stay_summary and expenses.stay_summary.stays %}
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Property</th>
+                                    <th>Dates / Days</th>
+                                    <th>Rooms &times; Nights</th>
+                                    <th class="text-end">Total Stay Cost</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for st in expenses.stay_summary.stays %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'accommodations:detail' st.accommodation_slug %}" class="fw-bold text-decoration-none text-dark">{{ st.accommodation_name }}</a>
+                                        <div class="text-muted">{{ st.category }} ({{ st.district }}) &bull; {{ st.room_type_name }}</div>
+                                    </td>
+                                    <td>
+                                        {% if st.check_in_date %}{{ st.check_in_date }} &rarr; {{ st.check_out_date|default:"?" }}{% else %}Day {{ st.start_day_number }} &ndash; {{ st.end_day_number }}{% endif %}
+                                    </td>
+                                    <td>{{ st.rooms_count }}R &times; {{ st.nights_count }}N<br><span class="text-muted">{{ st.pricing_scope_label }}</span></td>
+                                    <td class="text-end fw-semibold">
+                                        {% if st.total_stay_cost is not None %}&#8377;{{ st.total_stay_cost }}<div class="text-muted fw-normal">(&#8377;{{ st.cost_per_night }}/night)</div>{% else %}<span class="text-muted">Not entered</span>{% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 delete-trip-stay-btn" data-stay-id="{{ st.id }}" title="Remove stay"><i class="bi bi-trash"></i></button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="small text-muted mb-3">No accommodation added yet. Select a verified stay below or enter an overall stay budget in Logistics above.</p>
+                    {% endif %}
+
+                    <form id="addTripStayForm" class="p-3 bg-light rounded-3 border row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold mb-1">Verified Kerala Property</label>
+                            <select name="accommodation_id" class="form-select form-select-sm" required>
+                                <option value="">-- Select Verified Property --</option>
+                                {% for s in verified_stays %}
+                                <option value="{{ s.id }}">{{ s.district.name }} &mdash; {{ s.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold mb-1">Check-in</label>
+                            <input type="date" name="check_in_date" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold mb-1">Check-out</label>
+                            <input type="date" name="check_out_date" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold mb-1">Rooms / Nights (If No Dates)</label>
+                            <div class="d-flex gap-1">
+                                <input type="number" name="rooms_count" value="1" min="1" class="form-control form-control-sm" title="Rooms">
+                                <input type="number" name="nights_count" value="1" min="1" class="form-control form-control-sm" title="Nights">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold mb-1">Stay Cost (&#8377; Opt.)</label>
+                            <input type="number" step="0.01" min="0" name="entered_cost" class="form-control form-control-sm" placeholder="Leave blank if unknown">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold mb-1">Pricing Scope (Prevents Double-Counting)</label>
+                            <select name="pricing_scope" class="form-select form-select-sm">
+                                {% for val, label in stay_cost_scopes %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-kerala-primary btn-sm w-100">+ Add Stay</button>
+                        </div>
+                    </form>
+                </div>
+
                 <!-- Permit & Entry Fee Checklist -->
                 <div class="card border-0 shadow-sm rounded-4 p-4">
                     <h5 class="font-heading fw-bold mb-3"><i class="bi bi-file-earmark-check text-success me-2"></i>Permit & Entry Fee Checklist</h5>
@@ -409,6 +500,11 @@
                             <span>Accommodation Budget</span>
                             <strong>{% if expenses.accommodation_cost > 0 %}₹{{ expenses.accommodation_cost }}{% else %}<span class="text-muted">Not entered</span>{% endif %}</strong>
                         </li>
+                        {% if expenses.stay_summary and expenses.stay_summary.has_stays %}
+                        <li class="list-group-item px-0 text-muted" style="font-size:0.75rem;">
+                            {{ expenses.stay_summary.stays_count }} stay(s) &bull; {{ expenses.accommodation_total_nights }} night(s) &bull; ₹{{ expenses.accommodation_per_night }}/night &bull; ₹{{ expenses.accommodation_per_traveller }}/person
+                        </li>
+                        {% endif %}
                         <li class="list-group-item px-0 d-flex justify-content-between bg-light rounded-2 px-2 mt-2">
                             <span class="fw-bold">Estimated Total</span>
                             <strong class="text-primary fs-6">₹{{ expenses.total_estimated_cost }}</strong>
@@ -529,6 +625,20 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
+        if (Array.isArray(tripData.accommodations)) {
+            tripData.accommodations.forEach(st => {
+                const stayIc = L.divIcon({
+                    className: 'trip-stay-pin',
+                    html: `<div style="background:#db2777;color:#fff;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-size:0.75rem;"><i class="bi bi-building"></i></div>`,
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 13],
+                });
+                L.marker([st.lat, st.lng], { icon: stayIc }).bindPopup(
+                    `<strong>Stay: ${st.name}</strong><br><small>${st.category} &bull; ${st.rooms_count}R &times; ${st.nights_count}N</small><br><a href="${st.detail_url}" class="btn btn-sm btn-outline-success mt-1">View Stay</a>`
+                ).addTo(routeGroup);
+            });
+        }
+
         if (routeGroup.getLayers().length > 0) {
             map.fitBounds(routeGroup.getBounds(), { padding: [35, 35] });
         }
@@ -573,6 +683,40 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', async () => {
             const segId = btn.dataset.segId;
             const resp = await fetch(`{% url 'transport:api_trip_segments' trip.id %}?segment_id=${encodeURIComponent(segId)}`, {
+                method: 'DELETE',
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+            });
+            const data = await resp.json();
+            if (data.status === 'success') {
+                window.location.reload();
+            }
+        });
+    });
+
+    const addStayForm = document.getElementById('addTripStayForm');
+    if (addStayForm) {
+        addStayForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(addStayForm);
+            const payload = Object.fromEntries(fd.entries());
+            const resp = await fetch("{% url 'accommodations:api_trip_stays' trip.id %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify(payload),
+            });
+            const data = await resp.json();
+            if (data.status === 'success') {
+                window.location.reload();
+            } else {
+                alert(data.message || 'Could not add stay to trip.');
+            }
+        });
+    }
+
+    document.querySelectorAll('.delete-trip-stay-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const stayId = btn.dataset.stayId;
+            const resp = await fetch(`{% url 'accommodations:api_trip_stays' trip.id %}?stay_id=${encodeURIComponent(stayId)}`, {
                 method: 'DELETE',
                 headers: { 'X-CSRFToken': '{{ csrf_token }}' },
             });

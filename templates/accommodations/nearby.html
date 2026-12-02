@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Nearby Accommodation Finder | Kerala Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">GPS Proximity Search</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Nearby Verified Accommodations</h1>
+                <p class="text-muted small mb-0">Locate verified Kerala stays closest to any attraction or your live GPS coordinates.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" id="detectStayGpsBtn" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-crosshair me-1"></i>Use My GPS
+                </button>
+                <a href="{% url 'accommodations:search' %}" class="btn btn-kerala-primary btn-sm">All Stays Search</a>
+            </div>
+        </div>
+
+        <form method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-9">
+                    <label class="form-label small fw-bold">Choose Verified Kerala Destination</label>
+                    <select name="destination_id" class="form-select form-select-sm">
+                        <option value="">-- Select Attraction --</option>
+                        {% for d in destinations %}
+                        <option value="{{ d.id }}" {% if selected_dest and selected_dest.id == d.id %}selected{% endif %}>{{ d.name }} ({{ d.district.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-kerala-primary btn-sm w-100">Find Nearby Stays</button>
+                </div>
+            </div>
+        </form>
+
+        {% if ref_label %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div class="small text-muted">Showing verified accommodations closest to <strong>{{ ref_label }}</strong> (straight-line km; load OSRM road distances below).</div>
+            <button type="button" id="loadStayRoadBtn" class="btn btn-outline-primary btn-sm">Load Road Distances (OSRM)</button>
+        </div>
+        {% endif %}
+
+        <div class="row g-3">
+            {% for s in nearby_stays %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-success-subtle text-success">{{ s.category }}</span>
+                        <span class="badge bg-primary">{{ s.straight_line_km }} km straight-line</span>
+                    </div>
+                    <h6 class="fw-bold mb-1"><a href="{{ s.detail_url }}" class="text-decoration-none text-dark">{{ s.name }}</a></h6>
+                    <div class="small text-muted mb-2">{{ s.locality }}, {{ s.district }}</div>
+                    <div class="small text-muted mb-2 stay-road-line" data-stay-id="{{ s.id }}">Road distance: Click button above to load</div>
+                    <div class="small fw-semibold mb-3">{{ s.price_display }}</div>
+                    <div class="mt-auto d-flex gap-2">
+                        <a href="{{ s.detail_url }}" class="btn btn-outline-success btn-sm flex-fill">Details</a>
+                        <a href="{{ s.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">Directions</a>
+                        {% if s.booking_url %}<a href="{{ s.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-kerala-primary btn-sm">Portal</a>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-light border small">Select a destination or click <strong>Use My GPS</strong> to find verified stays nearby.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+document.getElementById('detectStayGpsBtn')?.addEventListener('click', () => {
+    if (!navigator.geolocation) { alert('Geolocation not supported.'); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+        window.location.href = `{% url 'accommodations:nearby' %}?lat=${pos.coords.latitude.toFixed(6)}&lng=${pos.coords.longitude.toFixed(6)}`;
+    }, () => alert('Could not detect GPS coordinates. Please select a destination instead.'));
+});
+
+document.getElementById('loadStayRoadBtn')?.addEventListener('click', async function() {
+    this.disabled = true;
+    this.textContent = 'Calculating OSRM road distances...';
+    const url = {% if selected_dest %}"{% url 'accommodations:api_nearby' %}?destination_id={{ selected_dest.id }}&road=1"{% elif ref_lat %}"{% url 'accommodations:api_nearby' %}?lat={{ ref_lat }}&lng={{ ref_lng }}&road=1"{% else %}""{% endif %};
+    if (!url) return;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    if (data.status === 'success' && data.stays) {
+        data.stays.forEach(s => {
+            const el = document.querySelector(`.stay-road-line[data-stay-id="${s.id}"]`);
+            if (el) {
+                el.innerHTML = s.road_distance_km != null
+                    ? `<span class="text-success fw-semibold">Road: ${s.road_distance_km} km (~${s.road_duration_min} min)</span>`
+                    : 'Road distance unavailable via OSRM';
+            }
+        });
+        this.textContent = 'Road Distances Loaded';
+    }
+});
+</script>
+{% endblock %}

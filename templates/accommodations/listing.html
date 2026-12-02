@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Kerala Accommodation Directory | All 14 Districts{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Official &amp; Accredited Stays</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Kerala Accommodation Listing</h1>
+                <p class="text-muted small mb-0">{{ total_verified }} verified stays grouped across all 14 Kerala districts.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'accommodations:search' %}" class="btn btn-kerala-primary btn-sm">Filter &amp; Search Stays</a>
+                <a href="{% url 'accommodations:map' %}" class="btn btn-outline-success btn-sm">View Map</a>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            {% for cat in categories %}
+            <a href="{% url 'accommodations:search' %}?category={{ cat.slug }}" class="badge rounded-pill bg-white text-dark border text-decoration-none py-2 px-3">
+                <i class="bi {{ cat.icon }} text-success me-1"></i>{{ cat.name }}
+            </a>
+            {% endfor %}
+        </div>
+
+        {% for grp in grouped_districts %}
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                <h4 class="font-heading fw-bold mb-0">{{ grp.district.name }}</h4>
+                <span class="badge bg-success-subtle text-success">{{ grp.stays|length }} verified</span>
+            </div>
+            <div class="row g-3">
+                {% for s in grp.stays %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-3 rounded-3 bg-light border h-100 d-flex flex-column">
+                        <span class="badge bg-white text-success border align-self-start mb-1">{{ s.category }}</span>
+                        <h6 class="fw-bold mb-1"><a href="{{ s.detail_url }}" class="text-decoration-none text-dark">{{ s.name }}</a></h6>
+                        <div class="small text-muted mb-2">{{ s.locality }} &bull; {{ s.provider_name }}</div>
+                        <div class="mt-auto d-flex justify-content-between align-items-center small pt-2 border-top">
+                            <span class="text-muted">{{ s.price_display }}</span>
+                            <a href="{{ s.detail_url }}" class="btn btn-outline-success btn-sm py-0 px-2">Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

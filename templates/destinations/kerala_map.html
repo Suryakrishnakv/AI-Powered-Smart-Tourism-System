@@ -683,6 +683,42 @@
                             <span><i class="bi bi-water text-info me-1"></i>Water Metro &amp; Ferry</span>
                         </label>
                     </div>
+                    <div class="border-top mt-2 pt-2">
+                        <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                            <input class="form-check-input m-0" type="checkbox" id="toggleStaysOverlayCheck">
+                            <span class="fw-semibold text-success">Verified Stays (7 Layers)</span>
+                        </label>
+                        <div class="ps-2">
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 stay-type-check" type="checkbox" value="HOTEL" checked>
+                                <span><i class="bi bi-building text-primary me-1"></i>Hotels &amp; Lodges</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 stay-type-check" type="checkbox" value="RESORT" checked>
+                                <span><i class="bi bi-sun-fill text-info me-1"></i>Resorts</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 stay-type-check" type="checkbox" value="HOMESTAY" checked>
+                                <span><i class="bi bi-house-heart-fill text-danger me-1"></i>Homestays</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 stay-type-check" type="checkbox" value="KTDC" checked>
+                                <span><i class="bi bi-award-fill text-success me-1"></i>KTDC Properties</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 stay-type-check" type="checkbox" value="FOREST_ECO" checked>
+                                <span><i class="bi bi-tree-fill text-success me-1"></i>Forest &amp; Eco-Lodges</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 stay-type-check" type="checkbox" value="HOUSEBOAT" checked>
+                                <span><i class="bi bi-water text-info me-1"></i>Houseboats</span>
+                            </label>
+                            <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 small py-1 px-2" style="cursor:pointer;">
+                                <input class="form-check-input m-0 stay-type-check" type="checkbox" value="CAMPSITE" checked>
+                                <span><i class="bi bi-compass-fill text-warning me-1"></i>Campsites</span>
+                            </label>
+                        </div>
+                    </div>
                 </div>
             </div>
             <button class="btn-map-control" id="resetBoundsBtn" title="Reset to Kerala Center">
@@ -887,6 +923,9 @@
                         <a href="#" class="btn btn-outline-info flex-fill btn-sm" id="drawerMultimodalLink" target="_blank">
                             <i class="bi bi-signpost-split me-1"></i>Multi-Modal Plan
                         </a>
+                        <a href="#" class="btn btn-outline-warning flex-fill btn-sm" id="drawerNearbyStaysLink" target="_blank">
+                            <i class="bi bi-building me-1"></i>Nearby Stays
+                        </a>
                     </div>
                 </div>
             </div>
@@ -928,6 +967,7 @@
 {{ destinations_json|json_script:"initial-destinations-data" }}
 {{ recommended_ids_json|json_script:"recommended-ids-data" }}
 {{ transport_hubs_json|json_script:"transport-hubs-data" }}
+{{ accommodations_json|json_script:"accommodations-map-data" }}
 {{ map_provider_config|json_script:"map-provider-config" }}
 {% endblock %}
 
@@ -962,6 +1002,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     const hubsDataElem = document.getElementById('transport-hubs-data');
     const allTransportHubs = hubsDataElem ? JSON.parse(hubsDataElem.textContent) : [];
+    const staysDataElem = document.getElementById('accommodations-map-data');
+    const allAccommodations = staysDataElem ? JSON.parse(staysDataElem.textContent) : [];
     const providerConfig = JSON.parse(document.getElementById('map-provider-config').textContent);
 
     let visibleDestinations = [];
@@ -971,6 +1013,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let routeWaypointMarkers = [];
     let nearbyPoiLayer = null;
     let transportHubsLayer = null;
+    let accommodationsLayer = null;
     let selectedDestination = null;
     let districtsGeoJsonLayer = null;
     let activeGoogleMap = null;
@@ -1354,6 +1397,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('drawerViewFullBtn').href = dest.detail_url;
         document.getElementById('drawerHowToReachLink').href = `/transport/how-to-reach/${dest.id}/`;
         document.getElementById('drawerMultimodalLink').href = `/transport/journey-planner/?destination_id=${dest.id}`;
+        document.getElementById('drawerNearbyStaysLink').href = `/stays/?destination_id=${dest.id}`;
         document.getElementById('drawerExternalMapLink').href = `https://www.openstreetmap.org/?mlat=${dest.lat}&mlon=${dest.lng}#map=15/${dest.lat}/${dest.lng}`;
 
         // Save Favourite button state
@@ -2116,6 +2160,66 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('toggleOverlayHubsCheck').checked = true;
             }
             refreshTransportHubsLayer();
+        });
+    });
+
+    // Toggle Verified Kerala Accommodation Overlay (7 Stay Layers)
+    const STAY_STYLE = {
+        HOTEL: { color: '#1d4ed8', icon: 'bi-building' },
+        RESORT: { color: '#0ea5e9', icon: 'bi-sun-fill' },
+        HOMESTAY: { color: '#db2777', icon: 'bi-house-heart-fill' },
+        KTDC: { color: '#0b6e4f', icon: 'bi-award-fill' },
+        FOREST_ECO: { color: '#15803d', icon: 'bi-tree-fill' },
+        HOUSEBOAT: { color: '#0891b2', icon: 'bi-water' },
+        CAMPSITE: { color: '#d97706', icon: 'bi-compass-fill' },
+    };
+
+    function refreshAccommodationsMapLayer() {
+        const master = document.getElementById('toggleStaysOverlayCheck')?.checked;
+        if (!master) {
+            if (accommodationsLayer) map.removeLayer(accommodationsLayer);
+            return;
+        }
+        const enabledGroups = new Set(Array.from(document.querySelectorAll('.stay-type-check:checked')).map(c => c.value));
+        if (!accommodationsLayer) {
+            accommodationsLayer = L.layerGroup();
+        } else {
+            accommodationsLayer.clearLayers();
+        }
+        allAccommodations.forEach(s => {
+            if (!enabledGroups.has(s.map_marker_group)) return;
+            const st = STAY_STYLE[s.map_marker_group] || { color: '#0b6e4f', icon: 'bi-building' };
+            const icon = L.divIcon({
+                className: 'stay-overlay-pin',
+                html: `<div style="background:${st.color};color:#fff;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-size:0.75rem;"><i class="bi ${st.icon}"></i></div>`,
+                iconSize: [26, 26],
+                iconAnchor: [13, 13],
+            });
+            const portalBtn = s.booking_url ? `<a href="${s.booking_url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm py-0 px-2" style="font-size:0.72rem;">Booking</a>` : '';
+            const m = L.marker([s.lat, s.lng], { icon }).bindPopup(`
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:215px;font-size:0.8rem;">
+                    <span class="badge mb-1" style="background:${st.color};">${s.category}</span>
+                    <div class="fw-bold text-dark">${s.name}</div>
+                    <div class="text-muted">${s.locality}, ${s.district}</div>
+                    <div class="fw-semibold my-1">${s.price_display}</div>
+                    <div class="d-flex gap-1 mt-2">
+                        <a href="${s.detail_url}" class="btn btn-success btn-sm py-0 px-2" style="font-size:0.72rem;" target="_blank">Stay Details</a>
+                        <a href="${s.directions_url}" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size:0.72rem;" target="_blank">Directions</a>
+                        ${portalBtn}
+                    </div>
+                </div>
+            `);
+            accommodationsLayer.addLayer(m);
+        });
+        accommodationsLayer.addTo(map);
+    }
+
+    document.getElementById('toggleStaysOverlayCheck')?.addEventListener('change', refreshAccommodationsMapLayer);
+    document.querySelectorAll('.stay-type-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+            const master = document.getElementById('toggleStaysOverlayCheck');
+            if (master && !master.checked) master.checked = true;
+            refreshAccommodationsMapLayer();
         });
     });
 

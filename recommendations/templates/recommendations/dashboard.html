@@ -73,6 +73,28 @@
             </div>
         </div>
         {% endfor %}
+
+        {% if recommended_stays %}
+        <div class="mb-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h4 class="font-heading fw-bold mb-0"><i class="bi bi-building-fill text-success me-2"></i>Recommended Verified Stays in Kerala</h4>
+                <a href="{% url 'accommodations:search' %}" class="btn btn-outline-success btn-sm">Explore All Stays</a>
+            </div>
+            <div class="row g-3">
+                {% for s in recommended_stays %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column">
+                        <span class="badge bg-success-subtle text-success align-self-start mb-1">{{ s.category }}</span>
+                        <h6 class="fw-bold mb-1"><a href="{{ s.detail_url }}" class="text-decoration-none text-dark">{{ s.name }}</a></h6>
+                        <small class="text-muted mb-2">{{ s.district }} &bull; {{ s.price_display }}</small>
+                        <div class="p-2 rounded bg-light border small mb-2" style="font-size:0.75rem;">{{ s.recommendation_reasons.0 }}</div>
+                        <a href="{{ s.detail_url }}" class="btn btn-kerala-primary btn-sm mt-auto">View Stay Details</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

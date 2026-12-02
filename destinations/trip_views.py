@@ -98,6 +98,19 @@ def _build_trip_map_payload(trip):
         })
     from destinations.services.itinerary import resolve_starting_coordinates
     s_lat, s_lng = resolve_starting_coordinates(trip)
+    stays_payload = [
+        {
+            'id': st.id,
+            'name': st.accommodation.name,
+            'category': st.accommodation.category.name,
+            'lat': float(st.accommodation.latitude),
+            'lng': float(st.accommodation.longitude),
+            'detail_url': st.accommodation.get_absolute_url(),
+            'nights_count': st.nights_count,
+            'rooms_count': st.rooms_count,
+        }
+        for st in trip.accommodation_stays.select_related('accommodation__category').all()
+    ]
     return {
         'trip_id': trip.id,
         'title': trip.title,
@@ -107,6 +120,7 @@ def _build_trip_map_payload(trip):
             'lng': s_lng,
         },
         'days': day_list,
+        'accommodations': stays_payload,
     }
 
 
@@ -361,9 +375,23 @@ def trip_detail_view(request, trip_id):
         'transport_modes': TransportMode.choices,
         'fare_bases': DataBasisChoices.choices,
         'fare_scopes': FareScopeChoices.choices,
+        'verified_stays': _get_verified_stays_for_trip_select(),
+        'stay_cost_scopes': _get_stay_cost_scopes(),
         'map_provider_config': provider_cfg,
         'google_maps_browser_key': settings.GOOGLE_MAPS_BROWSER_KEY if provider_cfg['active_provider'] == 'google' else '',
     })
+
+
+def _get_verified_stays_for_trip_select():
+    from accommodations.models import Accommodation, AccommodationVerificationStatus
+    return Accommodation.objects.filter(
+        verification_status=AccommodationVerificationStatus.VERIFIED
+    ).select_related('district', 'category').order_by('district__name', 'name')
+
+
+def _get_stay_cost_scopes():
+    from accommodations.models import TripAccommodation
+    return TripAccommodation.CostScope.choices
 
 
 @login_required(login_url='accounts:login')

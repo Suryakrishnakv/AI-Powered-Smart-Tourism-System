@@ -12,6 +12,7 @@ urlpatterns = [
     path('destinations/', include('destinations.urls')),
     path('ai/', include('recommendations.urls')),
     path('transport/', include('transport.urls')),
+    path('stays/', include('accommodations.urls')),
     path('', include('core.urls')),
 ]
 
