@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}National Tourism Leaderboard | India Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <h1 class="font-heading fw-bold h3 mb-1"><i class="bi bi-trophy-fill text-warning me-2"></i>All-India Tourism Passport Leaderboard</h1>
+                <small class="text-muted">Privacy-safe ranking showing opted-in explorers' States, Districts, Stamps &amp; Points.</small>
+            </div>
+            <a href="{% url 'passport:dashboard' %}" class="btn btn-kerala-primary btn-sm">My Digital Passport</a>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr><th>Rank</th><th>Explorer</th><th class="text-end">States / UTs</th><th class="text-end">Districts</th><th class="text-end">Stamps</th><th class="text-end">Total Points</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in leaderboard %}
+                        <tr>
+                            <td class="fw-bold">#{{ forloop.counter }}</td>
+                            <td class="fw-semibold">{{ r.display_name }}</td>
+                            <td class="text-end">{{ r.states_count }}</td>
+                            <td class="text-end">{{ r.districts_count }}</td>
+                            <td class="text-end">{{ r.stamps_count }}</td>
+                            <td class="text-end fw-bold text-success">{{ r.total_points }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center py-3">No leaderboard explorers yet. Collect your first stamp!</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

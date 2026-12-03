@@ -85,7 +85,7 @@ class CoreUIAlignmentAndSymbolsTests(TestCase):
         res = self.client.get('/')
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'white-space: nowrap')
-        self.assertContains(res, 'Kerala<span class="text-warning">Smart</span>Tour')
+        self.assertContains(res, 'India<span class="text-warning">Smart</span>Tour')
         self.assertContains(res, 'bi-umbrella')
         self.assertContains(res, 'bi-tree-fill')
         self.assertContains(res, 'bi-droplet-fill')

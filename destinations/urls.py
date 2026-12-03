@@ -5,6 +5,10 @@ app_name = 'destinations'
 
 urlpatterns = [
     path('map/', views.kerala_interactive_map_view, name='kerala_map'),
+    path('india-map/', views.india_interactive_map_view, name='india_map'),
+    path('states/', views.states_list_view, name='states_list'),
+    path('in/<slug:state_slug>/', views.state_detail_view, name='state_detail'),
+    path('search/', views.india_search_view, name='india_search'),
     # Multi-Day Trip Planner & Route Optimizer (Phase 2)
     path('trips/', trip_views.my_trips_dashboard_view, name='trips_dashboard'),
     path('trips/new/', trip_views.trip_planner_form_view, name='trip_create'),

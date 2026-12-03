@@ -8,9 +8,9 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
-from destinations.models import Destination, District
-from destinations.services.itinerary import KERALA_CITY_COORDS
-from destinations.services.places import geocode_kerala_location
+from destinations.models import Destination, District, StateOrUT
+from destinations.services.itinerary import INDIA_CITY_COORDS, KERALA_CITY_COORDS
+from destinations.services.places import geocode_india_location, geocode_kerala_location
 from safety.models import WeatherForecastCache, WeatherObservation
 
 
@@ -96,11 +96,23 @@ def resolve_weather_location(district_slug='', destination_id=None, lat=None, ln
                 'district': dest_m.district,
                 'destination': dest_m,
             }
-        if q_low in KERALA_CITY_COORDS:
-            c = KERALA_CITY_COORDS[q_low]
+        if q_low in INDIA_CITY_COORDS:
+            c = INDIA_CITY_COORDS[q_low]
             return {'lat': c[0], 'lng': c[1], 'location_name': q, 'district': None, 'destination': None}
-        geo = geocode_kerala_location(q)
-        if geo:
+        st_m = StateOrUT.objects.filter(Q(name__icontains=q) | Q(code__iexact=q)).first()
+        if st_m and st_m.latitude is not None:
+            return {'lat': float(st_m.latitude), 'lng': float(st_m.longitude), 'location_name': f'{st_m.name} ({st_m.capital})', 'district': None, 'destination': None}
+        geo = geocode_india_location(q)
+        if isinstance(geo, list) and geo:
+            first_hit = geo[0]
+            return {
+                'lat': first_hit['lat'],
+                'lng': first_hit['lng'],
+                'location_name': first_hit.get('label', q),
+                'district': None,
+                'destination': None,
+            }
+        elif isinstance(geo, dict) and 'lat' in geo:
             return {
                 'lat': geo['lat'],
                 'lng': geo['lng'],

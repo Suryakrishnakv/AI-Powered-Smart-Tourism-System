@@ -163,7 +163,7 @@
         <div class="container-xl">
             <a class="navbar-brand d-flex align-items-center gap-2 me-lg-3" href="{% url 'core:home' %}">
                 <i class="bi bi-compass-fill fs-3 text-success"></i>
-                <span class="brand-text fs-4">Kerala<span class="text-warning">Smart</span>Tour</span>
+                <span class="brand-text fs-4">India<span class="text-warning">Smart</span>Tour</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent" aria-controls="navContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -176,15 +176,27 @@
                             <i class="bi bi-house-door"></i><span>Home</span>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'core:home' %}#districts">
-                            <i class="bi bi-grid-1x2"></i><span>14 Districts</span>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if ns == 'destinations' and url_name in 'states_list,state_detail,india_search' or ns == 'passport' %}active{% endif %}" href="{% url 'destinations:states_list' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-globe-asia-australia text-success"></i><span>Explore</span>
                         </a>
+                        <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-1">
+                            <li><a class="dropdown-item py-2 fw-semibold" href="{% url 'destinations:states_list' %}"><i class="bi bi-grid-3x3-gap me-2 text-success"></i>28 States &amp; 8 UTs</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'destinations:india_search' %}"><i class="bi bi-search me-2 text-primary"></i>National Search</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'core:home' %}#districts"><i class="bi bi-geo-alt me-2 text-success"></i>14 Kerala Districts</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'passport:dashboard' %}"><i class="bi bi-passport me-2 text-warning"></i>Digital Tourism Passport</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'passport:leaderboard' %}"><i class="bi bi-trophy me-2 text-info"></i>National Leaderboard</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if ns == 'destinations' and url_name == 'kerala_map' %}active{% endif %}" href="{% url 'destinations:kerala_map' %}">
-                            <i class="bi bi-map-fill text-success"></i><span>Interactive Map</span>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if ns == 'destinations' and url_name in 'kerala_map,india_map' %}active{% endif %}" href="{% url 'destinations:india_map' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-map-fill text-success"></i><span>Maps</span>
                         </a>
+                        <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-1">
+                            <li><a class="dropdown-item py-2 fw-semibold" href="{% url 'destinations:india_map' %}"><i class="bi bi-globe-asia-australia me-2 text-success"></i>Interactive India Map</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'destinations:kerala_map' %}"><i class="bi bi-geo-alt-fill me-2 text-primary"></i>Interactive Kerala Map</a></li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if ns == 'destinations' and 'trip' in url_name %}active{% endif %}" href="{% url 'destinations:trips_dashboard' %}">

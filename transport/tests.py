@@ -276,13 +276,13 @@ class Phase4TransportConnectivityTests(TestCase):
         )
 
     def test_01_hub_coordinate_bounds_validation(self):
-        """1. TransportHub rejects coordinates outside Kerala bounding box."""
+        """1. TransportHub rejects coordinates outside supported India bounding box."""
         bad_hub = TransportHub(
-            name='Outside Kerala Hub',
+            name='Outside India Hub',
             hub_type=TransportHub.HubType.AIRPORT,
             district=self.ekm,
-            latitude=Decimal('19.089600'),
-            longitude=Decimal('72.865600'),
+            latitude=Decimal('51.507400'),
+            longitude=Decimal('0.127800'),
             source_name='Invalid Test',
         )
         with self.assertRaises(ValidationError):

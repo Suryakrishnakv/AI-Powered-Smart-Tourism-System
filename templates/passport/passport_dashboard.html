@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}National Digital Tourism Passport | India Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%); color: #fff;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2"><i class="bi bi-passport me-1"></i>India Smart Tourism Passport</span>
+                    <h1 class="font-heading fw-bold h3 mb-1">{{ user.get_full_name|default:user.username }}'s Travel Passport</h1>
+                    <p class="small text-white-50 mb-0">Collect verified destination stamps across India's 28 States, 8 Union Territories &amp; districts.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'passport:leaderboard' %}" class="btn btn-warning btn-sm fw-semibold text-dark"><i class="bi bi-trophy-fill me-1"></i>National Leaderboard</a>
+                    <a href="{% url 'destinations:india_search' %}" class="btn btn-outline-light btn-sm">Explore Destinations</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress KPIs -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6"><div class="p-3 bg-white rounded-4 border shadow-sm"><small class="text-muted">States Visited</small><div class="fs-3 fw-bold text-success">{{ summary.visited_states_count }} / {{ summary.total_states_count }}</div></div></div>
+            <div class="col-md-3 col-6"><div class="p-3 bg-white rounded-4 border shadow-sm"><small class="text-muted">Union Territories Visited</small><div class="fs-3 fw-bold text-primary">{{ summary.visited_uts_count }} / {{ summary.total_uts_count }}</div></div></div>
+            <div class="col-md-3 col-6"><div class="p-3 bg-white rounded-4 border shadow-sm"><small class="text-muted">Districts &amp; Stamps</small><div class="fs-3 fw-bold text-dark">{{ summary.visited_districts_count }} Dist / {{ summary.total_stamps }} Stamps</div></div></div>
+            <div class="col-md-3 col-6"><div class="p-3 bg-white rounded-4 border shadow-sm"><small class="text-muted">Total Passport Points</small><div class="fs-3 fw-bold text-warning-emphasis">{{ summary.total_points }} pts</div></div></div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- Stamp Check-In Form -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-2"><i class="bi bi-patch-check-fill text-success me-2"></i>Collect Destination Stamp</h5>
+                    <p class="small text-muted">Optionally share your live GPS before stamping: stays within 15 km earn a <strong>GPS Verified Stamp (+50 pts)</strong>; manual check-ins record <strong>Self Check-In (+25 pts)</strong>.</p>
+                    <form method="post" id="passportCheckinForm" class="row g-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="checkin">
+                        <input type="hidden" name="latitude" id="passportLat">
+                        <input type="hidden" name="longitude" id="passportLng">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold mb-1">Destination</label>
+                            <select name="destination_id" class="form-select form-select-sm" required>
+                                <option value="">-- Choose Verified Destination --</option>
+                                {% for d in checkin_candidates %}
+                                <option value="{{ d.id }}">{% if d.state %}{{ d.state.name }} &bull; {% endif %}{{ d.district.name }} &mdash; {{ d.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <input type="text" name="visit_note" class="form-control form-control-sm" placeholder="Optional memory or travel note...">
+                        </div>
+                        <div class="col-6">
+                            <button type="button" id="passportGpsBtn" class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-crosshair me-1"></i>Attach GPS (15 km check)</button>
+                        </div>
+                        <div class="col-6">
+                            <button type="submit" class="btn btn-kerala-primary btn-sm w-100"><i class="bi bi-stamp me-1"></i>Stamp Destination</button>
+                        </div>
+                        <div class="col-12"><small id="passportGpsStatus" class="text-muted"></small></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Achievements & Badges -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-award-fill text-warning me-2"></i>Achievements &amp; Badges ({{ summary.badges|length }} / {{ summary.all_badges|length }})</h5>
+                    <div class="row g-2">
+                        {% for b in summary.all_badges %}
+                        <div class="col-md-6">
+                            <div class="p-2 rounded-3 border {% if b.code in summary.earned_badge_codes %}bg-success-subtle border-success{% else %}bg-light opacity-75{% endif %} small h-100">
+                                <div class="fw-bold"><i class="bi {{ b.icon }} me-1"></i>{{ b.name }} (+{{ b.points_bonus }} pts)</div>
+                                <div class="text-muted" style="font-size:0.75rem;">{{ b.description }}</div>
+                                {% if b.code in summary.earned_badge_codes %}<span class="badge bg-success mt-1">Earned</span>{% else %}<span class="badge bg-secondary mt-1">Locked</span>{% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 36 State & UT Collector Matrix -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-map-fill text-primary me-2"></i>All-India 28 States &amp; 8 UTs Stamp Progress</h5>
+            <div class="d-flex flex-wrap gap-2">
+                {% for item in summary.state_checklist %}
+                <a href="{% url 'destinations:state_detail' item.state.slug %}" class="badge text-decoration-none py-2 px-3 {% if item.visited %}bg-success text-white{% else %}bg-light text-dark border{% endif %}">
+                    {{ item.state.code }} &bull; {{ item.state.name }}
+                    {% if item.visited %}<i class="bi bi-check-circle-fill ms-1"></i>{% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Collected Stamps + Leaderboard Privacy -->
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Collected Destination Stamps ({{ summary.stamps|length }})</h5>
+                    {% if summary.stamps %}
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle small mb-0">
+                            <thead class="table-light"><tr><th>Code</th><th>Destination</th><th>State / District</th><th>Verification</th><th>Points</th><th>Stamped</th></tr></thead>
+                            <tbody>
+                                {% for s in summary.stamps %}
+                                <tr>
+                                    <td class="fw-bold">{{ s.stamp_code }}</td>
+                                    <td><a href="{{ s.destination.get_absolute_url }}" class="text-dark fw-semibold">{{ s.destination.name }}</a></td>
+                                    <td>{% if s.state %}{{ s.state.name }}{% endif %} &bull; {{ s.district.name }}</td>
+                                    <td><span class="badge {% if s.verification_mode == 'VERIFIED_GPS' %}bg-success{% else %}bg-secondary{% endif %}">{{ s.get_verification_mode_display }}</span></td>
+                                    <td class="fw-bold">+{{ s.points_earned }}</td>
+                                    <td>{{ s.stamped_at|date:"d M Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="small text-muted mb-0">No stamps collected yet. Pick any destination above or click Collect Stamp on a destination detail page.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h6 class="fw-bold mb-2">Leaderboard Privacy</h6>
+                    <form method="post" class="small">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="privacy">
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" id="showLb" name="show_on_leaderboard" {% if pref.show_on_leaderboard %}checked{% endif %}>
+                            <label class="form-check-label" for="showLb">Show my progress on National Leaderboard</label>
+                        </div>
+                        <input type="text" name="public_alias" value="{{ pref.public_alias }}" class="form-control form-control-sm mb-2" placeholder="Optional public explorer handle">
+                        <button type="submit" class="btn btn-outline-success btn-sm w-100">Save Privacy</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+document.getElementById('passportGpsBtn')?.addEventListener('click', function() {
+    const st = document.getElementById('passportGpsStatus');
+    if (!navigator.geolocation) { st.textContent = 'Geolocation not supported.'; return; }
+    st.textContent = 'Reading browser GPS...';
+    navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('passportLat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('passportLng').value = pos.coords.longitude.toFixed(6);
+        st.textContent = `GPS attached (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}). Ready to verify.`;
+    }, () => { st.textContent = 'GPS permission denied — will record Manual Self Check-In.'; });
+});
+</script>
+{% endblock %}

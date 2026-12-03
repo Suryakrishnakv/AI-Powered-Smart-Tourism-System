@@ -442,11 +442,19 @@
 
             <!-- Filter Selects -->
             <div class="row g-2 mb-2">
+                <div class="col-12">
+                    <select id="stateFilter" class="form-select form-select-sm shadow-sm">
+                        <option value="">All India (28 States &amp; 8 UTs)</option>
+                        {% for st in states %}
+                            <option value="{{ st.slug }}" {% if selected_state_slug == st.slug %}selected{% endif %}>{{ st.name }} ({{ st.get_region_type_display }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
                 <div class="col-6">
                     <select id="districtFilter" class="form-select form-select-sm shadow-sm">
-                        <option value="">All Kerala (14 Districts)</option>
+                        <option value="">All Districts</option>
                         {% for d in districts %}
-                            <option value="{{ d.slug }}">{{ d.name }}</option>
+                            <option value="{{ d.slug }}" data-state="{{ d.state.slug|default:'kerala' }}">{{ d.name }}{% if d.state %} ({{ d.state.code }}){% endif %}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -1070,12 +1078,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const isUserAuthenticated = {{ user.is_authenticated|yesno:"true,false" }};
     const csrfToken = '{{ csrf_token }}';
+    const initialMapScope = '{{ initial_scope|default:"kerala" }}';
+    const initCenter = initialMapScope === 'india' ? [22.50, 79.00] : [9.85, 76.60];
+    const initZoom = initialMapScope === 'india' ? 5 : 8;
 
     // 2. Map Initialization: Google Maps JS API when configured, Leaflet fallback otherwise
     const map = L.map('kerala-interactive-map', {
-        center: [9.85, 76.60],
-        zoom: 8,
-        minZoom: 6,
+        center: initCenter,
+        zoom: initZoom,
+        minZoom: 4,
         maxZoom: 18,
         zoomControl: false
     });
@@ -1588,8 +1599,24 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // 9. Filters & Real-time Search Handler (VERIFIED default + Pending/Expired opt-in)
+    function syncDistrictOptionsForState(stateSlug) {
+        const distSel = document.getElementById('districtFilter');
+        if (!distSel) return;
+        Array.from(distSel.options).forEach(opt => {
+            if (!opt.value) return;
+            const optState = opt.dataset.state || 'kerala';
+            const show = !stateSlug || optState === stateSlug;
+            opt.hidden = !show;
+        });
+        if (distSel.value) {
+            const cur = distSel.options[distSel.selectedIndex];
+            if (cur && cur.hidden) distSel.value = '';
+        }
+    }
+
     function applyFilters(shouldFitBounds = false) {
         const query = document.getElementById('mapSearchInput').value.toLowerCase().trim();
+        const stateSlug = document.getElementById('stateFilter')?.value || '';
         const districtSlug = document.getElementById('districtFilter').value;
         const categorySlug = document.getElementById('categoryFilter').value;
         const checkedStatuses = Array.from(document.querySelectorAll('.status-filter-check:checked')).map(el => el.value);
@@ -1598,14 +1625,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const st = dest.verification_status || 'PENDING';
             const normSt = (st === 'LIVE') ? 'VERIFIED' : st;
             if (!checkedStatuses.includes(normSt)) return false;
+            if (stateSlug && dest.state_slug !== stateSlug) return false;
             if (districtSlug && dest.district_slug !== districtSlug) return false;
             if (categorySlug && dest.category_slug !== categorySlug) return false;
             if (query) {
                 const matchName = dest.name.toLowerCase().includes(query);
                 const matchLoc = dest.locality ? dest.locality.toLowerCase().includes(query) : false;
+                const matchDist = dest.district ? dest.district.toLowerCase().includes(query) : false;
+                const matchState = dest.state ? dest.state.toLowerCase().includes(query) : false;
                 const matchDesc = dest.short_description ? dest.short_description.toLowerCase().includes(query) : false;
                 const matchAct = dest.activities ? dest.activities.some(a => a.toLowerCase().includes(query)) : false;
-                if (!matchName && !matchLoc && !matchDesc && !matchAct) return false;
+                if (!matchName && !matchLoc && !matchDist && !matchState && !matchDesc && !matchAct) return false;
             }
             return true;
         });
@@ -1630,6 +1660,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    document.getElementById('stateFilter')?.addEventListener('change', function() {
+        syncDistrictOptionsForState(this.value);
+        applyFilters(true);
+    });
+    syncDistrictOptionsForState(document.getElementById('stateFilter')?.value || '');
     document.getElementById('districtFilter').addEventListener('change', () => applyFilters(true));
     document.getElementById('categoryFilter').addEventListener('change', () => applyFilters(true));
     document.querySelectorAll('.status-filter-check').forEach(chk => {
@@ -1642,6 +1677,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
         document.getElementById('mapSearchInput').value = '';
+        if (document.getElementById('stateFilter')) document.getElementById('stateFilter').value = '';
+        syncDistrictOptionsForState('');
         document.getElementById('districtFilter').value = '';
         document.getElementById('categoryFilter').value = '';
         autoList.style.display = 'none';

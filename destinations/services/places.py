@@ -245,32 +245,54 @@ def discover_nearby_places(lat, lng, category_filter='attractions', radius_km=15
     return payload
 
 
-def geocode_kerala_location(query):
+def geocode_india_location(query, state_name=''):
     """
-    Search Kerala destinations/hubs first; optionally fall back to cached Google Geocoding
-    or Nominatim scoped strictly to Kerala, India.
+    Search verified Indian Destinations, Cities, States/UTs, and Transport Hubs first;
+    optionally fall back to cached Google Geocoding or Nominatim scoped to India.
     """
+    from destinations.models import City, Destination, StateOrUT
     q = (query or '').strip()
     if len(q) < 2:
         return []
 
+    out = []
+    for c in City.objects.filter(name__icontains=q).select_related('state')[:4]:
+        out.append({
+            'label': f'{c.name}, {c.state.name}',
+            'lat': float(c.latitude),
+            'lng': float(c.longitude),
+            'kind': 'city',
+            'source_label': 'Verified India City Directory',
+        })
+    for d in Destination.objects.filter(
+        Q(name__icontains=q) | Q(village_locality__icontains=q),
+        verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE],
+    ).select_related('district', 'state')[:4]:
+        st_lbl = d.state.name if d.state_id else 'Kerala'
+        out.append({
+            'label': f'{d.name} ({d.district.name}, {st_lbl})',
+            'lat': float(d.latitude),
+            'lng': float(d.longitude),
+            'kind': 'destination',
+            'source_label': 'Verified Destination DB',
+        })
+
     hub_hits = TransportHub.objects.filter(
         Q(name__icontains=q) | Q(district__name__icontains=q) | Q(code__iexact=q),
         verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE],
-    ).select_related('district')[:5]
+    ).select_related('district')[:4]
 
-    out = [
-        {
+    for h in hub_hits:
+        out.append({
             'label': f'{h.name} ({h.get_hub_type_display()}, {h.district.name})',
             'lat': float(h.latitude),
             'lng': float(h.longitude),
             'kind': 'transport_hub',
             'source_label': 'Verified Transport Hub',
-        }
-        for h in hub_hits
-    ]
+        })
 
-    cache_key = hashlib.sha256(f'geo_v1|{q.lower()}'.encode('utf-8')).hexdigest()
+    scope_suffix = f'{state_name}, India' if state_name else 'India'
+    cache_key = hashlib.sha256(f'geo_in_v2|{scope_suffix.lower()}|{q.lower()}'.encode('utf-8')).hexdigest()
     cached = MapApiCache.get_cached(cache_key)
     if cached and isinstance(cached.get('results'), list):
         return out + cached['results']
@@ -281,7 +303,7 @@ def geocode_kerala_location(query):
         try:
             url = (
                 'https://maps.googleapis.com/maps/api/geocode/json?'
-                + urllib.parse.urlencode({'address': f'{q}, Kerala, India', 'key': server_key})
+                + urllib.parse.urlencode({'address': f'{q}, {scope_suffix}', 'key': server_key})
             )
             with urllib.request.urlopen(urllib.request.Request(url), timeout=4.0) as resp:
                 data = json.loads(resp.read().decode('utf-8'))
@@ -302,9 +324,9 @@ def geocode_kerala_location(query):
             nom_base = getattr(settings, 'NOMINATIM_BASE_URL', 'https://nominatim.openstreetmap.org')
             url = (
                 f'{nom_base}/search?'
-                + urllib.parse.urlencode({'q': f'{q}, Kerala, India', 'format': 'json', 'limit': 3})
+                + urllib.parse.urlencode({'q': f'{q}, {scope_suffix}', 'countrycodes': 'in', 'format': 'json', 'limit': 3})
             )
-            req = urllib.request.Request(url, headers={'User-Agent': 'KeralaSmartTourism/2.0'})
+            req = urllib.request.Request(url, headers={'User-Agent': 'IndiaSmartTourism/3.0'})
             with urllib.request.urlopen(req, timeout=4.0) as resp:
                 rows = json.loads(resp.read().decode('utf-8'))
             for r in rows[:3]:
@@ -321,3 +343,8 @@ def geocode_kerala_location(query):
     if ext:
         MapApiCache.set_cached(cache_key, 'geocode', 'geocode', {'results': ext}, ttl_minutes=720)
     return out + ext
+
+
+def geocode_kerala_location(query):
+    """Backwards-compatible alias delegating to India-aware location geocoding."""
+    return geocode_india_location(query)

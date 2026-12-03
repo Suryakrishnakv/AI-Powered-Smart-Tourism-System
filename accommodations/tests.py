@@ -191,10 +191,10 @@ class Phase5AccommodationTests(TestCase):
         )
 
     def test_01_duplicate_prevention_and_kerala_coordinate_validation(self):
-        """1. Reject out-of-Kerala GPS coordinates and duplicate (name, district) properties."""
+        """1. Reject out-of-India GPS coordinates and duplicate (name, district) properties."""
         bad = Accommodation(
             name='Outside Stay', slug='outside-stay', category=self.cat_hill, district=self.idk,
-            latitude=Decimal('15.500000'), longitude=Decimal('76.000000'),
+            latitude=Decimal('51.507400'), longitude=Decimal('0.127800'),
             description='Test', source_name='Test',
         )
         with self.assertRaises(ValidationError):

@@ -4,11 +4,12 @@ import math
 import urllib.error
 import urllib.request
 from django.conf import settings
+from core.models import INDIA_MAX_LAT, INDIA_MAX_LNG, INDIA_MIN_LAT, INDIA_MIN_LNG
 from destinations.models import MapApiCache
 
-# Bounding box slightly wider than Kerala boundaries to accept valid gateway hubs/interstate edges
-KERALA_MIN_LAT, KERALA_MAX_LAT = 7.8, 13.2
-KERALA_MIN_LNG, KERALA_MAX_LNG = 74.4, 78.2
+# All-India bounding box (Indira Point / Andaman & Nicobar to Ladakh & Arunachal Pradesh)
+KERALA_MIN_LAT, KERALA_MAX_LAT = INDIA_MIN_LAT, INDIA_MAX_LAT
+KERALA_MIN_LNG, KERALA_MAX_LNG = INDIA_MIN_LNG, INDIA_MAX_LNG
 
 
 def get_map_provider_config():
@@ -60,8 +61,8 @@ def validate_coordinate_pair(lat, lng):
         return False, None, 'Coordinates cannot be NaN or infinite.'
     if not (-90.0 <= flat <= 90.0 and -180.0 <= flng <= 180.0):
         return False, None, 'Coordinates outside valid global WGS-84 bounds.'
-    if not (KERALA_MIN_LAT <= flat <= KERALA_MAX_LAT and KERALA_MIN_LNG <= flng <= KERALA_MAX_LNG):
-        return False, None, 'Coordinates fall outside the supported Kerala travel region.'
+    if not (INDIA_MIN_LAT <= flat <= INDIA_MAX_LAT and INDIA_MIN_LNG <= flng <= INDIA_MAX_LNG):
+        return False, None, 'Coordinates fall outside the supported India travel region.'
     return True, (flat, flng), ''
 
 

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}God's Own Country | Kerala AI Smart Tourism{% endblock %}
+{% block title %}India Smart Tourism | AI-Powered All-India Travel Management{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -166,25 +166,49 @@
 <section class="hero-kerala text-center">
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-lg-9">
+            <div class="col-lg-10">
                 <span class="hero-badge">
-                    <i class="bi bi-geo-alt-fill text-warning"></i> Covering All 14 Districts of Kerala
+                    <i class="bi bi-globe-asia-australia text-warning"></i> Covering All {{ total_states_count|default:"28" }} States, {{ total_uts_count|default:"8" }} Union Territories &amp; 14 Districts of Kerala
                 </span>
                 <h1 class="display-4 font-heading fw-bold mb-3">
-                    Discover God's Own Country with Intelligent AI Travel Guidance
+                    India Smart Tourism &mdash; Explore Every State with Intelligent AI Guidance
                 </h1>
                 <p class="lead opacity-90 mb-4 px-lg-5">
-                    Personalized destination recommendations, GPS-powered nearby exploration, automated day-wise itineraries, verified transit schedules, and precision travel budget tracking.
+                    Unified All-India interactive maps, national destination discovery, Kerala heritage core, multi-state day-wise trip planning, verified transport &amp; stays, live weather alerts, and Digital Tourism Passport.
                 </p>
+
+                <!-- Unified National Search Bar -->
+                <form action="{% url 'destinations:india_search' %}" method="get" class="row g-2 justify-content-center mb-4 mx-auto" style="max-width: 780px;">
+                    <div class="col-md-5">
+                        <input type="text" name="q" class="form-control form-control-lg border-0 shadow-sm" placeholder="Search places across India (e.g. Munnar, Taj Mahal, Ooty)...">
+                    </div>
+                    <div class="col-md-4">
+                        <select name="state" class="form-select form-select-lg border-0 shadow-sm">
+                            <option value="">All 28 States &amp; 8 UTs</option>
+                            {% for st in all_states %}
+                            <option value="{{ st.slug }}">{{ st.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold text-dark shadow-sm">
+                            <i class="bi bi-search me-1"></i>Search India
+                        </button>
+                    </div>
+                </form>
+
                 <div class="d-flex flex-wrap justify-content-center gap-3">
-                    <a href="{% url 'destinations:kerala_map' %}" class="btn btn-warning btn-lg px-4 fw-semibold text-dark shadow-sm d-inline-flex align-items-center gap-2">
+                    <a href="{% url 'destinations:india_map' %}" class="btn btn-warning btn-lg px-4 fw-semibold text-dark shadow-sm d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-globe-asia-australia"></i><span>Interactive India Map</span>
+                    </a>
+                    <a href="{% url 'destinations:kerala_map' %}" class="btn btn-light btn-lg px-4 fw-semibold text-success shadow-sm d-inline-flex align-items-center gap-2">
                         <i class="bi bi-map-fill"></i><span>Interactive Kerala Map</span>
                     </a>
-                    <a href="{% url 'destinations:trip_create' %}" class="btn btn-light btn-lg px-4 fw-semibold text-success shadow-sm d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-signpost-split-fill"></i><span>Plan Multi-Day Trip</span>
+                    <a href="{% url 'destinations:states_list' %}" class="btn btn-outline-light btn-lg px-4 d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-grid-3x3-gap"></i><span>Explore 36 States &amp; UTs</span>
                     </a>
-                    <a href="#districts" class="btn btn-outline-light btn-lg px-4 d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-compass"></i><span>Explore 14 Districts</span>
+                    <a href="{% url 'destinations:trip_create' %}" class="btn btn-outline-light btn-lg px-4 d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-signpost-split-fill"></i><span>Plan Multi-State Trip</span>
                     </a>
                 </div>
             </div>
@@ -200,8 +224,17 @@
                 <div class="hero-stat-card">
                     <div class="hero-stat-icon"><i class="bi bi-geo-alt-fill"></i></div>
                     <div>
-                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">{{ total_destinations|default:"627" }}</div>
+                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">{{ total_destinations|default:"670" }}</div>
                         <div class="small text-muted">Curated Destinations</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="hero-stat-card">
+                    <div class="hero-stat-icon"><i class="bi bi-globe-asia-australia"></i></div>
+                    <div>
+                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">{{ total_states_count|default:"28" }} States + {{ total_uts_count|default:"8" }} UTs</div>
+                        <div class="small text-muted">All India Coverage</div>
                     </div>
                 </div>
             </div>
@@ -210,16 +243,7 @@
                     <div class="hero-stat-icon"><i class="bi bi-grid-1x2-fill"></i></div>
                     <div>
                         <div class="fs-5 fw-bold text-dark lh-1 mb-1">{{ active_districts_count|default:"14" }} / 14</div>
-                        <div class="small text-muted">Kerala Districts</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="hero-stat-card">
-                    <div class="hero-stat-icon"><i class="bi bi-signpost-split-fill"></i></div>
-                    <div>
-                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">OSRM Routing</div>
-                        <div class="small text-muted">Smart Route Optimizer</div>
+                        <div class="small text-muted">Kerala Heritage Core</div>
                     </div>
                 </div>
             </div>
@@ -339,6 +363,85 @@
         </div>
     </div>
 </section>
+
+<!-- Explore Indian States & Union Territories -->
+{% if states_uts %}
+<section class="py-5 bg-white border-top">
+    <div class="container py-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">National Directory</span>
+                <h2 class="font-heading fw-bold mt-1 mb-0">Explore States &amp; Union Territories</h2>
+            </div>
+            <a href="{% url 'destinations:states_list' %}" class="btn btn-outline-success btn-sm mt-2 mt-md-0">View All {{ total_states_count|add:total_uts_count }} Regions &rarr;</a>
+        </div>
+        <div class="row g-3">
+            {% for st in states_uts %}
+            <div class="col-xl-2 col-md-3 col-6">
+                <a href="{% url 'destinations:state_detail' st.slug %}" class="district-pill shadow-sm d-flex justify-content-between align-items-center p-2.5 text-decoration-none">
+                    <span class="fw-semibold text-dark text-truncate">{{ st.name }}</span>
+                    <span class="badge bg-success-subtle text-success">{{ st.code }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Popular National & Featured Kerala Destinations -->
+{% if popular_national or featured_kerala %}
+<section class="py-5 bg-light border-top">
+    <div class="container py-3">
+        <div class="row g-4">
+            {% if featured_kerala %}
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="font-heading fw-bold mb-0">Featured Kerala Heritage Destinations</h4>
+                    <a href="{% url 'destinations:india_search' %}?state=kerala" class="small text-success text-decoration-none">All Kerala &rarr;</a>
+                </div>
+                <div class="row g-3">
+                    {% for d in featured_kerala %}
+                    <div class="col-sm-6">
+                        <a href="{{ d.get_absolute_url }}" class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden text-decoration-none text-dark">
+                            <img src="{{ d.display_image_url }}" alt="{{ d.name }}" style="height:120px;object-fit:cover;" onerror="this.onerror=null;this.src='{{ d.fallback_image_url }}';">
+                            <div class="p-3">
+                                <span class="badge bg-success-subtle text-success mb-1">{{ d.district.name }}</span>
+                                <h6 class="fw-bold mb-1">{{ d.name }}</h6>
+                                <small class="text-muted">{{ d.category.name }}</small>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% if popular_national %}
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="font-heading fw-bold mb-0">Iconic &amp; Recently Verified National Sites</h4>
+                    <a href="{% url 'destinations:india_search' %}" class="small text-success text-decoration-none">Explore India &rarr;</a>
+                </div>
+                <div class="row g-3">
+                    {% for d in popular_national %}
+                    <div class="col-sm-6">
+                        <a href="{{ d.get_absolute_url }}" class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden text-decoration-none text-dark">
+                            <img src="{{ d.display_image_url }}" alt="{{ d.name }}" style="height:120px;object-fit:cover;" onerror="this.onerror=null;this.src='{{ d.fallback_image_url }}';">
+                            <div class="p-3">
+                                <span class="badge bg-primary-subtle text-primary mb-1">{% if d.state %}{{ d.state.name }}{% else %}India{% endif %}</span>
+                                <h6 class="fw-bold mb-1">{{ d.name }}</h6>
+                                <small class="text-muted">{{ d.category.name }}</small>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
 
 <!-- 14 Districts Section -->
 <section id="districts" class="py-5 bg-white border-top border-bottom">

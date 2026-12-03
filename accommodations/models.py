@@ -8,7 +8,8 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
-from destinations.models import Destination, District, SavedTrip
+from core.models import validate_india_lat_lng
+from destinations.models import City, Destination, District, SavedTrip, StateOrUT
 
 
 def validate_stay_image(value):
@@ -122,8 +123,14 @@ class Accommodation(models.Model):
     category = models.ForeignKey(
         AccommodationCategory, on_delete=models.PROTECT, related_name='accommodations'
     )
+    state = models.ForeignKey(
+        StateOrUT, on_delete=models.PROTECT, null=True, blank=True, related_name='accommodations'
+    )
     district = models.ForeignKey(
         District, on_delete=models.PROTECT, related_name='accommodations'
+    )
+    city = models.ForeignKey(
+        City, on_delete=models.SET_NULL, null=True, blank=True, related_name='accommodations'
     )
     data_source = models.ForeignKey(
         AccommodationDataSource, on_delete=models.SET_NULL, null=True, blank=True, related_name='accommodations'
@@ -200,10 +207,12 @@ class Accommodation(models.Model):
 
     def clean(self):
         super().clean()
-        if self.latitude is not None and not (8.0 <= float(self.latitude) <= 13.0):
-            raise ValidationError({'latitude': 'Latitude must lie within Kerala geographic bounds (8.0 to 13.0).'})
-        if self.longitude is not None and not (74.5 <= float(self.longitude) <= 77.8):
-            raise ValidationError({'longitude': 'Longitude must lie within Kerala geographic bounds (74.5 to 77.8).'})
+        validate_india_lat_lng(self.latitude, self.longitude)
+
+    def save(self, *args, **kwargs):
+        if kwargs.get('update_fields') is None and self.district_id and not self.state_id:
+            self.state_id = self.district.state_id
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f'{self.name} ({self.district.name})'

@@ -7,32 +7,84 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.urls import reverse
 from django.utils import timezone
-from core.models import VerifiableDataModel
+from core.models import VerifiableDataModel, validate_india_lat_lng
+
+
+class Country(VerifiableDataModel):
+    """Sovereign country level of the national tourism hierarchy (India)."""
+    name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=120, unique=True)
+    iso_code = models.CharField(max_length=5, unique=True, default='IN')
+    iso3_code = models.CharField(max_length=5, default='IND')
+    capital = models.CharField(max_length=120, default='New Delhi')
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = 'Country'
+        verbose_name_plural = 'Countries'
+
+    def __str__(self):
+        return f'{self.name} ({self.iso_code})'
+
+
+class StateOrUT(VerifiableDataModel):
+    """All 28 Indian States and 8 Union Territories under Country."""
+    class RegionType(models.TextChoices):
+        STATE = 'STATE', 'State'
+        UT = 'UT', 'Union Territory'
+
+    country = models.ForeignKey(Country, on_delete=models.PROTECT, related_name='states')
+    name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=120, unique=True)
+    code = models.CharField(max_length=10, unique=True, help_text='Official state/UT code (e.g. KL, TN, KA, DL, JK)')
+    region_type = models.CharField(max_length=10, choices=RegionType.choices, default=RegionType.STATE, db_index=True)
+    capital = models.CharField(max_length=120, blank=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    official_tourism_website = models.URLField(max_length=500, blank=True)
+    tourism_helpline = models.CharField(max_length=120, blank=True)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = 'State / Union Territory'
+        verbose_name_plural = 'States & Union Territories'
+
+    def __str__(self):
+        return f'{self.name} ({self.get_region_type_display()})'
+
+    def get_absolute_url(self):
+        return reverse('destinations:state_detail', kwargs={'state_slug': self.slug})
 
 
 class District(VerifiableDataModel):
     """
-    District model representing one of the 14 official revenue districts of Kerala.
-    Inherits verifiable provenance and tracking.
+    Administrative district belonging to an Indian State or Union Territory.
+    Preserves all 14 existing Kerala district records, slugs, and IDs cleanly.
     """
-    name = models.CharField(max_length=100, unique=True, verbose_name="District Name")
-    slug = models.SlugField(max_length=100, unique=True)
+    state = models.ForeignKey(
+        StateOrUT, on_delete=models.PROTECT, related_name='districts',
+        null=True, blank=True, verbose_name='State / Union Territory'
+    )
+    name = models.CharField(max_length=100, verbose_name="District Name")
+    slug = models.SlugField(max_length=120, unique=True)
     headquarters = models.CharField(max_length=100, verbose_name="District Headquarters")
     description = models.TextField(verbose_name="District Overview")
     latitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="Center Latitude")
     longitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="Center Longitude")
     cover_image = models.ImageField(upload_to='districts/', blank=True, null=True)
     cover_image_url = models.URLField(max_length=500, blank=True, help_text="Verified official or Commons image URL")
-    official_dtpc_website = models.URLField(max_length=500, blank=True, verbose_name="Official DTPC Website")
-    dtpc_contact = models.CharField(max_length=200, blank=True, verbose_name="DTPC Helpline / Contact")
+    official_dtpc_website = models.URLField(max_length=500, blank=True, verbose_name="Official DTPC / District Portal")
+    dtpc_contact = models.CharField(max_length=200, blank=True, verbose_name="District Helpline / Contact")
 
     class Meta:
         ordering = ['name']
-        verbose_name = "Kerala District"
-        verbose_name_plural = "Kerala Districts"
+        unique_together = ('state', 'name')
+        verbose_name = "District"
+        verbose_name_plural = "Districts"
 
     def __str__(self):
-        return self.name
+        return f'{self.name} ({self.state.code})' if self.state_id else self.name
 
     def clean(self):
         super().clean()
@@ -40,6 +92,31 @@ class District(VerifiableDataModel):
             raise ValidationError({'latitude': 'Latitude must be between -90 and 90 degrees.'})
         if self.longitude is not None and (self.longitude < -180 or self.longitude > 180):
             raise ValidationError({'longitude': 'Longitude must be between -180 and 180 degrees.'})
+
+
+class City(VerifiableDataModel):
+    """Major city / town / gateway urban centre linked to an Indian State/UT and District."""
+    state = models.ForeignKey(StateOrUT, on_delete=models.PROTECT, related_name='cities')
+    district = models.ForeignKey(District, on_delete=models.SET_NULL, null=True, blank=True, related_name='cities')
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=140, unique=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    is_major_hub = models.BooleanField(default=True)
+    description = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ['state__name', 'name']
+        unique_together = ('state', 'name')
+        verbose_name = 'City / Town'
+        verbose_name_plural = 'Cities & Towns'
+
+    def clean(self):
+        super().clean()
+        validate_india_lat_lng(self.latitude, self.longitude)
+
+    def __str__(self):
+        return f'{self.name}, {self.state.code}'
 
 
 class Category(models.Model):
@@ -62,12 +139,15 @@ class Category(models.Model):
 
 class Destination(VerifiableDataModel):
     """
-    Real tourist destination belonging strictly to a Kerala District.
+    Real tourist destination belonging strictly to an Indian State/UT and District.
     Inherits VerifiableDataModel for strict source provenance & verification status.
     """
     name = models.CharField(max_length=200, verbose_name="Destination Name")
     slug = models.SlugField(max_length=200, unique=True)
+    country = models.ForeignKey(Country, on_delete=models.PROTECT, null=True, blank=True, related_name='destinations')
+    state = models.ForeignKey(StateOrUT, on_delete=models.PROTECT, null=True, blank=True, related_name='destinations')
     district = models.ForeignKey(District, on_delete=models.PROTECT, related_name='destinations', verbose_name="District")
+    city = models.ForeignKey(City, on_delete=models.SET_NULL, null=True, blank=True, related_name='destinations')
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='destinations', verbose_name="Category")
     
     short_description = models.TextField(max_length=500, verbose_name="Brief Summary")
@@ -125,6 +205,16 @@ class Destination(VerifiableDataModel):
 
     def __str__(self):
         return f"{self.name} ({self.district.name})"
+
+    def save(self, *args, **kwargs):
+        if kwargs.get('update_fields') is None and self.district_id:
+            dist = self.district
+            if dist.state_id:
+                if not self.state_id:
+                    self.state_id = dist.state_id
+                if not self.country_id:
+                    self.country_id = dist.state.country_id
+        super().save(*args, **kwargs)
 
     def clean(self):
         super().clean()
@@ -686,7 +776,9 @@ class TransportHub(VerifiableDataModel):
         WATER_METRO = 'WATER_METRO', 'Water Metro Terminal'
 
     name = models.CharField(max_length=200)
+    state = models.ForeignKey(StateOrUT, on_delete=models.PROTECT, null=True, blank=True, related_name='transport_hubs')
     district = models.ForeignKey(District, on_delete=models.CASCADE, related_name='transport_hubs')
+    city = models.ForeignKey(City, on_delete=models.SET_NULL, null=True, blank=True, related_name='transport_hubs')
     hub_type = models.CharField(max_length=20, choices=HubType.choices, db_index=True)
     code = models.CharField(max_length=20, blank=True, help_text="IATA/IRCTC station code if applicable")
     locality = models.CharField(max_length=150, blank=True)
@@ -705,10 +797,7 @@ class TransportHub(VerifiableDataModel):
 
     def clean(self):
         super().clean()
-        if self.latitude is not None and not (8.0 <= float(self.latitude) <= 13.0):
-            raise ValidationError({'latitude': 'Latitude must lie within Kerala geographic bounds (8.0 to 13.0).'})
-        if self.longitude is not None and not (74.5 <= float(self.longitude) <= 77.8):
-            raise ValidationError({'longitude': 'Longitude must lie within Kerala geographic bounds (74.5 to 77.8).'})
+        validate_india_lat_lng(self.latitude, self.longitude)
         if self.code:
             norm_code = self.code.strip().upper()
             dup_qs = TransportHub.objects.filter(hub_type=self.hub_type, code__iexact=norm_code)
@@ -716,6 +805,11 @@ class TransportHub(VerifiableDataModel):
                 dup_qs = dup_qs.exclude(pk=self.pk)
             if dup_qs.exists():
                 raise ValidationError({'code': f'A {self.get_hub_type_display()} with code {norm_code} already exists.'})
+
+    def save(self, *args, **kwargs):
+        if kwargs.get('update_fields') is None and self.district_id and not self.state_id:
+            self.state_id = self.district.state_id
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} ({self.get_hub_type_display()}, {self.district.name})"

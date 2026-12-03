@@ -16,6 +16,7 @@ from destinations.models import (
     FavoriteDestination,
     SavedTrip,
     SavedTripStop,
+    StateOrUT,
     TransportHub,
 )
 from recommendations.models import (
@@ -47,9 +48,9 @@ def _parse_date(val):
         return None
 
 
-def get_executive_dashboard_metrics(date_from=None, date_to=None, district_slug='', category_slug=''):
+def get_executive_dashboard_metrics(date_from=None, date_to=None, district_slug='', category_slug='', state_slug=''):
     """
-    Compute live, database-grounded metrics across all 7 Kerala Smart Tourism modules.
+    Compute live, database-grounded metrics across all Kerala & All-India tourism modules.
     Strictly distinguishes static destination inventory from actual tourist visits/views/trips.
     """
     d_from = _parse_date(date_from)
@@ -82,7 +83,9 @@ def get_executive_dashboard_metrics(date_from=None, date_to=None, district_slug=
     ]
 
     # 2. Destinations Inventory & Verification Distribution
-    dest_qs = Destination.objects.select_related('district', 'category')
+    dest_qs = Destination.objects.select_related('state', 'district__state', 'category')
+    if state_slug:
+        dest_qs = dest_qs.filter(Q(state__slug=state_slug) | Q(district__state__slug=state_slug))
     if district_slug:
         dest_qs = dest_qs.filter(district__slug=district_slug)
     if category_slug:
@@ -114,6 +117,8 @@ def get_executive_dashboard_metrics(date_from=None, date_to=None, district_slug=
         trips_qs = trips_qs.filter(created_at__date__gte=d_from)
     if d_to:
         trips_qs = trips_qs.filter(created_at__date__lte=d_to)
+    if state_slug:
+        trips_qs = trips_qs.filter(stops__destination__state__slug=state_slug).distinct()
     if district_slug:
         trips_qs = trips_qs.filter(stops__destination__district__slug=district_slug).distinct()
     if category_slug:
@@ -180,7 +185,9 @@ def get_executive_dashboard_metrics(date_from=None, date_to=None, district_slug=
         .values_list('district__slug', 'cnt')
     )
 
-    districts_qs = District.objects.all().order_by('name')
+    districts_qs = District.objects.select_related('state').all().order_by('name')
+    if state_slug:
+        districts_qs = districts_qs.filter(state__slug=state_slug)
     if district_slug:
         districts_qs = districts_qs.filter(slug=district_slug)
 
@@ -291,12 +298,43 @@ def get_executive_dashboard_metrics(date_from=None, date_to=None, district_slug=
         'safety_notices_verified': DestinationSafetyNotice.objects.filter(verification_status=SafetyVerificationStatus.VERIFIED).count(),
     }
 
+    # 7. All-India States & UTs Analytics Summary
+    states_qs = StateOrUT.objects.annotate(
+        dest_cnt=Count('destinations', distinct=True),
+        district_cnt=Count('districts', distinct=True),
+        hub_cnt=Count('transport_hubs', distinct=True),
+        stay_cnt=Count('accommodations', distinct=True),
+    ).order_by('name')
+    if state_slug:
+        states_qs = states_qs.filter(slug=state_slug)
+
+    state_analytics = [
+        {
+            'name': s.name,
+            'slug': s.slug,
+            'code': s.code,
+            'region_type': s.region_type,
+            'destinations_total': s.dest_cnt,
+            'districts_total': s.district_cnt,
+            'transport_hubs': s.hub_cnt,
+            'accommodations': s.stay_cnt,
+        }
+        for s in states_qs
+    ]
+
     return {
         'filters': {
             'date_from': d_from.isoformat() if d_from else '',
             'date_to': d_to.isoformat() if d_to else '',
+            'state': state_slug,
             'district': district_slug,
             'category': category_slug,
+        },
+        'national': {
+            'states_count': StateOrUT.objects.filter(region_type='STATE').count(),
+            'uts_count': StateOrUT.objects.filter(region_type='UT').count(),
+            'districts_count': District.objects.count(),
+            'state_analytics': state_analytics,
         },
         'tourists': {
             'total': total_tourists,

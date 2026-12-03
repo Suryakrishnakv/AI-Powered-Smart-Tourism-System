@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}National Tourism Search | India Smart Tourism{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 class="font-heading fw-bold h3 mb-0"><i class="bi bi-search text-success me-2"></i>All-India Destination Search</h1>
+                <small class="text-muted">Filter verified &amp; curated attractions across all 28 States, 8 UTs &amp; Kerala's 14 districts ({{ total_count }} match(es)).</small>
+            </div>
+            <a href="{% url 'destinations:india_map' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-map me-1"></i>Open National Map</a>
+        </div>
+
+        <form method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4 row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Keyword / City / Attraction</label>
+                <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="e.g. Munnar, Taj Mahal, Ooty...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">State / UT</label>
+                <select name="state" class="form-select form-select-sm">
+                    <option value="">All India (36)</option>
+                    {% for s in states %}
+                    <option value="{{ s.slug }}" {% if filters.state == s.slug %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">District</label>
+                <select name="district" class="form-select form-select-sm">
+                    <option value="">All Districts</option>
+                    {% for d in districts %}
+                    <option value="{{ d.slug }}" {% if filters.district == d.slug %}selected{% endif %}>{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Category</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c.slug }}" {% if filters.category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-bold mb-1">Season</label>
+                <input type="text" name="season" value="{{ filters.season }}" class="form-control form-control-sm" placeholder="Oct/Winter">
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Search</button>
+                <a href="{% url 'destinations:india_search' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+
+        <div class="row g-3 mb-4">
+            {% for dest in page_obj %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-column">
+                    <img src="{{ dest.display_image_url }}" alt="{{ dest.name }}" style="height:145px;object-fit:cover;" onerror="this.onerror=null;this.src='{{ dest.fallback_image_url }}';">
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-success-subtle text-success">{% if dest.state %}{{ dest.state.name }}{% else %}Kerala{% endif %}</span>
+                            <span class="badge bg-primary-subtle text-primary">{{ dest.verification_status }}</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">{{ dest.name }}</h6>
+                        <small class="text-muted mb-1">{{ dest.district.name }} &bull; {{ dest.category.name }}</small>
+                        <p class="small text-secondary mb-2">{{ dest.short_description|truncatechars:85 }}</p>
+                        <a href="{{ dest.get_absolute_url }}" class="btn btn-kerala-primary btn-sm mt-auto">Details</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12"><div class="alert alert-light border text-center py-4 small">No destinations matched your filters. Try broadening the State/Category selection.</div></div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Search pagination">
+            <ul class="pagination pagination-sm justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&state={{ filters.state }}&district={{ filters.district }}&category={{ filters.category }}&season={{ filters.season }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&state={{ filters.state }}&district={{ filters.district }}&category={{ filters.category }}&season={{ filters.season }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

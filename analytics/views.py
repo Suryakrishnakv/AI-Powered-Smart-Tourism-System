@@ -24,7 +24,26 @@ from analytics.services.reports import (
     export_report_xlsx,
 )
 from core.models import VerificationStatus
-from destinations.models import Category, District
+from destinations.models import Category, Destination, District, StateOrUT
+
+
+def _resolve_admin_scope(user, req_state='', req_district=''):
+    """Enforce Super Admin, State Admin, and District Admin RBAC scopes cleanly."""
+    if user.is_superuser:
+        return 'SUPER_ADMIN', req_state, req_district, None
+    scope = getattr(user, 'admin_scope', None)
+    if not scope or scope.role_level == 'SUPER_ADMIN':
+        return 'SUPER_ADMIN', req_state, req_district, scope
+    if scope.role_level == 'STATE_ADMIN' and scope.assigned_state_id:
+        locked_state = scope.assigned_state.slug
+        if req_district and not District.objects.filter(slug=req_district, state=scope.assigned_state).exists():
+            req_district = ''
+        return 'STATE_ADMIN', locked_state, req_district, scope
+    if scope.role_level == 'DISTRICT_ADMIN' and scope.assigned_district_id:
+        locked_dist = scope.assigned_district.slug
+        locked_state = scope.assigned_district.state.slug if scope.assigned_district.state_id else ''
+        return 'DISTRICT_ADMIN', locked_state, locked_dist, scope
+    return 'SUPER_ADMIN', req_state, req_district, scope
 
 
 def _client_ip(request):
@@ -61,13 +80,17 @@ def admin_api_required(view_func):
 @admin_page_required
 @require_GET
 def admin_dashboard_view(request):
-    """Executive Phase 7 Admin Command Center using live PostgreSQL records."""
-    metrics = get_executive_dashboard_metrics()
+    """Executive Admin Command Center enforcing Super/State/District Admin scopes."""
+    role_level, scoped_state, scoped_dist, scope_obj = _resolve_admin_scope(request.user)
+    metrics = get_executive_dashboard_metrics(district_slug=scoped_dist, state_slug=scoped_state)
     return render(request, 'analytics/dashboard.html', {
         'metrics': metrics,
+        'role_level': role_level,
+        'scope_obj': scope_obj,
         'metrics_json': json.dumps({
             'verification_distribution': metrics['destinations']['verification_distribution'],
             'district_analytics': metrics['district_analytics'],
+            'state_analytics': metrics['national']['state_analytics'][:18],
             'monthly_registrations': metrics['tourists']['monthly_registrations'],
             'monthly_trips': metrics['trips']['monthly_trips'],
         }),
@@ -77,25 +100,33 @@ def admin_dashboard_view(request):
 @admin_page_required
 @require_GET
 def kerala_analytics_view(request):
-    """14-District Tourism Analytics with dynamic date/district/category filters & Chart.js visuals."""
+    """All-India & 14-District Kerala Analytics with State/District/Category/Date filters & Chart.js."""
     date_from = request.GET.get('date_from', '').strip()
     date_to = request.GET.get('date_to', '').strip()
+    state_slug = request.GET.get('state', '').strip()
     district_slug = request.GET.get('district', '').strip()
     category_slug = request.GET.get('category', '').strip()
 
+    role_level, state_slug, district_slug, scope_obj = _resolve_admin_scope(request.user, state_slug, district_slug)
+
     metrics = get_executive_dashboard_metrics(
-        date_from=date_from, date_to=date_to, district_slug=district_slug, category_slug=category_slug
+        date_from=date_from, date_to=date_to, district_slug=district_slug,
+        category_slug=category_slug, state_slug=state_slug,
     )
     return render(request, 'analytics/kerala_analytics.html', {
         'metrics': metrics,
+        'role_level': role_level,
+        'scope_obj': scope_obj,
         'metrics_json': json.dumps({
             'verification_distribution': metrics['destinations']['verification_distribution'],
             'category_distribution': metrics['destinations']['category_distribution'],
             'district_analytics': metrics['district_analytics'],
+            'state_analytics': metrics['national']['state_analytics'],
             'monthly_registrations': metrics['tourists']['monthly_registrations'],
             'monthly_trips': metrics['trips']['monthly_trips'],
         }),
-        'districts': District.objects.all().order_by('name'),
+        'states': StateOrUT.objects.all().order_by('name'),
+        'districts': District.objects.select_related('state').filter(state__slug=state_slug) if state_slug else District.objects.select_related('state').all().order_by('name'),
         'categories': Category.objects.all().order_by('name'),
     })
 
@@ -103,15 +134,21 @@ def kerala_analytics_view(request):
 @admin_api_required
 @require_GET
 def api_analytics_summary(request):
-    """Filterable JSON analytics feed backing dynamic Chart.js refreshes."""
+    """Filterable JSON analytics feed backing dynamic Chart.js refreshes & RBAC scope."""
+    role_level, state_slug, district_slug, _ = _resolve_admin_scope(
+        request.user,
+        request.GET.get('state', '').strip(),
+        request.GET.get('district', '').strip(),
+    )
     metrics = get_executive_dashboard_metrics(
         date_from=request.GET.get('date_from', '').strip(),
         date_to=request.GET.get('date_to', '').strip(),
-        district_slug=request.GET.get('district', '').strip(),
+        district_slug=district_slug,
         category_slug=request.GET.get('category', '').strip(),
+        state_slug=state_slug,
     )
-    # Remove QuerySet objects so response is purely JSON serializable
     safe_payload = {k: v for k, v in metrics.items() if k != 'recent_admin_audits'}
+    safe_payload['role_level'] = role_level
     return JsonResponse({'status': 'success', 'analytics': safe_payload})
 
 
@@ -131,7 +168,10 @@ def admin_unified_map_view(request):
 
 @admin_page_required
 def data_quality_center_view(request):
-    """Admin Data Quality Management Centre with non-destructive issue filters and safe updates."""
+    """Admin Data Quality Management Centre with non-destructive issue filters and RBAC checks."""
+    role_level, scoped_state, scoped_dist, _ = _resolve_admin_scope(
+        request.user, req_district=request.GET.get('district', '').strip()
+    )
     if request.method == 'POST':
         action = request.POST.get('action', '').strip()
         if action == 'fix_destination':
@@ -139,6 +179,13 @@ def data_quality_center_view(request):
             if not dest_id.isdigit():
                 messages.error(request, 'Invalid destination ID.')
                 return redirect('analytics:data_quality')
+            target = Destination.objects.select_related('state', 'district__state').filter(id=int(dest_id)).first()
+            if target:
+                t_state_slug = target.state.slug if target.state_id else (target.district.state.slug if target.district.state_id else '')
+                if role_level == 'STATE_ADMIN' and t_state_slug != scoped_state:
+                    return HttpResponseForbidden('403 Forbidden — Destination outside your assigned State Admin scope.')
+                if role_level == 'DISTRICT_ADMIN' and target.district.slug != scoped_dist:
+                    return HttpResponseForbidden('403 Forbidden — Destination outside your assigned District Admin scope.')
             dest, changes = apply_safe_destination_correction(
                 actor=request.user,
                 destination_id=int(dest_id),

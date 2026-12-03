@@ -30,7 +30,11 @@ class TouristProfile(models.Model):
     phone_number = models.CharField(max_length=20, blank=True, verbose_name="Phone Number")
     profile_image = models.ImageField(upload_to='profiles/', blank=True, null=True, verbose_name="Profile Image")
     address = models.TextField(blank=True, verbose_name="Address")
-    district = models.CharField(max_length=50, blank=True, choices=DISTRICT_CHOICES, verbose_name="Preferred/Home District")
+    home_state = models.ForeignKey(
+        'destinations.StateOrUT', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='resident_profiles', verbose_name="Home / Preferred State or UT"
+    )
+    district = models.CharField(max_length=100, blank=True, verbose_name="Preferred/Home District")
     
     # GPS Location and Interactive Map Coordinates
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name="GPS Latitude")
@@ -46,3 +50,33 @@ class TouristProfile(models.Model):
 
     def __str__(self):
         return f"{self.user.get_full_name() or self.user.username} ({self.phone_number or 'No phone'})"
+
+
+class AdminRoleScope(models.Model):
+    """
+    Role-Based Access Control (RBAC) scope for Super Admin, State Admin, and District Admin.
+    Tourists without an AdminRoleScope and without is_staff never access admin modules.
+    """
+    class RoleLevel(models.TextChoices):
+        SUPER_ADMIN = 'SUPER_ADMIN', 'Super Admin (All India)'
+        STATE_ADMIN = 'STATE_ADMIN', 'State / UT Admin'
+        DISTRICT_ADMIN = 'DISTRICT_ADMIN', 'District Admin'
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='admin_scope')
+    role_level = models.CharField(max_length=20, choices=RoleLevel.choices, default=RoleLevel.SUPER_ADMIN)
+    assigned_state = models.ForeignKey(
+        'destinations.StateOrUT', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='scoped_admins'
+    )
+    assigned_district = models.ForeignKey(
+        'destinations.District', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='scoped_admins'
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Admin Role Scope'
+        verbose_name_plural = 'Admin Role Scopes'
+
+    def __str__(self):
+        return f"{self.user.username} ({self.get_role_level_display()})"

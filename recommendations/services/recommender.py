@@ -13,7 +13,7 @@ from destinations.models import (
     FavoriteDestination,
     TransportHub,
 )
-from destinations.services.itinerary import KERALA_CITY_COORDS
+from destinations.services.itinerary import INDIA_CITY_COORDS, KERALA_CITY_COORDS
 from destinations.services.routing import calculate_haversine_km
 from recommendations.models import (
     PREFERENCE_CATEGORY_CHOICES,
@@ -148,7 +148,7 @@ def resolve_preference_origin(pref=None, override_lat=None, override_lng=None, o
         if pref.starting_latitude is not None and pref.starting_longitude is not None:
             return float(pref.starting_latitude), float(pref.starting_longitude), pref.starting_location_name or 'Selected Location'
         name_key = (pref.starting_location_name or '').strip().lower()
-        for label, coords in KERALA_CITY_COORDS.items():
+        for label, coords in INDIA_CITY_COORDS.items():
             if label in name_key:
                 return coords[0], coords[1], pref.starting_location_name
         profile = getattr(pref.user, 'tourist_profile', None)
@@ -156,11 +156,11 @@ def resolve_preference_origin(pref=None, override_lat=None, override_lng=None, o
             return float(profile.latitude), float(profile.longitude), profile.location_address or profile.district or 'Saved Profile GPS'
         if profile and profile.district:
             d_key = profile.district.lower()
-            for label, coords in KERALA_CITY_COORDS.items():
+            for label, coords in INDIA_CITY_COORDS.items():
                 if label in d_key:
                     return coords[0], coords[1], profile.district
 
-    return 9.9312, 76.2673, 'Kochi (Default Kerala Hub)'
+    return 9.9312, 76.2673, 'Kochi (Default India/Kerala Hub)'
 
 
 class RecommendationService:
@@ -332,10 +332,13 @@ class RecommendationService:
             and bool(dest.accessibility_info)
         )
 
+        st_obj = dest.state or (dest.district.state if dest.district_id else None)
         return {
             'id': dest.id,
             'name': dest.name,
             'slug': dest.slug,
+            'state': st_obj.name if st_obj else 'Kerala',
+            'state_slug': st_obj.slug if st_obj else 'kerala',
             'district': dest.district.name,
             'district_slug': dest.district.slug,
             'category': dest.category.name,
@@ -398,6 +401,7 @@ class RecommendationService:
             'travel_type': override.get('travel_type', pref.travel_type if pref else 'FAMILY'),
             'preferred_season': override.get('preferred_season', pref.preferred_season if pref else 'ANY'),
             'preferred_month': override.get('preferred_month', pref.preferred_month if pref else 0),
+            'preferred_state': override.get('preferred_state', ''),
             'wheelchair_accessible': override.get('wheelchair_accessible', pref.wheelchair_accessible if pref else False),
             'easy_walking': override.get('easy_walking', pref.easy_walking if pref else False),
             'senior_friendly': override.get('senior_friendly', pref.senior_friendly if pref else False),
@@ -444,12 +448,15 @@ class RecommendationService:
         qs = (
             Destination.objects.filter(verification_status__in=allowed_statuses)
             .exclude(verification_status=VerificationStatus.EXPIRED)
-            .select_related('district', 'category', 'fee_detail', 'operating_schedule')
+            .select_related('state', 'district__state', 'category', 'fee_detail', 'operating_schedule')
             .annotate(
                 approved_reviews_cnt=Count('reviews', filter=Q(reviews__is_approved=True)),
                 approved_rating_avg=Avg('reviews__rating', filter=Q(reviews__is_approved=True)),
             )
         )
+        pref_state = (params.get('preferred_state') or '').strip()
+        if pref_state:
+            qs = qs.filter(Q(state__slug=pref_state) | Q(district__state__slug=pref_state))
 
         max_km = params.get('max_distance_km')
         from django.utils import timezone as dj_tz
@@ -543,6 +550,20 @@ class RecommendationService:
                 if len(other_districts) >= 8:
                     break
 
+        state_reco_map = {}
+        for item in scored_all:
+            st_slug = item.get('state_slug', 'kerala')
+            if st_slug not in state_reco_map:
+                state_reco_map[st_slug] = {
+                    'state': item.get('state', 'Kerala'),
+                    'state_slug': st_slug,
+                    'top_score': item['score'],
+                    'top_place': item['name'],
+                    'count': 0,
+                }
+            state_reco_map[st_slug]['count'] += 1
+        recommended_states = sorted(state_reco_map.values(), key=lambda x: (-x['top_score'], -x['count']))[:8]
+
         payload = {
             'origin': {'lat': origin_lat, 'lng': origin_lng, 'name': origin_name},
             'params': params,
@@ -550,6 +571,7 @@ class RecommendationService:
             'radius_relaxed': bool(max_km is not None and not scored_within_radius),
             'weather_snapshot': weather_snapshot,
             'upcoming_festivals': verified_festivals[:6],
+            'recommended_states': recommended_states,
             'top_recommendations': pool[:24],
             'sections': {
                 'near_location': near_location,

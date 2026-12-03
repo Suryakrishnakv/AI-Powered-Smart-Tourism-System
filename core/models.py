@@ -1,6 +1,26 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+
+# All-India geographic bounding envelope (covers Ladakh ~37.6N to Andaman/Indira Point ~6.5N, Gujarat ~68.0E to Arunachal ~97.6E)
+INDIA_MIN_LAT, INDIA_MAX_LAT = 6.5, 37.6
+INDIA_MIN_LNG, INDIA_MAX_LNG = 68.0, 97.6
+
+
+def validate_india_lat_lng(latitude, longitude):
+    """Validate that optional coordinates lie inside India's sovereign geographic bounding range."""
+    errors = {}
+    if latitude is not None:
+        flat = float(latitude)
+        if not (INDIA_MIN_LAT <= flat <= INDIA_MAX_LAT):
+            errors['latitude'] = f'Latitude must lie within India geographic bounds ({INDIA_MIN_LAT} to {INDIA_MAX_LAT}).'
+    if longitude is not None:
+        flng = float(longitude)
+        if not (INDIA_MIN_LNG <= flng <= INDIA_MAX_LNG):
+            errors['longitude'] = f'Longitude must lie within India geographic bounds ({INDIA_MIN_LNG} to {INDIA_MAX_LNG}).'
+    if errors:
+        raise ValidationError(errors)
 
 
 class VerificationStatus(models.TextChoices):

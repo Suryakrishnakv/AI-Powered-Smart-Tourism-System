@@ -6,12 +6,15 @@ import os
 from django.shortcuts import render, get_object_or_404
 from django.conf import settings
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponse
-from django.db.models import F, Q
+from django.core.paginator import Paginator
+from django.db.models import Count, F, Q
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import csrf_exempt
 from core.models import VerificationStatus
 from .models import (
+    City,
+    Country,
     District,
     Category,
     Destination,
@@ -19,6 +22,7 @@ from .models import (
     SavedTrip,
     SavedTripStop,
     DestinationReview,
+    StateOrUT,
     TransportHub,
 )
 from .services.places import discover_nearby_places, geocode_kerala_location, get_nearest_transport_hubs
@@ -85,12 +89,30 @@ def serialize_destination(d, user_lat=None, user_lng=None, hubs_cache=None, favo
         for img in d.gallery_images.all()[:6]
     ]
 
+    state_obj = d.state or (d.district.state if d.district_id else None)
+    state_name = state_obj.name if state_obj else 'Kerala'
+    state_slug = state_obj.slug if state_obj else 'kerala'
+    state_code = state_obj.code if state_obj else 'KL'
+    fallback_helpline = (
+        state_obj.tourism_helpline if (state_obj and state_obj.tourism_helpline)
+        else ('DTPC Tourism Helpline: 1800-425-4747' if state_code == 'KL' else 'Incredible India Helpline: 1800-11-1363')
+    )
+    fallback_site = (
+        state_obj.official_tourism_website if (state_obj and state_obj.official_tourism_website)
+        else 'https://www.keralatourism.org/'
+    )
+
     data = {
         'id': d.id,
         'name': d.name,
         'slug': d.slug,
+        'country': 'India',
+        'state': state_name,
+        'state_slug': state_slug,
+        'state_code': state_code,
         'district': d.district.name,
         'district_slug': d.district.slug,
+        'city': d.city.name if d.city_id and d.city else (d.village_locality or ''),
         'category': d.category.name,
         'category_slug': d.category.slug,
         'category_icon': d.category.icon or 'bi-geo-alt',
@@ -101,7 +123,7 @@ def serialize_destination(d, user_lat=None, user_lng=None, hubs_cache=None, favo
         'short_description': d.short_description,
         'detailed_description': d.detailed_description or d.short_description,
         'locality': d.village_locality or 'Not available',
-        'full_address': d.full_address or f"{d.name}, {d.district.name}, Kerala",
+        'full_address': d.full_address or f"{d.name}, {d.district.name}, {state_name}",
         
         # Photographs & Media
         'image_url': d.display_image_url,
@@ -122,9 +144,9 @@ def serialize_destination(d, user_lat=None, user_lng=None, hubs_cache=None, favo
         'accessibility_info': d.accessibility_info or 'Partial accessibility; check helpdesk on arrival.',
         
         # Contact Channels
-        'contact_info': d.contact_info or 'DTPC Tourism Helpline: 1800-425-4747',
-        'official_website': d.official_website or d.district.official_dtpc_website or 'https://www.keralatourism.org/',
-        'official_email': d.official_email or 'info@keralatourism.org',
+        'contact_info': d.contact_info or fallback_helpline,
+        'official_website': d.official_website or d.district.official_dtpc_website or fallback_site,
+        'official_email': d.official_email or ('info@keralatourism.org' if state_code == 'KL' else 'Verify via Official State Tourism Portal'),
         
         # Activities & URLs
         'activities': d.activities_list,
@@ -312,23 +334,27 @@ def destination_detail_view(request, district_slug, slug):
     })
 
 
-def kerala_interactive_map_view(request):
+def kerala_interactive_map_view(request, initial_scope='kerala'):
     """
-    Full-screen responsive interactive tourism map covering all 14 districts of Kerala.
+    Full-screen interactive map supporting both Kerala 14-district exploration
+    and nationwide All-India 28 States + 8 UTs exploration.
     Defaults to VERIFIED destinations in the UI while allowing explicit status filter opt-in.
-    Supports Google Maps JS API (when browser key configured) and licensed Leaflet fallback.
     """
-    districts = District.objects.all().order_by('name')
+    scope = request.GET.get('scope', initial_scope).strip().lower()
+    if scope not in ('kerala', 'india'):
+        scope = 'kerala'
+    states = StateOrUT.objects.all().order_by('region_type', 'name')
+    districts = District.objects.select_related('state').all().order_by('name')
     categories = Category.objects.all().order_by('name')
     all_destinations = (
-        Destination.objects.select_related('district', 'category', 'operating_schedule')
+        Destination.objects.select_related('state', 'district__state', 'city', 'category', 'operating_schedule')
         .prefetch_related('gallery_images')
         .all()
     )
     hubs_cache = list(
         TransportHub.objects.filter(
             verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]
-        ).select_related('district')
+        ).select_related('district', 'state')
     )
     favorite_ids = set()
     user_trips = []
@@ -357,6 +383,20 @@ def kerala_interactive_map_view(request):
                 item['recommendation_reason'] = rec_score_map[item['id']]['reason_text']
 
     return render(request, 'destinations/kerala_map.html', {
+        'initial_scope': scope,
+        'selected_state_slug': request.GET.get('state', 'kerala' if scope == 'kerala' else '').strip(),
+        'states': states,
+        'states_json': json.dumps([
+            {
+                'name': s.name,
+                'slug': s.slug,
+                'code': s.code,
+                'region_type': s.region_type,
+                'lat': float(s.latitude) if s.latitude is not None else 22.5,
+                'lng': float(s.longitude) if s.longitude is not None else 79.0,
+            }
+            for s in states
+        ]),
         'districts': districts,
         'categories': categories,
         'destinations_json': json.dumps(serialized_destinations),
@@ -376,6 +416,7 @@ def kerala_interactive_map_view(request):
                 'code': h.code,
                 'hub_type': h.hub_type,
                 'hub_type_label': h.get_hub_type_display(),
+                'state_slug': h.state.slug if h.state_id else (h.district.state.slug if h.district.state_id else 'kerala'),
                 'district': h.district.name,
                 'locality': h.locality,
                 'lat': float(h.latitude),
@@ -390,6 +431,140 @@ def kerala_interactive_map_view(request):
         'accommodations_json': json.dumps(_get_verified_map_stays()),
         'emergency_services_json': json.dumps(_get_verified_map_emergency()),
         'festivals_json': json.dumps(_get_verified_map_festivals()),
+    })
+
+
+def india_interactive_map_view(request):
+    """National All-India interactive map across all 28 States & 8 Union Territories."""
+    return kerala_interactive_map_view(request, initial_scope='india')
+
+
+def states_list_view(request):
+    """Browse all 28 Indian States and 8 Union Territories with verified counts & portals."""
+    q = request.GET.get('q', '').strip().lower()
+    rtype = request.GET.get('type', '').strip().upper()
+    states_qs = StateOrUT.objects.annotate(
+        dest_count=Count('destinations', distinct=True),
+        district_count=Count('districts', distinct=True),
+        hub_count=Count('transport_hubs', distinct=True),
+    ).order_by('name')
+    if rtype in ('STATE', 'UT'):
+        states_qs = states_qs.filter(region_type=rtype)
+    states = list(states_qs)
+    if q:
+        states = [s for s in states if q in s.name.lower() or q in s.code.lower() or q in (s.capital or '').lower()]
+    return render(request, 'destinations/states_list.html', {
+        'states': [s for s in states if s.region_type == 'STATE'],
+        'uts': [s for s in states if s.region_type == 'UT'],
+        'total_states_uts': StateOrUT.objects.count(),
+        'q': request.GET.get('q', '').strip(),
+        'selected_type': rtype,
+    })
+
+
+def state_detail_view(request, state_slug):
+    """State or Union Territory tourism showcase (preserves Kerala compatibility seamlessly)."""
+    state_obj = get_object_or_404(StateOrUT, slug=state_slug)
+    districts = state_obj.districts.annotate(dest_count=Count('destinations')).order_by('name')
+    cities = state_obj.cities.select_related('district').order_by('name')
+    dests = (
+        Destination.objects.filter(Q(state=state_obj) | Q(district__state=state_obj))
+        .select_related('district', 'category')
+        .distinct()
+        .order_by('-is_featured', 'name')
+    )
+    hubs = TransportHub.objects.filter(Q(state=state_obj) | Q(district__state=state_obj)).select_related('district')[:12]
+    from accommodations.models import Accommodation
+    stays = Accommodation.objects.filter(Q(state=state_obj) | Q(district__state=state_obj)).select_related('district', 'category')[:8]
+    return render(request, 'destinations/state_detail.html', {
+        'state_obj': state_obj,
+        'districts': districts,
+        'cities': cities,
+        'destinations': dests[:36],
+        'total_destinations': dests.count(),
+        'hubs': hubs,
+        'stays': stays,
+    })
+
+
+def india_search_view(request):
+    """
+    Unified National Destination Search across all 28 States & 8 UTs, preserving Kerala search seamlessly.
+    Supports query, state, district, city, category, season, max entry budget filter, GPS radius, and pagination.
+    """
+    q = request.GET.get('q', '').strip()
+    state_slug = request.GET.get('state', '').strip()
+    district_slug = request.GET.get('district', '').strip()
+    city_slug = request.GET.get('city', '').strip()
+    cat_slug = request.GET.get('category', '').strip()
+    season = request.GET.get('season', '').strip()
+    budget_max = request.GET.get('max_fee', '').strip()
+    status_param = request.GET.get('status', 'all').strip()
+
+    qs = _filter_by_verification_status(
+        Destination.objects.select_related('state', 'district__state', 'city', 'category', 'fee_detail'),
+        status_param,
+        default_mode='all',
+    )
+    if state_slug:
+        qs = qs.filter(Q(state__slug=state_slug) | Q(district__state__slug=state_slug))
+    if district_slug:
+        qs = qs.filter(district__slug=district_slug)
+    if city_slug:
+        qs = qs.filter(city__slug=city_slug)
+    if cat_slug:
+        qs = qs.filter(category__slug=cat_slug)
+    if season:
+        qs = qs.filter(best_time_to_visit__icontains=season)
+    if budget_max.isdigit():
+        max_v = int(budget_max)
+        qs = qs.filter(Q(fee_detail__adult_fee__lte=max_v) | Q(entry_fee__icontains='free'))
+    if q:
+        qs = qs.filter(
+            Q(name__icontains=q)
+            | Q(short_description__icontains=q)
+            | Q(village_locality__icontains=q)
+            | Q(district__name__icontains=q)
+            | Q(state__name__icontains=q)
+            | Q(city__name__icontains=q)
+        )
+
+    lat_raw = request.GET.get('lat', '').strip()
+    lng_raw = request.GET.get('lng', '').strip()
+    rad_raw = request.GET.get('radius', '').strip()
+    results = list(qs.distinct().order_by('-is_featured', 'name'))
+    dist_by_id = {}
+    if lat_raw and lng_raw:
+        try:
+            u_lat, u_lng = float(lat_raw), float(lng_raw)
+            rad_km = float(rad_raw) if rad_raw else 150.0
+            filtered = []
+            for d in results:
+                dkm = calculate_haversine_distance(u_lat, u_lng, float(d.latitude), float(d.longitude))
+                if dkm <= rad_km:
+                    dist_by_id[d.id] = round(dkm, 1)
+                    filtered.append(d)
+            filtered.sort(key=lambda d: dist_by_id[d.id])
+            results = filtered
+        except ValueError:
+            pass
+
+    paginator = Paginator(results, 24)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    return render(request, 'destinations/india_search.html', {
+        'page_obj': page_obj,
+        'total_count': len(results),
+        'dist_by_id': dist_by_id,
+        'states': StateOrUT.objects.all().order_by('name'),
+        'districts': District.objects.select_related('state').filter(state__slug=state_slug) if state_slug else District.objects.select_related('state').order_by('name'),
+        'cities': City.objects.select_related('state').filter(state__slug=state_slug) if state_slug else City.objects.select_related('state').order_by('name')[:60],
+        'categories': Category.objects.all().order_by('name'),
+        'filters': {
+            'q': q, 'state': state_slug, 'district': district_slug, 'city': city_slug,
+            'category': cat_slug, 'season': season, 'max_fee': budget_max,
+            'lat': lat_raw, 'lng': lng_raw, 'radius': rad_raw, 'status': status_param,
+        },
     })
 
 
@@ -414,20 +589,26 @@ def api_destinations_list(request):
     JSON API for destinations with filtering by district, category, keyword, and verification status.
     Defaults strictly to VERIFIED/LIVE destinations unless ?status=all/pending/expired is passed.
     """
+    state_slug = request.GET.get('state', '').strip()
     district_slug = request.GET.get('district', '').strip()
+    city_slug = request.GET.get('city', '').strip()
     category_slug = request.GET.get('category', '').strip()
     q = request.GET.get('q', '').strip()
     featured = request.GET.get('featured', '').strip().lower()
     status_param = request.GET.get('status', '').strip()
 
     destinations = _filter_by_verification_status(
-        Destination.objects.select_related('district', 'category', 'operating_schedule').prefetch_related('gallery_images'),
+        Destination.objects.select_related('state', 'district__state', 'city', 'category', 'operating_schedule').prefetch_related('gallery_images'),
         status_param,
         default_mode='all',
     )
 
+    if state_slug:
+        destinations = destinations.filter(Q(state__slug=state_slug) | Q(district__state__slug=state_slug))
     if district_slug:
         destinations = destinations.filter(district__slug=district_slug)
+    if city_slug:
+        destinations = destinations.filter(city__slug=city_slug)
     if category_slug:
         destinations = destinations.filter(category__slug=category_slug)
     if featured in ['true', '1']:

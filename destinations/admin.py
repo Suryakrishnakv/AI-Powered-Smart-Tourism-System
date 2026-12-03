@@ -4,7 +4,9 @@ from django.utils import timezone
 from django.db.models import Count
 from .models import (
     Category,
+    City,
     CoordinateAuditLog,
+    Country,
     Destination,
     DestinationEntryFee,
     DestinationImage,
@@ -16,6 +18,7 @@ from .models import (
     MapApiCache,
     SavedTrip,
     SavedTripStop,
+    StateOrUT,
     TransportHub,
     TripShare,
 )
@@ -298,4 +301,26 @@ class FavoriteDestinationAdmin(admin.ModelAdmin):
 class MapApiCacheAdmin(admin.ModelAdmin):
     list_display = ('endpoint_type', 'provider', 'expires_at', 'created_at')
     list_filter = ('provider', 'endpoint_type')
+
+
+@admin.register(Country)
+class CountryAdmin(admin.ModelAdmin):
+    list_display = ('name', 'iso_code', 'iso3_code', 'capital', 'verification_status')
+    prepopulated_fields = {'slug': ('name',)}
+
+
+@admin.register(StateOrUT)
+class StateOrUTAdmin(admin.ModelAdmin):
+    list_display = ('name', 'code', 'region_type', 'capital', 'verification_status', 'last_verified_date')
+    list_filter = ('region_type', 'verification_status')
+    search_fields = ('name', 'code', 'capital')
+    prepopulated_fields = {'slug': ('name',)}
+
+
+@admin.register(City)
+class CityAdmin(admin.ModelAdmin):
+    list_display = ('name', 'state', 'district', 'is_major_hub', 'verification_status')
+    list_filter = ('state', 'is_major_hub', 'verification_status')
+    search_fields = ('name', 'state__name', 'district__name')
+    prepopulated_fields = {'slug': ('name',)}
 

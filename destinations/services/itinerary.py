@@ -39,24 +39,64 @@ KERALA_CITY_COORDS = {
     'kasaragod': (12.4996, 74.9869),
 }
 
+INDIA_CITY_COORDS = {
+    **KERALA_CITY_COORDS,
+    'coimbatore': (11.0168, 76.9558),
+    'ooty': (11.4102, 76.6950),
+    'mysuru': (12.2958, 76.6394),
+    'bengaluru': (12.9716, 77.5946),
+    'bangalore': (12.9716, 77.5946),
+    'chennai': (13.0827, 80.2707),
+    'hyderabad': (17.3850, 78.4867),
+    'mumbai': (19.0760, 72.8777),
+    'pune': (18.5204, 73.8567),
+    'panaji': (15.4909, 73.8278),
+    'goa': (15.4909, 73.8278),
+    'new delhi': (28.6139, 77.2090),
+    'delhi': (28.6139, 77.2090),
+    'jaipur': (26.9124, 75.7873),
+    'agra': (27.1767, 78.0081),
+    'varanasi': (25.3176, 82.9739),
+    'kolkata': (22.5726, 88.3639),
+    'darjeeling': (27.0410, 88.2663),
+    'bhubaneswar': (20.2961, 85.8245),
+    'guwahati': (26.1445, 91.7362),
+    'gangtok': (27.3314, 88.6138),
+    'shimla': (31.1048, 77.1734),
+    'srinagar': (34.0837, 74.7973),
+    'leh': (34.1526, 77.5771),
+    'amritsar': (31.6340, 74.8723),
+    'chandigarh': (30.7333, 76.7794),
+    'puducherry': (11.9416, 79.8083),
+    'port blair': (11.6234, 92.7265),
+}
+
 DAY_START_TIME = datetime.time(8, 30)
 DAY_END_MINUTES = 18 * 60 + 30  # 6:30 PM daylight cutoff
-MAX_DAY_DRIVE_KM = 210.0
-DRIVING_RATE_INR_PER_KM = Decimal('14.00')  # Transparent Kerala cab/fuel estimate
+MAX_DAY_DRIVE_KM = 420.0
+DRIVING_RATE_INR_PER_KM = Decimal('14.00')  # Transparent estimated cab/fuel reference
 
 
 def resolve_starting_coordinates(trip):
-    """Return validated (lat, lng) starting coordinates for a SavedTrip."""
+    """Return validated (lat, lng) starting coordinates for a SavedTrip across India."""
     if trip.starting_latitude is not None and trip.starting_longitude is not None:
         return float(trip.starting_latitude), float(trip.starting_longitude)
     if getattr(trip, 'starting_transport_hub_id', None) and trip.starting_transport_hub:
         return float(trip.starting_transport_hub.latitude), float(trip.starting_transport_hub.longitude)
     key = (trip.starting_location_name or '').strip().lower()
-    if key in KERALA_CITY_COORDS:
-        return KERALA_CITY_COORDS[key]
-    for label, coords in KERALA_CITY_COORDS.items():
+    if key in INDIA_CITY_COORDS:
+        return INDIA_CITY_COORDS[key]
+    for label, coords in INDIA_CITY_COORDS.items():
         if label in key:
             return coords
+    if key:
+        from destinations.models import City, StateOrUT
+        city_match = City.objects.filter(name__iexact=key).first()
+        if city_match:
+            return float(city_match.latitude), float(city_match.longitude)
+        state_match = StateOrUT.objects.filter(name__iexact=key).first()
+        if state_match and state_match.latitude is not None:
+            return float(state_match.latitude), float(state_match.longitude)
     if trip.destination_region_id and trip.destination_region:
         return float(trip.destination_region.latitude), float(trip.destination_region.longitude)
     return 9.9312, 76.2673

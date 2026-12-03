@@ -10,7 +10,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from destinations.audit import build_destination_audit_report
-from destinations.models import Destination, District, TransportHub
+from destinations.models import Destination, District, StateOrUT, TransportHub
 from recommendations.models import (
     ChatMessage,
     ChatSession,
@@ -134,10 +134,13 @@ def recommendations_dashboard_view(request):
     pref = TouristPreference.objects.filter(user=request.user).select_related('starting_hub').first()
     refresh = request.GET.get('refresh') == '1'
     include_pending = bool(request.user.is_staff and request.GET.get('include_pending') == '1')
+    state_slug = request.GET.get('state', '').strip()
+    override = {'preferred_state': state_slug} if state_slug else None
     data = RecommendationService.get_recommendations(
         user=request.user,
         pref=pref,
         include_pending=include_pending,
+        override_params=override,
         use_cache=not refresh,
         record_history=refresh or not RecommendationHistory.objects.filter(user=request.user).exists(),
     )

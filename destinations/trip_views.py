@@ -96,7 +96,7 @@ def _build_trip_map_payload(trip):
             'summary_notes': d.summary_notes,
             'stops': stops_payload,
         })
-    from destinations.services.itinerary import resolve_starting_coordinates
+    from destinations.services.itinerary import INDIA_CITY_COORDS, resolve_starting_coordinates
     s_lat, s_lng = resolve_starting_coordinates(trip)
     stays_payload = [
         {
@@ -111,9 +111,20 @@ def _build_trip_map_payload(trip):
         }
         for st in trip.accommodation_stays.select_related('accommodation__category').all()
     ]
+    states_crossed = []
+    seen_st = set()
+    for d in days:
+        for s in d.stops.all():
+            st_obj = s.destination.state or (s.destination.district.state if s.destination.district_id else None)
+            if st_obj and st_obj.name not in seen_st:
+                seen_st.add(st_obj.name)
+                states_crossed.append(st_obj.name)
+
     return {
         'trip_id': trip.id,
         'title': trip.title,
+        'states_crossed': states_crossed,
+        'is_multi_state': len(states_crossed) > 1,
         'starting_location': {
             'name': trip.starting_location_name or 'Kochi',
             'lat': s_lat,
@@ -246,7 +257,8 @@ def trip_planner_form_view(request, trip_id=None):
                     trip.starting_longitude = start_hub.longitude
                 else:
                     trip.starting_location_name = starting_location
-                    city_coords = KERALA_CITY_COORDS.get(starting_location.lower())
+                    from destinations.services.itinerary import INDIA_CITY_COORDS
+                    city_coords = INDIA_CITY_COORDS.get(starting_location.lower())
                     if city_coords:
                         trip.starting_latitude = Decimal(f'{city_coords[0]:.6f}')
                         trip.starting_longitude = Decimal(f'{city_coords[1]:.6f}')
@@ -341,7 +353,7 @@ def trip_detail_view(request, trip_id):
     ).order_by('day_number')
     all_destinations = Destination.objects.filter(
         verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]
-    ).select_related('district').order_by('district__name', 'name')
+    ).select_related('district', 'state').order_by('state__name', 'district__name', 'name')
     existing_dest_ids = set(trip.stops.values_list('destination_id', flat=True))
     available_to_add = [d for d in all_destinations if d.id not in existing_dest_ids]
 
