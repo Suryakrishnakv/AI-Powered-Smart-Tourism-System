@@ -1,472 +1,432 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-contrast="normal" data-font-scale="md">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b6e4f">
-    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="theme-color" content="#0b2a5b">
+    <title>{% block title %}{{ portal_settings.site_name|default:"India Smart Tourism" }} | Discover India, Plan Your Journey{% endblock %}</title>
     <link rel="manifest" href="{% url 'core:manifest' %}">
-    <link rel="apple-touch-icon" href="/static/images/pwa/icon-192.png">
-    <title>{% block title %}Kerala Smart Tourism | AI-Powered Travel Management{% endblock %}</title>
+    <link rel="icon" type="image/png" href="/static/images/pwa/icon-192.png">
+    <!-- Early theme restore to prevent flash -->
+    <script>
+        (function () {
+            try {
+                var r = document.documentElement;
+                r.setAttribute('data-theme', localStorage.getItem('portalTheme') || 'light');
+                r.setAttribute('data-contrast', localStorage.getItem('portalContrast') || 'normal');
+                r.setAttribute('data-font-scale', localStorage.getItem('portalFontScale') || 'md');
+            } catch (e) {}
+        })();
+    </script>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <!-- Google Fonts: Poppins & Playfair Display -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    
+    <!-- Google Fonts: Merriweather + Source Sans 3 -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Official Portal Stylesheet -->
+    <link rel="stylesheet" href="/static/css/india-portal.css">
     <style>
-        :root {
-            --primary-emerald: #0b6e4f;
-            --primary-dark: #074732;
-            --secondary-teal: #1a936f;
-            --accent-gold: #e8a838;
-            --kerala-bg-light: #f7faf8;
-            --dark-charcoal: #1e2922;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--kerala-bg-light);
-            color: #334155;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .font-heading {
-            font-family: 'Playfair Display', Georgia, serif;
-        }
-
-        /* Navbar */
-        .navbar-kerala {
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(11, 110, 79, 0.12);
-            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
-            transition: all 0.3s ease;
-        }
-
-        .navbar-kerala .navbar-brand {
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .brand-text {
-            font-weight: 700;
-            color: var(--primary-emerald);
-            letter-spacing: -0.4px;
-        }
-
-        .navbar-kerala .navbar-nav {
-            gap: 4px;
-            align-items: center;
-        }
-
-        .navbar-kerala .nav-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-            flex-shrink: 0;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: #475569 !important;
-            padding: 7px 11px !important;
-            border-radius: 8px;
-            line-height: 1.25;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .navbar-kerala .nav-link i {
-            font-size: 0.95rem;
-            line-height: 1;
-            flex-shrink: 0;
-        }
-
-        .navbar-kerala .nav-link:hover {
-            color: var(--primary-emerald) !important;
-            background-color: rgba(11, 110, 79, 0.06);
-        }
-
-        .navbar-kerala .nav-link.active {
-            color: var(--primary-emerald) !important;
-            background-color: rgba(11, 110, 79, 0.1);
-            font-weight: 600;
-        }
-
-        .navbar-auth-actions {
-            flex-shrink: 0;
-            white-space: nowrap;
-        }
-
-        .btn-kerala-primary {
-            background-color: var(--primary-emerald);
-            border-color: var(--primary-emerald);
-            color: #ffffff;
-            font-weight: 600;
-            border-radius: 8px;
-            padding: 8px 18px;
-            transition: all 0.25s ease;
-        }
-
-        .btn-kerala-primary:hover {
-            background-color: var(--primary-dark);
-            border-color: var(--primary-dark);
-            color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(11, 110, 79, 0.25);
-        }
-
-        .btn-kerala-outline {
-            color: var(--primary-emerald);
-            border: 1.5px solid var(--primary-emerald);
-            font-weight: 600;
-            border-radius: 8px;
-            padding: 8px 18px;
-            background: transparent;
-            transition: all 0.25s ease;
-        }
-
-        .btn-kerala-outline:hover {
-            background-color: var(--primary-emerald);
-            color: #ffffff;
-            transform: translateY(-1px);
-        }
-
-        /* Footer */
-        .footer-kerala {
-            background: var(--dark-charcoal);
-            color: #cbd5e1;
-            margin-top: auto;
-        }
-
-        .footer-kerala a {
-            color: #94a3b8;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        .footer-kerala a:hover {
-            color: #ffffff;
-        }
+        .portal-main-nav .nav-link, .navbar-auth-actions, .navbar-nav .nav-link { white-space: nowrap; }
     </style>
     {% block extra_css %}{% endblock %}
-    {% block extra_head %}{% endblock %}
 </head>
 <body>
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
 
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-xl navbar-kerala sticky-top py-2">
-        <div class="container-xl">
-            <a class="navbar-brand d-flex align-items-center gap-2 me-lg-3" href="{% url 'core:home' %}">
-                <i class="bi bi-compass-fill fs-3 text-success"></i>
-                <span class="brand-text fs-4">India<span class="text-warning">Smart</span>Tour</span>
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent" aria-controls="navContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navContent">
-                {% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
-                <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-2">
-                    <li class="nav-item">
-                        <a class="nav-link {% if ns == 'core' and url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">
-                            <i class="bi bi-house-door"></i><span>Home</span>
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if ns == 'destinations' and url_name in 'states_list,state_detail,india_search' or ns == 'passport' %}active{% endif %}" href="{% url 'destinations:states_list' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-globe-asia-australia text-success"></i><span>Explore</span>
-                        </a>
-                        <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-1">
-                            <li><a class="dropdown-item py-2 fw-semibold" href="{% url 'destinations:states_list' %}"><i class="bi bi-grid-3x3-gap me-2 text-success"></i>28 States &amp; 8 UTs</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'destinations:india_search' %}"><i class="bi bi-search me-2 text-primary"></i>National Search</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'core:home' %}#districts"><i class="bi bi-geo-alt me-2 text-success"></i>14 Kerala Districts</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'passport:dashboard' %}"><i class="bi bi-passport me-2 text-warning"></i>Digital Tourism Passport</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'passport:leaderboard' %}"><i class="bi bi-trophy me-2 text-info"></i>National Leaderboard</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if ns == 'destinations' and url_name in 'kerala_map,india_map' %}active{% endif %}" href="{% url 'destinations:india_map' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-map-fill text-success"></i><span>Maps</span>
-                        </a>
-                        <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-1">
-                            <li><a class="dropdown-item py-2 fw-semibold" href="{% url 'destinations:india_map' %}"><i class="bi bi-globe-asia-australia me-2 text-success"></i>Interactive India Map</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'destinations:kerala_map' %}"><i class="bi bi-geo-alt-fill me-2 text-primary"></i>Interactive Kerala Map</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if ns == 'destinations' and 'trip' in url_name %}active{% endif %}" href="{% url 'destinations:trips_dashboard' %}">
-                            <i class="bi bi-signpost-split-fill text-success"></i><span>Trip Planner</span>
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if ns == 'transport' %}active{% endif %}" href="{% url 'transport:search' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-bus-front-fill text-primary"></i><span>Transport</span>
-                        </a>
-                        <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-1">
-                            <li><a class="dropdown-item py-2" href="{% url 'transport:search' %}"><i class="bi bi-search me-2 text-success"></i>Find Transport</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'transport:multimodal_planner' %}"><i class="bi bi-signpost-split me-2 text-primary"></i>Multi-Modal Planner</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'transport:nearby_hubs' %}"><i class="bi bi-train-front me-2 text-warning"></i>Kerala Transport Hubs</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'transport:how_to_reach_default' %}"><i class="bi bi-compass me-2 text-info"></i>How to Reach Guide</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'transport:expense_calculator' %}"><i class="bi bi-calculator me-2 text-success"></i>Expense Calculator</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if ns == 'accommodations' %}active{% endif %}" href="{% url 'accommodations:search' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-building-fill text-success"></i><span>Stays</span>
-                        </a>
-                        <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-1">
-                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:search' %}"><i class="bi bi-search me-2 text-success"></i>Find Your Stay</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:list' %}"><i class="bi bi-grid me-2 text-primary"></i>14-District Stays</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:nearby' %}"><i class="bi bi-geo-alt me-2 text-danger"></i>Nearby Stays (GPS)</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:compare' %}"><i class="bi bi-layout-split me-2 text-warning"></i>Compare Stays</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:map' %}"><i class="bi bi-map me-2 text-info"></i>Accommodation Map</a></li>
-                            {% if user.is_authenticated %}
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'accommodations:favourites' %}"><i class="bi bi-heart-fill me-2 text-danger"></i>My Favourite Stays</a></li>
-                            {% endif %}
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if ns == 'safety' %}active{% endif %}" href="{% url 'safety:weather' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-shield-fill-check text-danger"></i><span>Safety</span>
-                        </a>
-                        <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-1">
-                            <li><a class="dropdown-item py-2" href="{% url 'safety:weather' %}"><i class="bi bi-cloud-sun me-2 text-primary"></i>Weather Forecast</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'safety:alerts' %}"><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Kerala Travel Alerts</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'safety:festivals' %}"><i class="bi bi-calendar-event me-2 text-success"></i>Explore Festivals</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'safety:emergency' %}"><i class="bi bi-telephone-plus me-2 text-danger"></i>Emergency Directory</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'safety:sos' %}"><i class="bi bi-exclamation-octagon me-2 text-danger"></i>SOS Assistance</a></li>
-                            {% if user.is_authenticated %}
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'safety:notifications' %}"><i class="bi bi-bell me-2 text-info"></i>Smart Notifications</a></li>
-                            {% endif %}
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if ns == 'recommendations' and url_name != 'chatbot' and url_name != 'admin_analytics' %}active{% endif %}" href="{% url 'recommendations:dashboard' %}">
-                            <i class="bi bi-stars text-warning"></i><span>AI Picks</span>
-                        </a>
-                    </li>
-                    {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link {% if ns == 'recommendations' and url_name == 'chatbot' %}active{% endif %}" href="{% url 'recommendations:chatbot' %}">
-                            <i class="bi bi-chat-square-text text-success"></i><span>Assistant</span>
-                        </a>
-                    </li>
-                    {% endif %}
-                    <li class="nav-item">
-                        <a class="nav-link {% if ns == 'core' and url_name == 'about' %}active{% endif %}" href="{% url 'core:about' %}">
-                            <i class="bi bi-info-circle"></i><span>About</span>
-                        </a>
-                    </li>
-                </ul>
-                {% endwith %}
-                <div class="d-flex align-items-center gap-2 navbar-auth-actions ms-xl-3">
-                    <a href="{% url 'safety:sos' %}" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1 fw-semibold rounded-pill px-2.5" style="white-space: nowrap;" title="Emergency Contacts & SOS Assistance">
-                        <i class="bi bi-exclamation-octagon-fill"></i><span>SOS</span>
-                    </a>
-                    {% if user.is_staff %}
-                        <div class="dropdown">
-                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-inline-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-shield-check text-success"></i><span>Staff</span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
-                                <li><a class="dropdown-item py-2 fw-semibold text-success" href="{% url 'analytics:dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Admin Command Center</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'analytics:kerala_analytics' %}"><i class="bi bi-bar-chart-line me-2 text-primary"></i>14-District Analytics</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'analytics:admin_map' %}"><i class="bi bi-globe-asia-australia me-2 text-info"></i>Unified Admin Map</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'analytics:data_quality' %}"><i class="bi bi-wrench-adjustable me-2 text-warning"></i>Data Quality Centre</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'analytics:reports' %}"><i class="bi bi-file-earmark-arrow-down me-2 text-dark"></i>Reports &amp; Exports</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'analytics:system_health' %}"><i class="bi bi-heart-pulse me-2 text-danger"></i>System Health</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'destinations:admin_map_manager' %}"><i class="bi bi-map me-2 text-warning"></i>Admin Map Manager</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'transport:admin_manager' %}"><i class="bi bi-bus-front me-2 text-primary"></i>Admin Transport Manager</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'accommodations:admin_manager' %}"><i class="bi bi-building-check me-2 text-success"></i>Admin Stay Manager</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'safety:admin_manager' %}"><i class="bi bi-shield-exclamation me-2 text-danger"></i>Admin Safety &amp; Festivals</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'admin:destinations_destination_audit_report' %}"><i class="bi bi-clipboard-data me-2 text-success"></i>Data Audit Report</a></li>
-                                <li><a class="dropdown-item py-2" href="{% url 'recommendations:admin_analytics' %}"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>AI Analytics</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item py-2" href="/admin/"><i class="bi bi-shield-lock me-2 text-secondary"></i>Django Admin</a></li>
-                            </ul>
+    <!-- Minimal Indian Tricolour Top Strip -->
+    <div class="tricolour-strip" aria-hidden="true">
+        <div class="tricolour-saffron"></div>
+        <div class="tricolour-white"></div>
+        <div class="tricolour-green"></div>
+    </div>
+
+    <!-- Accessibility & Utility Top Bar -->
+    <div class="portal-utility-bar py-1">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <a href="#main-content" class="d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-arrow-down-circle"></i><span>Skip to main content</span>
+                </a>
+                <a href="{% url 'core:plan_visit' %}" class="d-none d-sm-inline-flex align-items-center gap-1">
+                    <i class="bi bi-info-circle"></i><span>Tourist Information</span>
+                </a>
+                <a href="{% url 'core:helpline' %}" class="d-inline-flex align-items-center gap-1 fw-semibold">
+                    <i class="bi bi-telephone-fill text-warning"></i>
+                    <span>Helpline: {{ portal_settings.official_tourism_helpline|default:"1800-11-1363" }}</span>
+                </a>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Text size controls">
+                    <button type="button" class="utility-control-btn" data-font-btn="sm" aria-label="Decrease text size" title="Smaller text">A-</button>
+                    <button type="button" class="utility-control-btn active" data-font-btn="md" aria-label="Default text size" title="Normal text">A</button>
+                    <button type="button" class="utility-control-btn" data-font-btn="lg" aria-label="Increase text size" title="Larger text">A+</button>
+                </div>
+                <button type="button" id="contrastToggleBtn" class="utility-control-btn" aria-pressed="false" title="Toggle High Contrast">
+                    <i class="bi bi-circle-half me-1"></i>Contrast
+                </button>
+                <button type="button" id="themeToggleBtn" class="utility-control-btn" aria-pressed="false" title="Toggle Light or Dark mode">
+                    <i class="bi bi-moon-stars-fill me-1"></i>Dark
+                </button>
+                <label for="portalLanguageSelect" class="visually-hidden">Select Language</label>
+                <select id="portalLanguageSelect" class="utility-lang-select" aria-label="Select display language">
+                    {% for lang in portal_languages %}
+                    <option value="{{ lang.code }}">{{ lang.label }}</option>
+                    {% empty %}
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                    <option value="ml">Malayalam (മലയാളം)</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+    <div id="portalLanguageStatus" class="bg-warning-subtle text-dark text-center small py-1 px-2 border-bottom d-none" role="status" aria-live="polite"></div>
+
+    <!-- Main Portal Brand & Search Header -->
+    <header class="portal-brand-header py-3">
+        <div class="container">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-5 col-md-6">
+                    <a href="{% url 'core:home' %}" class="d-inline-flex align-items-center gap-3 text-decoration-none">
+                        <span class="portal-emblem-wrap" aria-hidden="true">
+                            <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="18" cy="18" r="14" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3 2"/>
+                                <path d="M18 6C20.8 11.5 23.5 14.5 23.5 18.5C23.5 21.8 21.0 24.5 18 24.5C15.0 24.5 12.5 21.8 12.5 18.5C12.5 14.5 15.2 11.5 18 6Z" fill="#ff9933"/>
+                                <path d="M18 11.5C20 14.8 21.5 16.8 21.5 19.2C21.5 21.3 19.9 23 18 23C16.1 23 14.5 21.3 14.5 19.2C14.5 16.8 16 14.8 18 11.5Z" fill="#ffffff"/>
+                                <circle cx="18" cy="18.8" r="2.1" fill="#138808"/>
+                                <path d="M10 27.5H26" stroke="#138808" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="brand-text">India<span class="text-warning">Smart</span>Tour</div>
+                            <div class="brand-tagline">{{ portal_settings.site_name|default:"India Smart Tourism" }} &middot; {{ portal_settings.site_tagline|default:"Discover India, Plan Your Journey" }}</div>
                         </div>
-                    {% endif %}
-                    {% if user.is_authenticated %}
-                        <div class="dropdown">
-                            <button class="btn btn-kerala-outline btn-sm dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                {% if user.tourist_profile.profile_image %}
-                                    <img src="{{ user.tourist_profile.profile_image.url }}" alt="{{ user.username }}" class="rounded-circle object-fit-cover" style="width: 22px; height: 22px;">
-                                {% else %}
-                                    <i class="bi bi-person-circle"></i>
-                                {% endif %}
-                                <span>{{ user.first_name|default:user.username }}</span>
+                    </a>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <form action="{% url 'destinations:india_search' %}" method="get" class="portal-search-form" role="search" aria-label="Search destinations across India">
+                        <div class="input-group">
+                            <input type="search" name="q" value="{{ request.GET.q|default:'' }}" class="form-control form-control-sm" placeholder="Search places, states, cities, or Kerala districts..." aria-label="Search tourism destinations">
+                            <button type="submit" class="btn btn-portal-primary btn-sm px-3">
+                                <i class="bi bi-search me-1"></i>Search
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
-                                <li>
-                                    <a class="dropdown-item py-2" href="{% url 'accounts:dashboard' %}">
-                                        <i class="bi bi-speedometer2 me-2 text-success"></i>My Dashboard
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item py-2" href="{% url 'accounts:profile_edit' %}">
-                                        <i class="bi bi-geo-alt me-2 text-danger"></i>Edit Profile &amp; GPS
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item py-2" href="{% url 'core:offline' %}">
-                                        <i class="bi bi-wifi-off me-2 text-primary"></i>Offline Travel Library
-                                    </a>
-                                </li>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-lg-3 d-flex justify-content-lg-end align-items-center gap-2 navbar-auth-actions flex-wrap">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'safety:sos' %}" class="btn btn-danger btn-sm fw-semibold">
+                            <i class="bi bi-exclamation-octagon-fill me-1"></i>SOS
+                        </a>
+                        <div class="dropdown">
+                            <button class="btn btn-portal-outline btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle me-1"></i>{{ user.first_name|default:user.username|truncatechars:14 }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Tourist Dashboard</a></li>
+                                <li><a class="dropdown-item" href="{% url 'destinations:trips_dashboard' %}"><i class="bi bi-calendar2-check me-2"></i>My Saved Trips</a></li>
+                                <li><a class="dropdown-item" href="{% url 'passport:dashboard' %}"><i class="bi bi-award me-2"></i>Tourism Passport</a></li>
+                                <li><a class="dropdown-item" href="{% url 'recommendations:chatbot' %}"><i class="bi bi-robot me-2"></i>AI Travel Assistant</a></li>
+                                {% if user.is_staff %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item fw-semibold text-primary" href="{% url 'analytics:dashboard' %}"><i class="bi bi-graph-up me-2"></i>Admin Analytics</a></li>
+                                    <li><a class="dropdown-item fw-semibold text-primary" href="/admin/"><i class="bi bi-sliders me-2"></i>Django Admin Panel</a></li>
+                                {% endif %}
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    <a class="dropdown-item py-2 text-danger" href="{% url 'accounts:logout' %}">
-                                        <i class="bi bi-box-arrow-right me-2"></i>Log Out
-                                    </a>
+                                    <form method="post" action="{% url 'accounts:logout' %}" class="px-2">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-box-arrow-right me-1"></i>Sign Out</button>
+                                    </form>
                                 </li>
                             </ul>
                         </div>
                     {% else %}
-                        <a href="{% url 'accounts:login' %}" class="btn btn-kerala-outline btn-sm d-inline-flex align-items-center gap-1">
-                            <i class="bi bi-box-arrow-in-right"></i><span>Login</span>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-portal-outline btn-sm">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Tourist Login
                         </a>
-                        <a href="{% url 'accounts:register' %}" class="btn btn-kerala-primary btn-sm d-inline-flex align-items-center gap-1">
-                            <i class="bi bi-person-plus"></i><span>Register</span>
-                        </a>
-                        <a href="/admin/" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center" title="Staff & Admin Portal" aria-label="Staff & Admin Portal">
-                            <i class="bi bi-shield-lock"></i>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-portal-saffron btn-sm">
+                            Register
                         </a>
                     {% endif %}
                 </div>
             </div>
         </div>
+    </header>
+
+    <!-- Primary Government-Style Navigation -->
+    <nav class="navbar navbar-expand-lg portal-main-nav sticky-top py-1" aria-label="Main Portal Navigation">
+        <div class="container">
+            <a class="navbar-brand text-white d-lg-none fw-bold small" href="{% url 'core:home' %}">
+                Menu &amp; Navigation
+            </a>
+            <button class="navbar-toggler border-light text-white" type="button" data-bs-toggle="collapse" data-bs-target="#mainPortalNavbar" aria-controls="mainPortalNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="bi bi-list fs-4"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainPortalNavbar">
+                <ul class="navbar-nav me-auto align-items-lg-center flex-wrap">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">
+                            Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'india_search' %}active{% endif %}" href="{% url 'destinations:india_search' %}">
+                            Destinations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'state' in request.resolver_match.url_name|default:'' %}active{% endif %}" href="{% url 'destinations:states_list' %}">
+                            States &amp; UTs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'experiences' %}active{% endif %}" href="{% url 'core:experiences' %}">
+                            Experiences
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'plan_visit' %}active{% endif %}" href="{% url 'core:plan_visit' %}">
+                            Plan Your Visit
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Smart Trip Planner
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'destinations:trip_create' %}"><i class="bi bi-plus-circle me-2 text-primary"></i>Create Multi-Day Trip</a></li>
+                            <li><a class="dropdown-item" href="{% url 'recommendations:trip_suggestor' %}"><i class="bi bi-stars me-2 text-warning"></i>AI Itinerary Generator</a></li>
+                            <li><a class="dropdown-item" href="{% url 'recommendations:dashboard' %}"><i class="bi bi-compass me-2 text-success"></i>AI Recommendations</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'transport:search' %}"><i class="bi bi-bus-front me-2"></i>Transport Connectivity</a></li>
+                            <li><a class="dropdown-item" href="{% url 'accommodations:search' %}"><i class="bi bi-building me-2"></i>Stays &amp; Accommodations</a></li>
+                            {% if user.is_authenticated %}
+                            <li><a class="dropdown-item" href="{% url 'destinations:trips_dashboard' %}"><i class="bi bi-journal-bookmark me-2"></i>My Saved Trips</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Tourism Map
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item fw-semibold" href="{% url 'destinations:india_map' %}"><i class="bi bi-globe-central-south-asia me-2 text-primary"></i>All India Interactive Map</a></li>
+                            <li><a class="dropdown-item" href="{% url 'destinations:kerala_map' %}"><i class="bi bi-geo-alt-fill me-2 text-success"></i>Kerala 14-District Map</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Travel Safety
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'safety:weather' %}"><i class="bi bi-cloud-sun me-2 text-primary"></i>Live Weather Forecast</a></li>
+                            <li><a class="dropdown-item" href="{% url 'safety:alerts' %}"><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Travel Advisories &amp; Alerts</a></li>
+                            <li><a class="dropdown-item" href="{% url 'safety:festivals' %}"><i class="bi bi-calendar-event me-2 text-success"></i>Festivals &amp; Events Calendar</a></li>
+                            <li><a class="dropdown-item" href="{% url 'safety:emergency' %}"><i class="bi bi-hospital me-2 text-danger"></i>Emergency Services Directory</a></li>
+                            <li><a class="dropdown-item fw-bold text-danger" href="{% url 'safety:sos' %}"><i class="bi bi-exclamation-octagon-fill me-2"></i>Emergency SOS</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'helpline' %}active{% endif %}" href="{% url 'core:helpline' %}">
+                            Helpline
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'core:contact' %}">
+                            Contact
+                        </a>
+                    </li>
+                    {% if user.is_staff %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item fw-semibold" href="{% url 'analytics:dashboard' %}"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Analytics Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{% url 'safety:admin_manager' %}"><i class="bi bi-shield-lock me-2"></i>Safety &amp; Alerts Manager</a></li>
+                            <li><a class="dropdown-item" href="{% url 'destinations:admin_map_manager' %}"><i class="bi bi-pin-map me-2"></i>Map Coordinate Manager</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/admin/"><i class="bi bi-gear me-2"></i>Django Site &amp; Portal Admin</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
     </nav>
 
-    <!-- Global Messages Toast / Alert Banner -->
-    {% if messages %}
-    <div class="container pt-3">
-        {% for message in messages %}
-        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'info' %}info{% elif message.tags == 'warning' %}warning{% else %}success{% endif %} alert-dismissible fade show rounded-3 shadow-sm border-0 d-flex align-items-center justify-content-between" role="alert">
-            <div>
-                {% if message.tags == 'error' %}
-                    <i class="bi bi-exclamation-octagon-fill text-danger me-2"></i>
-                {% elif message.tags == 'info' %}
-                    <i class="bi bi-info-circle-fill text-info me-2"></i>
-                {% elif message.tags == 'warning' %}
-                    <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
-                {% else %}
-                    <i class="bi bi-check-circle-fill text-success me-2"></i>
-                {% endif %}
-                {{ message }}
+    <!-- Accessible News & Updates Ticker -->
+    {% if portal_ticker_notices %}
+    <section class="portal-ticker-bar py-2" aria-label="Portal News and Travel Notices">
+        <div class="container d-flex align-items-center gap-2">
+            <span class="ticker-label"><i class="bi bi-megaphone-fill me-1"></i>Updates</span>
+            <div class="ticker-viewport" aria-live="polite">
+                {% for notice in portal_ticker_notices %}
+                <div class="ticker-item {% if forloop.first %}active{% endif %}">
+                    {% if notice.is_sample_notice %}
+                    <span class="badge bg-warning text-dark">Sample</span>
+                    {% else %}
+                    <span class="badge portal-badge-green">{{ notice.get_category_display }}</span>
+                    {% endif %}
+                    {% if notice.link_url %}
+                    <a href="{{ notice.link_url }}" class="text-decoration-none portal-link fw-semibold text-truncate">{{ notice.title }}</a>
+                    {% else %}
+                    <span class="fw-semibold text-truncate">{{ notice.title }}</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" id="tickerToggleBtn" class="btn btn-outline-secondary btn-sm py-0 px-2" aria-pressed="false" title="Pause news ticker">
+                    <i class="bi bi-pause-fill"></i>
+                </button>
+                <button type="button" id="tickerNextBtn" class="btn btn-outline-secondary btn-sm py-0 px-2" aria-label="Next update">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
         </div>
-        {% endfor %}
-    </div>
+    </section>
     {% endif %}
 
-    <!-- Main Content -->
-    <main>
+    <main id="main-content" class="flex-grow-1" tabindex="-1">
+        {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Footer -->
-    {% block footer %}
-    <footer class="footer-kerala pt-5 pb-4 mt-5">
+    <!-- Multi-Column Government-Style Portal Footer -->
+    <footer class="portal-footer footer-kerala pt-5 pb-4 mt-5">
         <div class="container">
             <div class="row g-4">
-                <div class="col-lg-4">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <i class="bi bi-compass-fill fs-3 text-success"></i>
-                        <h4 class="mb-0 text-white font-heading">Kerala Smart Tourism</h4>
-                    </div>
-                    <p class="text-secondary pe-lg-3 small lh-lg mb-0">
-                        Explore God's Own Country across all 14 districts with verified tourist destinations, interactive maps, smart multi-day routes, and tailored travel guidance.
-                    </p>
-                </div>
                 <div class="col-lg-4 col-md-6">
-                    <h6 class="text-white text-uppercase small fw-bold mb-3" style="letter-spacing: 0.6px;">Explore &amp; Plan</h6>
-                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
-                        <li><a href="{% url 'destinations:kerala_map' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Interactive Kerala Map</a></li>
-                        <li><a href="{% url 'core:home' %}#districts" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>All 14 Kerala Districts</a></li>
-                        <li><a href="{% url 'destinations:trips_dashboard' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Smart Trip Planner</a></li>
-                        <li><a href="{% url 'transport:search' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Find Transport to Destination</a></li>
-                        <li><a href="{% url 'transport:nearby_hubs' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Kerala Transport Hubs</a></li>
-                        <li><a href="{% url 'accommodations:search' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Find Your Stay in Kerala</a></li>
-                        <li><a href="{% url 'safety:weather' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Live Weather &amp; Advisories</a></li>
-                        <li><a href="{% url 'safety:festivals' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Kerala Cultural Festivals</a></li>
-                        <li><a href="{% url 'safety:emergency' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Emergency Directory &amp; SOS</a></li>
-                        <li><a href="{% url 'core:offline' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>Offline Travel Library (PWA)</a></li>
-                        <li><a href="{% url 'recommendations:dashboard' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>AI Travel Recommendations</a></li>
-                        <li><a href="{% url 'core:about' %}" class="d-inline-flex align-items-center gap-2"><i class="bi bi-chevron-right text-success"></i>About Kerala Smart Tour</a></li>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge portal-badge-saffron fw-bold">All India Coverage</span>
+                        <span class="badge portal-badge-green fw-bold">28 States &amp; 8 UTs</span>
+                    </div>
+                    <h5 class="text-white fw-bold portal-heading mb-2">{{ portal_settings.site_name|default:"India Smart Tourism" }}</h5>
+                    <p class="small mb-3">
+                        AI-powered intelligent travel planning across all 28 Indian States and 8 Union Territories, preserving complete 14-district verified Kerala destination intelligence, maps, weather advisories, and offline trip access.
+                    </p>
+                    <p class="small mb-1"><i class="bi bi-telephone-fill text-warning me-2"></i>Tourist Helpline (India): <strong>{{ portal_settings.official_tourism_helpline|default:"1800-11-1363" }}</strong></p>
+                    <p class="small mb-0"><i class="bi bi-shield-fill-exclamation text-danger me-2"></i>National Emergency: <strong>{{ portal_settings.emergency_number|default:"112" }}</strong> | Kerala: <strong>{{ portal_settings.kerala_helpline|default:"1800-425-4747" }}</strong></p>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">Traveler Information</h6>
+                    <ul class="list-unstyled small d-grid gap-2">
+                        <li><a href="{% url 'destinations:states_list' %}">All 28 States &amp; 8 Union Territories</a></li>
+                        <li><a href="{% url 'destinations:india_search' %}">Destination Search Directory</a></li>
+                        <li><a href="{% url 'destinations:india_map' %}">Interactive India Tourism Map</a></li>
+                        <li><a href="{% url 'destinations:kerala_map' %}">Kerala 14-District Map</a></li>
+                        <li><a href="{% url 'safety:weather' %}">Live Weather &amp; Travel Alerts</a></li>
+                        <li><a href="{% url 'core:offline' %}">Offline Travel Library (PWA)</a></li>
                     </ul>
                 </div>
-                <div class="col-lg-4 col-md-6">
-                    <h6 class="text-white text-uppercase small fw-bold mb-3" style="letter-spacing: 0.6px;">Traveler Information</h6>
-                    <div class="p-3 rounded-3 border border-secondary border-opacity-25" style="background: rgba(255, 255, 255, 0.04);">
-                        <div class="d-flex align-items-start gap-2 mb-2 small">
-                            <i class="bi bi-geo-alt-fill text-success mt-1"></i>
-                            <div>
-                                <span class="text-white d-block fw-semibold">Coverage</span>
-                                <span class="text-secondary">Thiruvananthapuram to Kasaragod (14 Districts)</span>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-start gap-2 mb-2 small">
-                            <i class="bi bi-sun-fill text-warning mt-1"></i>
-                            <div>
-                                <span class="text-white d-block fw-semibold">Best Travel Seasons</span>
-                                <span class="text-secondary">Oct &ndash; Mar (Peak) &bull; Jun &ndash; Sep (Monsoon)</span>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-start gap-2 small">
-                            <i class="bi bi-telephone-fill text-success mt-1"></i>
-                            <div>
-                                <span class="text-white d-block fw-semibold">Tourism Helpline</span>
-                                <span class="text-secondary">1800-425-4747 / +91 471 2321132</span>
-                            </div>
-                        </div>
-                    </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">Plan &amp; Support</h6>
+                    <ul class="list-unstyled small d-grid gap-2">
+                        <li><a href="{% url 'core:plan_visit' %}">Plan Your Visit</a></li>
+                        <li><a href="{% url 'core:experiences' %}">Tourism Experiences</a></li>
+                        <li><a href="{% url 'destinations:trip_create' %}">Smart Trip Planner</a></li>
+                        <li><a href="{% url 'core:helpline' %}">Tourist Helpline</a></li>
+                        <li><a href="{% url 'core:contact' %}">Contact Support</a></li>
+                        <li><a href="{% url 'core:help_support' %}">Help &amp; FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">Policies &amp; References</h6>
+                    <ul class="list-unstyled small d-grid gap-2">
+                        <li><a href="{% url 'core:privacy' %}">Privacy Policy</a></li>
+                        <li><a href="{% url 'core:terms' %}">Terms of Use</a></li>
+                        <li><a href="{% url 'core:accessibility' %}">Accessibility Statement</a></li>
+                        <li><a href="{% url 'core:disclaimer' %}">Portal Disclaimer</a></li>
+                        <li><a href="{% url 'core:about' %}">About This Platform</a></li>
+                        <li>
+                            <a href="{{ portal_settings.official_evisa_url|default:'https://indianvisaonline.gov.in/' }}" target="_blank" rel="noopener noreferrer">
+                                Official Indian e-Visa Portal <i class="bi bi-box-arrow-up-right ms-1"></i>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
             </div>
-            <hr class="border-secondary opacity-25 my-4">
-            <div class="text-center text-secondary small">
-                &copy; {% now "Y" %} Kerala Smart Tourism &amp; Intelligent Travel Management System. All rights reserved.
+
+            <hr class="border-secondary my-4">
+
+            <div class="row align-items-center g-2 small">
+                <div class="col-lg-9">
+                    <p class="mb-1">
+                        &copy; {% now "Y" %} {{ portal_settings.site_name|default:"India Smart Tourism" }}. Last updated: <strong>{{ portal_settings.last_updated_display|date:"d M Y" }}</strong>.
+                    </p>
+                    <p class="text-secondary mb-0">
+                        {{ portal_settings.disclaimer_note }}
+                    </p>
+                </div>
+                <div class="col-lg-3 text-lg-end">
+                    <a href="#main-content" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-arrow-up-circle me-1"></i>Back to Top
+                    </a>
+                </div>
             </div>
         </div>
     </footer>
-    {% endblock %}
 
-    {% block chat_widget %}
     {% if user.is_authenticated %}
-    <!-- Floating Kerala Smart Travel Assistant Widget (authenticated users only) -->
-    <div id="keralaChatWidgetRoot" style="position:fixed;bottom:18px;right:18px;z-index:1060;">
-        <div id="keralaChatPanel" class="card shadow-lg border-0 rounded-4 d-none mb-2" style="width:335px;max-width:92vw;">
-            <div class="card-header text-white d-flex justify-content-between align-items-center py-2 px-3" style="background:#074732;border-top-left-radius:14px;border-top-right-radius:14px;">
-                <span class="fw-bold small d-inline-flex align-items-center gap-1"><i class="bi bi-chat-square-text-fill text-warning"></i>Kerala Smart Travel Assistant</span>
-                <div class="d-flex gap-2 align-items-center">
-                    <a href="{% url 'recommendations:chatbot' %}" class="text-white-50 small text-decoration-none" title="Full Screen"><i class="bi bi-arrows-fullscreen"></i></a>
-                    <button type="button" class="btn-close btn-close-white btn-sm" id="closeWidgetChatBtn" aria-label="Close"></button>
+    <!-- Floating Smart AI Chat Widget (Authenticated users only) -->
+    <div id="keralaChatWidgetRoot" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+        <div id="keralaChatPanel" class="card shadow-lg border-0 d-none mb-2" style="width: 340px; max-width: calc(100vw - 2rem); border-radius: 16px; overflow: hidden;">
+            <div class="card-header bg-primary text-white py-2 px-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-robot"></i>
+                    <strong class="small mb-0">India Tourism AI Assistant</strong>
+                </div>
+                <div>
+                    <a href="{% url 'recommendations:chatbot' %}" class="text-white small me-2" title="Open full assistant"><i class="bi bi-arrows-fullscreen"></i></a>
+                    <button type="button" id="closeWidgetChatBtn" class="btn btn-sm text-white p-0 border-0" aria-label="Close assistant"><i class="bi bi-x-lg"></i></button>
                 </div>
             </div>
-            <div id="widgetChatBody" class="card-body p-2 bg-light small" style="height:260px;overflow-y:auto;">
+            <div id="widgetChatBody" class="card-body p-2 bg-light" style="height: 240px; overflow-y: auto; font-size: 0.85rem;">
                 <div class="p-2 bg-white border rounded-3 mb-2">
-                    Ask me about any of Kerala's 14 districts, nearby places, opening hours, entry fees, or &#8377; budgets!
+                    Ask me about Indian destinations, Kerala districts, weather, or smart itineraries.
                 </div>
             </div>
-            <form id="widgetChatForm" class="card-footer bg-white p-2 border-top d-flex gap-1">
-                <input type="text" id="widgetChatInput" class="form-control form-control-sm" placeholder="Ask Travel Assistant..." autocomplete="off">
-                <button type="submit" class="btn btn-kerala-primary btn-sm px-2">Ask</button>
+            <form id="widgetChatForm" class="card-footer p-2 bg-white border-top">
+                <div class="input-group input-group-sm">
+                    <input type="text" id="widgetChatInput" class="form-control" placeholder="Ask about Munnar, Jaipur, Ladakh...">
+                    <button class="btn btn-portal-primary" type="submit"><i class="bi bi-send"></i></button>
+                </div>
             </form>
         </div>
-        <button type="button" id="toggleWidgetChatBtn" class="btn btn-kerala-primary rounded-pill shadow-lg px-3 py-2 d-flex align-items-center gap-2 ms-auto">
-            <i class="bi bi-chat-dots-fill"></i>
-            <span class="small fw-semibold">Travel Assistant</span>
+        <button type="button" id="toggleWidgetChatBtn" class="btn btn-portal-primary rounded-circle shadow-lg d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;" aria-label="Open Tourism AI Chatbot">
+            <i class="bi bi-chat-dots-fill fs-4"></i>
         </button>
     </div>
     {% endif %}
-    {% endblock %}
+
+    <!-- Dismissible PWA Install Banner -->
+    <div id="pwaInstallBanner" class="position-fixed bottom-0 start-0 m-3 p-3 bg-white border border-primary rounded-4 shadow-lg d-none" style="z-index: 1055; max-width: 320px;">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <strong class="small portal-heading"><i class="bi bi-phone me-1"></i>Install IndiaSmartTour App</strong>
+            <button type="button" id="pwaInstallDismissBtn" class="btn-close btn-sm" aria-label="Close"></button>
+        </div>
+        <p class="small text-muted mb-2">Install for faster mobile access and offline access to cached trips &amp; emergency helplines.</p>
+        <button type="button" id="pwaInstallConfirmBtn" class="btn btn-portal-primary btn-sm w-100">Install App</button>
+    </div>
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -488,7 +448,7 @@
             if (!q) return;
             input.value = '';
             const uDiv = document.createElement('div');
-            uDiv.className = 'p-2 bg-success text-white rounded-3 mb-2 ms-4 text-end';
+            uDiv.className = 'p-2 bg-primary text-white rounded-3 mb-2 ms-4 text-end';
             uDiv.textContent = q;
             body.appendChild(uDiv);
             body.scrollTop = body.scrollHeight;
@@ -506,7 +466,7 @@
                     res.cards.slice(0, 3).forEach(c => {
                         const lnk = document.createElement('div');
                         lnk.className = 'mt-1 pt-1 border-top';
-                        lnk.innerHTML = `<a href="${c.detail_url}" class="fw-bold text-success text-decoration-none">${c.name}</a> (${c.district})`;
+                        lnk.innerHTML = `<a href="${c.detail_url}" class="fw-bold portal-link">${c.name}</a> (${c.district})`;
                         aDiv.appendChild(lnk);
                     });
                 }
@@ -522,16 +482,8 @@
     })();
     </script>
     {% endif %}
-    <!-- Dismissible PWA Install Banner -->
-    <div id="pwaInstallBanner" class="position-fixed bottom-0 start-0 m-3 p-3 bg-white border border-success rounded-4 shadow-lg d-none" style="z-index: 1055; max-width: 320px;">
-        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-            <strong class="small text-success"><i class="bi bi-phone me-1"></i>Install KeralaSmartTour App</strong>
-            <button type="button" id="pwaInstallDismissBtn" class="btn-close btn-sm" aria-label="Close"></button>
-        </div>
-        <p class="small text-muted mb-2">Install for faster access and offline access to cached trips &amp; helplines.</p>
-        <button type="button" id="pwaInstallConfirmBtn" class="btn btn-kerala-primary btn-sm w-100">Install App</button>
-    </div>
-
+    <script src="/static/js/national-images.js"></script>
+    <script src="/static/js/india-portal.js" defer></script>
     <script src="/static/js/pwa-offline.js" defer></script>
     {% block extra_js %}{% endblock %}
 </body>

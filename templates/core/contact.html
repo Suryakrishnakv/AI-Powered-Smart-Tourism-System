@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact & Portal Support | {{ portal_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <span class="badge portal-badge-navy mb-2">Portal Support Desk</span>
+                <h1 class="h2 fw-bold portal-heading mb-2">Contact Us</h1>
+                <p class="text-muted mb-4">Submit feedback, report outdated timings or coordinates, or request itinerary help.</p>
+
+                <div class="portal-card p-4 rounded-4 border shadow-sm mb-3">
+                    <h2 class="h6 fw-bold portal-heading mb-2"><i class="bi bi-envelope me-2"></i>Configured Contact Details</h2>
+                    <p class="small mb-1"><strong>Email (Placeholder / Dev):</strong> {{ portal_settings.contact_email }}</p>
+                    <p class="small mb-1"><strong>Tourist Helpline:</strong> {{ portal_settings.official_tourism_helpline }} (India) | {{ portal_settings.kerala_helpline }} (Kerala)</p>
+                    <p class="small text-muted mb-0"><strong>Desk:</strong> {{ portal_settings.contact_address }}</p>
+                </div>
+
+                <div class="alert alert-light border small mb-0">
+                    <i class="bi bi-info-circle me-1 text-primary"></i>
+                    For immediate travel emergencies anywhere in India, call <strong>112</strong> directly rather than using this web form.
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="portal-card p-4 p-md-5 rounded-4 border shadow-sm">
+                    <h2 class="h4 fw-bold portal-heading mb-3">Send an Inquiry</h2>
+                    <form method="post" action="{% url 'core:contact' %}" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="id_contact_name" class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" id="id_contact_name" name="name" class="form-control" required value="{{ form_data.name|default:'' }}" placeholder="Enter your name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_contact_email" class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" id="id_contact_email" name="email" class="form-control" required value="{{ form_data.email|default:'' }}" placeholder="you@example.com">
+                            </div>
+                            <div class="col-md-5">
+                                <label for="id_contact_category" class="form-label fw-semibold small">Topic</label>
+                                <select id="id_contact_category" name="category" class="form-select">
+                                    <option value="General Query">General Query</option>
+                                    <option value="Destination Correction">Destination Correction</option>
+                                    <option value="Trip Planner Support">Trip Planner Support</option>
+                                    <option value="Accessibility Feedback">Accessibility Feedback</option>
+                                </select>
+                            </div>
+                            <div class="col-md-7">
+                                <label for="id_contact_subject" class="form-label fw-semibold small">Subject <span class="text-danger">*</span></label>
+                                <input type="text" id="id_contact_subject" name="subject" class="form-control" required value="{{ form_data.subject|default:'' }}" placeholder="Brief subject">
+                            </div>
+                            <div class="col-12">
+                                <label for="id_contact_message" class="form-label fw-semibold small">Message <span class="text-danger">*</span></label>
+                                <textarea id="id_contact_message" name="message" rows="5" class="form-control" required placeholder="How can our support desk help?">{{ form_data.message|default:'' }}</textarea>
+                            </div>
+                            <div class="col-12 pt-2">
+                                <button type="submit" class="btn btn-portal-primary px-4">
+                                    <i class="bi bi-send me-1"></i>Submit Inquiry
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

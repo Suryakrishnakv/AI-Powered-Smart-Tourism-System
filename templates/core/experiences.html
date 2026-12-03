@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Tourism Experiences Across India | {{ portal_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="mb-4 pb-3 border-bottom d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="badge portal-badge-saffron mb-2">10 Curated Travel Themes</span>
+                <h1 class="h2 fw-bold portal-heading mb-1">Tourism Experiences Across India</h1>
+                <p class="text-muted mb-0">Browse heritage sites, mountains, coastlines, pilgrimage trails, wildlife reserves, festivals, and waterways.</p>
+            </div>
+            <a href="{% url 'destinations:india_search' %}" class="btn btn-portal-primary btn-sm">
+                <i class="bi bi-search me-1"></i>Search All Destinations
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for exp in experience_themes %}
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ exp.url }}" class="text-decoration-none d-block h-100 portal-card p-4 rounded-4 border shadow-sm portal-hover-lift">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="portal-icon-box"><i class="bi {{ exp.icon }}"></i></span>
+                        <span class="badge portal-badge-subtle">{{ exp.badge }}</span>
+                    </div>
+                    <h2 class="h5 fw-bold portal-heading mb-2">{{ exp.title }}</h2>
+                    <p class="small text-muted mb-3">{{ exp.subtitle }}</p>
+                    <span class="small fw-semibold portal-link">Explore Destinations <i class="bi bi-arrow-right ms-1"></i></span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Plan Your Visit to India | {{ portal_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="mb-4 pb-3 border-bottom">
+            <span class="badge portal-badge-green mb-2">Visitor Preparedness & Official References</span>
+            <h1 class="h2 fw-bold portal-heading mb-1">Plan Your Visit to India</h1>
+            <p class="text-muted mb-0">Clear separation between official government resources, weather advisories, and general trip planning tips.</p>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="portal-card p-4 rounded-4 border shadow-sm h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge portal-badge-navy">Official Government Authority</span>
+                    </div>
+                    <h2 class="h4 fw-bold portal-heading mb-2">Official e-Visa & Entry Requirements</h2>
+                    <p class="text-muted small mb-3">
+                        This portal does not issue visas or interpret consular regulations. International travellers must consult the official Government of India portal directly for current visa categories, eligibility, and fees:
+                    </p>
+                    <a href="{{ portal_settings.official_evisa_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-primary btn-sm">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Open Official Indian e-Visa Portal (indianvisaonline.gov.in)
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="portal-card p-4 rounded-4 border shadow-sm h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge portal-badge-saffron">Live System Guidance</span>
+                    </div>
+                    <h2 class="h4 fw-bold portal-heading mb-2">Weather, Travel Safety & Alerts</h2>
+                    <p class="text-muted small mb-3">
+                        Check destination-level Open-Meteo forecasts, monsoon/coastal bulletins, and state travel advisories before departing. Weather forecasts indicate likelihoods, not guaranteed conditions.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'safety:weather' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-cloud-sun me-1"></i>Live Weather</a>
+                        <a href="{% url 'safety:alerts' %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-exclamation-triangle me-1"></i>Travel Alerts</a>
+                        <a href="{% url 'safety:emergency' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-shield-check me-1"></i>Safety Directory</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="portal-card p-4 rounded-4 border h-100">
+                    <span class="badge portal-badge-subtle mb-2">General Tip</span>
+                    <h3 class="h5 fw-bold portal-heading">Seasonal Best Times</h3>
+                    <p class="small text-muted mb-0">
+                        North &amp; Desert plains (Oct–Mar) offer pleasant sightseeing temperatures; Himalayan passes (May–Sep) open seasonally; Western Ghats &amp; Kerala backwaters bloom dramatically during and after monsoon (Aug–Feb).
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="portal-card p-4 rounded-4 border h-100">
+                    <span class="badge portal-badge-subtle mb-2">General Tip</span>
+                    <h3 class="h5 fw-bold portal-heading">Intercity Transport & Connectivity</h3>
+                    <p class="small text-muted mb-0">
+                        Use India’s railway network, domestic airports, state road buses, and verified local hubs to connect regions cleanly.
+                        <a href="{% url 'transport:search' %}" class="d-block mt-2 fw-semibold portal-link">Explore Transport Directory <i class="bi bi-arrow-right"></i></a>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="portal-card p-4 rounded-4 border h-100">
+                    <span class="badge portal-badge-subtle mb-2">General Tip</span>
+                    <h3 class="h5 fw-bold portal-heading">Verified Stays & Local Etiquette</h3>
+                    <p class="small text-muted mb-0">
+                        Respect temple/heritage dress guidelines, carry digital or printed ID for hotel check-ins, and keep emergency offline access enabled via PWA.
+                        <a href="{% url 'accommodations:search' %}" class="d-block mt-2 fw-semibold portal-link">Browse Accommodations <i class="bi bi-arrow-right"></i></a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

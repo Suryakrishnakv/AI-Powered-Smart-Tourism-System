@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | {{ portal_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <nav aria-label="Breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+                    </ol>
+                </nav>
+                <div class="portal-card p-4 p-md-5 rounded-4 shadow-sm border">
+                    <span class="badge portal-badge-navy mb-2">{{ badge }}</span>
+                    <h1 class="h2 fw-bold portal-heading mb-2">{{ title }}</h1>
+                    <p class="lead text-muted fs-6 mb-4">{{ summary }}</p>
+                    <hr class="my-4">
+                    {% for heading, body in sections %}
+                    <div class="mb-4">
+                        <h2 class="h5 fw-bold portal-heading mb-2">{{ heading }}</h2>
+                        <p class="mb-0 text-body-secondary">{{ body }}</p>
+                    </div>
+                    {% endfor %}
+                    <div class="alert alert-light border mt-4 mb-0 small">
+                        <i class="bi bi-calendar-check me-1 text-success"></i>
+                        Last reviewed / updated: <strong>{{ portal_settings.last_updated_display|date:"d M Y" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

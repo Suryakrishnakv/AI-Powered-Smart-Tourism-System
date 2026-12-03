@@ -104,3 +104,164 @@ class VerifiableDataModel(models.Model):
             VerificationStatus.EXPIRED: 'bg-danger',
         }
         return mapping.get(self.verification_status, 'bg-secondary')
+
+
+class PortalSettings(models.Model):
+    """Admin-manageable national portal metadata, official helplines, and footer settings."""
+    site_name = models.CharField(max_length=120, default='India Smart Tourism')
+    site_tagline = models.CharField(max_length=180, default='Discover India, Plan Your Journey')
+    official_tourism_helpline = models.CharField(max_length=40, default='1800-11-1363')
+    helpline_short_code = models.CharField(max_length=20, default='1363')
+    kerala_helpline = models.CharField(max_length=40, default='1800-425-4747')
+    emergency_number = models.CharField(max_length=20, default='112')
+    contact_email = models.EmailField(
+        default='helpdesk@indiasmarttourism.example',
+        help_text='Portal helpdesk placeholder or configured support email.',
+    )
+    contact_address = models.CharField(
+        max_length=255,
+        default='India Smart Tourism Portal Support Desk (Educational & Development Deployment)',
+    )
+    official_evisa_url = models.URLField(default='https://indianvisaonline.gov.in/')
+    last_updated_display = models.DateField(default=timezone.localdate)
+    disclaimer_note = models.TextField(
+        default=(
+            'This is an AI-powered smart tourism and intelligent travel management platform built for educational '
+            'and tourism-information support. It is not an official Government of India Ministry of Tourism website. '
+            'Verify visas, entry tickets, and emergency advisories with official authorities before travel.'
+        )
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Portal Settings'
+        verbose_name_plural = 'Portal Settings'
+
+    def __str__(self):
+        return f"{self.site_name} Settings"
+
+    @classmethod
+    def get_active(cls):
+        """Return active portal settings singleton without failing on fresh/unseeded test DBs."""
+        obj = cls.objects.order_by('-updated_at').first()
+        if obj is None:
+            obj = cls()
+        return obj
+
+
+class PortalAnnouncement(models.Model):
+    """Announcements rendered in the accessible News & Updates ticker and Homepage Notices panel."""
+    class NoticeCategory(models.TextChoices):
+        ADVISORY = 'ADVISORY', 'Travel Advisory'
+        WEATHER = 'WEATHER', 'Weather Bulletin'
+        FESTIVAL = 'FESTIVAL', 'Festival & Cultural'
+        PORTAL = 'PORTAL', 'Portal Update'
+        SAMPLE = 'SAMPLE', 'Sample Notice'
+
+    title = models.CharField(max_length=220)
+    summary = models.TextField(blank=True)
+    category = models.CharField(max_length=20, choices=NoticeCategory.choices, default=NoticeCategory.PORTAL)
+    link_url = models.CharField(max_length=300, blank=True)
+    is_sample_notice = models.BooleanField(
+        default=False,
+        help_text='Mark True when showing demonstration or sample notices instead of live advisories.',
+    )
+    show_in_ticker = models.BooleanField(default=True)
+    show_in_notices_panel = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True)
+    priority_order = models.PositiveIntegerField(default=10)
+    published_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['priority_order', '-published_at']
+
+    def __str__(self):
+        prefix = '[SAMPLE] ' if self.is_sample_notice else ''
+        return f"{prefix}{self.title}"
+
+
+class HomepageHeroSlide(models.Model):
+    """Admin-manageable slides for the non-autoplaying national portal hero slideshow."""
+    title = models.CharField(max_length=160)
+    subtitle = models.CharField(max_length=260)
+    location_label = models.CharField(max_length=120)
+    badge_text = models.CharField(max_length=60, default='Featured Destination')
+    image_key = models.CharField(max_length=64, blank=True)
+    image_url = models.URLField(max_length=500, blank=True)
+    fallback_svg = models.CharField(
+        max_length=160,
+        default='/static/images/fallbacks/historical-places-and-museums.svg',
+    )
+    cta_label = models.CharField(max_length=60, default='Explore Destinations')
+    cta_url = models.CharField(max_length=300, default='/destinations/search/')
+    display_order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+
+    def __str__(self):
+        return f"{self.display_order}. {self.title}"
+
+
+class PopularHighlightConfig(models.Model):
+    """Admin-manageable popular destination showcase cards linked optionally to verified DB Destination records."""
+    title = models.CharField(max_length=140)
+    state_label = models.CharField(max_length=100)
+    category_label = models.CharField(max_length=80)
+    summary = models.CharField(max_length=240)
+    destination = models.ForeignKey(
+        'destinations.Destination',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='portal_highlights',
+    )
+    image_key = models.CharField(max_length=64, blank=True)
+    image_url = models.URLField(max_length=500, blank=True)
+    fallback_svg = models.CharField(
+        max_length=160,
+        default='/static/images/fallbacks/default-kerala.svg',
+    )
+    target_url = models.CharField(max_length=300, default='/destinations/search/')
+    display_order = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+
+    def __str__(self):
+        return f"{self.display_order}. {self.title} ({self.state_label})"
+
+    @property
+    def resolved_url(self):
+        if self.destination_id and self.destination:
+            return self.destination.get_absolute_url()
+        return self.target_url
+
+    @property
+    def resolved_image(self):
+        if self.image_url:
+            return self.image_url
+        if self.destination_id and self.destination and self.destination.main_image_url:
+            return self.destination.main_image_url
+        return self.fallback_svg
+
+
+class TouristInquiry(models.Model):
+    """Contact form inquiry saved cleanly in PostgreSQL for portal helpdesk review."""
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    category = models.CharField(max_length=60, default='General Query')
+    subject = models.CharField(max_length=180)
+    message = models.TextField()
+    is_resolved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.subject} ({self.email})"
+

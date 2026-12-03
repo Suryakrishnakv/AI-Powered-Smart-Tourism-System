@@ -1,509 +1,533 @@
 {% extends 'base.html' %}
 
-{% block title %}India Smart Tourism | AI-Powered All-India Travel Management{% endblock %}
+{% block title %}India Smart Tourism | All India &amp; Kerala Official-Style Travel Portal{% endblock %}
 
 {% block extra_css %}
-<style>
-    /* Hero Section */
-    .hero-kerala {
-        background: linear-gradient(135deg, rgba(7, 71, 50, 0.93) 0%, rgba(11, 110, 79, 0.86) 100%),
-                    url('https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
-        color: #ffffff;
-        padding: 84px 0 92px 0;
-        position: relative;
-    }
-
-    .hero-badge {
-        background: rgba(232, 168, 56, 0.18);
-        color: #ffe3a3;
-        border: 1px solid rgba(232, 168, 56, 0.4);
-        padding: 6px 16px;
-        border-radius: 50px;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        margin-bottom: 20px;
-    }
-
-    .hero-stats-strip {
-        margin-top: -42px;
-        position: relative;
-        z-index: 10;
-    }
-
-    .hero-stat-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 16px 18px;
-        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        height: 100%;
-    }
-
-    .hero-stat-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        background: #eafaf1;
-        color: var(--primary-emerald);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
-        flex-shrink: 0;
-    }
-
-    .feature-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 26px 24px;
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .feature-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 16px 32px rgba(11, 110, 79, 0.09);
-        border-color: rgba(11, 110, 79, 0.28);
-    }
-
-    .feature-icon-wrapper {
-        width: 52px;
-        height: 52px;
-        border-radius: 12px;
-        background: #eafaf1;
-        color: var(--primary-emerald);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.45rem;
-        margin-bottom: 16px;
-        flex-shrink: 0;
-    }
-
-    .district-pill {
-        background: #ffffff;
-        border: 1px solid #d1fae5;
-        border-radius: 12px;
-        padding: 12px 14px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        font-weight: 500;
-        color: #1e293b;
-        transition: all 0.2s ease;
-        text-decoration: none;
-        height: 100%;
-    }
-
-    .district-pill:hover {
-        border-color: var(--primary-emerald);
-        background: #ecfdf5;
-        color: var(--primary-dark);
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(11, 110, 79, 0.08);
-    }
-
-    .district-pin-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        background: var(--primary-emerald);
-        color: #ffffff;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.9rem;
-        flex-shrink: 0;
-    }
-
-    .category-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        text-decoration: none;
-        color: inherit;
-        transition: all 0.2s ease;
-    }
-
-    .category-card:hover {
-        border-color: var(--primary-emerald);
-        box-shadow: 0 10px 24px rgba(11, 110, 79, 0.08);
-        transform: translateY(-3px);
-        color: inherit;
-    }
-
-    .category-icon-box {
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        background: #eafaf1;
-        color: var(--primary-emerald);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
-        flex-shrink: 0;
-    }
-</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 {% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="hero-kerala text-center">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <span class="hero-badge">
-                    <i class="bi bi-globe-asia-australia text-warning"></i> Covering All {{ total_states_count|default:"28" }} States, {{ total_uts_count|default:"8" }} Union Territories &amp; 14 Districts of Kerala
-                </span>
-                <h1 class="display-4 font-heading fw-bold mb-3">
-                    India Smart Tourism &mdash; Explore Every State with Intelligent AI Guidance
-                </h1>
-                <p class="lead opacity-90 mb-4 px-lg-5">
-                    Unified All-India interactive maps, national destination discovery, Kerala heritage core, multi-state day-wise trip planning, verified transport &amp; stays, live weather alerts, and Digital Tourism Passport.
-                </p>
-
-                <!-- Unified National Search Bar -->
-                <form action="{% url 'destinations:india_search' %}" method="get" class="row g-2 justify-content-center mb-4 mx-auto" style="max-width: 780px;">
-                    <div class="col-md-5">
-                        <input type="text" name="q" class="form-control form-control-lg border-0 shadow-sm" placeholder="Search places across India (e.g. Munnar, Taj Mahal, Ooty)...">
+<!-- 1. NON-AUTOPLAYING HERO SLIDESHOW (5 NATIONAL DESTINATIONS) -->
+<section id="portalHeroSlider" class="portal-hero-slider" tabindex="0" aria-roledescription="carousel" aria-label="Featured Destinations of India">
+    {% for slide in hero_slides %}
+    <div class="hero-slide-item {% if forloop.first %}active{% endif %}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+        <img src="{{ slide.image_url|default:slide.fallback_svg }}"
+             data-image-key="{{ slide.image_key|default:'' }}"
+             alt="{{ slide.title }} — {{ slide.location_label }}"
+             class="hero-slide-media"
+             {% if not forloop.first %}loading="lazy"{% endif %}
+             onerror="portalImageFallback(this, '{{ slide.fallback_svg }}')">
+        <div class="hero-slide-scrim" aria-hidden="true"></div>
+        <div class="container hero-slide-content">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <span class="badge portal-badge-saffron px-3 py-2">{{ slide.badge_text|default:"India Highlight" }}</span>
+                        <span class="badge bg-light text-dark px-3 py-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ slide.location_label }}</span>
                     </div>
-                    <div class="col-md-4">
-                        <select name="state" class="form-select form-select-lg border-0 shadow-sm">
-                            <option value="">All 28 States &amp; 8 UTs</option>
-                            {% for st in all_states %}
-                            <option value="{{ st.slug }}">{{ st.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold text-dark shadow-sm">
-                            <i class="bi bi-search me-1"></i>Search India
-                        </button>
-                    </div>
-                </form>
-
-                <div class="d-flex flex-wrap justify-content-center gap-3">
-                    <a href="{% url 'destinations:india_map' %}" class="btn btn-warning btn-lg px-4 fw-semibold text-dark shadow-sm d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-globe-asia-australia"></i><span>Interactive India Map</span>
-                    </a>
-                    <a href="{% url 'destinations:kerala_map' %}" class="btn btn-light btn-lg px-4 fw-semibold text-success shadow-sm d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-map-fill"></i><span>Interactive Kerala Map</span>
-                    </a>
-                    <a href="{% url 'destinations:states_list' %}" class="btn btn-outline-light btn-lg px-4 d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-grid-3x3-gap"></i><span>Explore 36 States &amp; UTs</span>
-                    </a>
-                    <a href="{% url 'destinations:trip_create' %}" class="btn btn-outline-light btn-lg px-4 d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-signpost-split-fill"></i><span>Plan Multi-State Trip</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Live Metrics Bar -->
-<section class="hero-stats-strip">
-    <div class="container">
-        <div class="row g-3">
-            <div class="col-6 col-lg-3">
-                <div class="hero-stat-card">
-                    <div class="hero-stat-icon"><i class="bi bi-geo-alt-fill"></i></div>
-                    <div>
-                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">{{ total_destinations|default:"670" }}</div>
-                        <div class="small text-muted">Curated Destinations</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="hero-stat-card">
-                    <div class="hero-stat-icon"><i class="bi bi-globe-asia-australia"></i></div>
-                    <div>
-                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">{{ total_states_count|default:"28" }} States + {{ total_uts_count|default:"8" }} UTs</div>
-                        <div class="small text-muted">All India Coverage</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="hero-stat-card">
-                    <div class="hero-stat-icon"><i class="bi bi-grid-1x2-fill"></i></div>
-                    <div>
-                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">{{ active_districts_count|default:"14" }} / 14</div>
-                        <div class="small text-muted">Kerala Heritage Core</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="hero-stat-card">
-                    <div class="hero-stat-icon"><i class="bi bi-stars"></i></div>
-                    <div>
-                        <div class="fs-5 fw-bold text-dark lh-1 mb-1">AI Travel Engine</div>
-                        <div class="small text-muted">Picks &amp; Grounded Chat</div>
+                    <h1 class="display-5 fw-bold text-white portal-heading mb-3">{{ slide.title }}</h1>
+                    <p class="lead text-white-50 mb-4" style="max-width: 650px; color: #eef3fb !important;">{{ slide.subtitle }}</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ slide.cta_url|default:'/destinations/search/' }}" class="btn btn-portal-saffron px-4 py-2">
+                            <i class="bi bi-compass me-1"></i>{{ slide.cta_label|default:"Explore Destinations" }}
+                        </a>
+                        <a href="{% url 'destinations:india_map' %}" class="btn btn-outline-light px-4 py-2 fw-semibold">
+                            <i class="bi bi-map me-1"></i>National Tourism Map
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    {% endfor %}
+
+    <!-- Explicit User Slideshow Controls -->
+    <div class="position-relative" style="z-index: 3; background: rgba(7, 30, 66, 0.88); border-top: 1px solid rgba(255,255,255,0.16);">
+        <div class="container py-2 d-flex justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" id="heroPrevBtn" class="hero-nav-btn" aria-label="Previous featured destination">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <button type="button" id="heroNextBtn" class="hero-nav-btn" aria-label="Next featured destination">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                <span id="heroSlideStatus" class="small text-white-50 ms-2 fw-semibold">1 / {{ hero_slides|length }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2" role="tablist" aria-label="Select slide">
+                {% for slide in hero_slides %}
+                <button type="button" class="hero-dot-btn {% if forloop.first %}active{% endif %}" role="tab" aria-label="Slide {{ forloop.counter }}: {{ slide.title }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+                {% endfor %}
+            </div>
+            <div class="d-none d-md-flex align-items-center gap-3 small text-white-50">
+                <span><strong class="text-white">{{ total_states_count }}</strong> States &middot; <strong class="text-white">{{ total_uts_count }}</strong> UTs</span>
+                <span><strong class="text-white">{{ total_destinations }}</strong> DB Destinations</span>
+                <span><strong class="text-white">{{ active_districts_count }}</strong> Kerala Districts</span>
+            </div>
+        </div>
+    </div>
 </section>
 
-<!-- Core Features -->
-<section id="features" class="py-5">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <span class="text-success fw-bold text-uppercase small tracking-wide">Intelligent Travel Architecture</span>
-            <h2 class="font-heading fw-bold mt-1">Key System Capabilities</h2>
-            <p class="text-muted">Designed specifically for Kerala's diverse geography &mdash; from coastal backwaters to misty highlands.</p>
+<!-- 2. QUICK LINKS ACCESS STRIP -->
+<section class="py-4 border-bottom bg-white" aria-label="Quick Tourism Services">
+    <div class="container">
+        <div class="row g-2 row-cols-2 row-cols-md-4 row-cols-lg-8">
+            <div class="col">
+                <a href="{% url 'destinations:india_search' %}" class="portal-card portal-hover-lift p-2 text-center d-block text-decoration-none h-100">
+                    <i class="bi bi-search fs-5 text-primary d-block mb-1"></i>
+                    <span class="small fw-semibold portal-heading">Search India</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'destinations:states_list' %}" class="portal-card portal-hover-lift p-2 text-center d-block text-decoration-none h-100">
+                    <i class="bi bi-flag-fill fs-5 text-warning d-block mb-1"></i>
+                    <span class="small fw-semibold portal-heading">States &amp; UTs</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'destinations:india_map' %}" class="portal-card portal-hover-lift p-2 text-center d-block text-decoration-none h-100">
+                    <i class="bi bi-globe-central-south-asia fs-5 text-success d-block mb-1"></i>
+                    <span class="small fw-semibold portal-heading">Interactive Map</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="#homepage-trip-planner" class="portal-card portal-hover-lift p-2 text-center d-block text-decoration-none h-100">
+                    <i class="bi bi-calendar2-check fs-5 text-primary d-block mb-1"></i>
+                    <span class="small fw-semibold portal-heading">Trip Planner</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'safety:weather' %}" class="portal-card portal-hover-lift p-2 text-center d-block text-decoration-none h-100">
+                    <i class="bi bi-cloud-sun-fill fs-5 text-info d-block mb-1"></i>
+                    <span class="small fw-semibold portal-heading">Live Weather</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'safety:festivals' %}" class="portal-card portal-hover-lift p-2 text-center d-block text-decoration-none h-100">
+                    <i class="bi bi-calendar-event-fill fs-5 text-warning d-block mb-1"></i>
+                    <span class="small fw-semibold portal-heading">Festivals</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'transport:search' %}" class="portal-card portal-hover-lift p-2 text-center d-block text-decoration-none h-100">
+                    <i class="bi bi-train-front-fill fs-5 text-primary d-block mb-1"></i>
+                    <span class="small fw-semibold portal-heading">Transport &amp; Stays</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'core:helpline' %}" class="portal-card portal-hover-lift p-2 text-center d-block text-decoration-none h-100">
+                    <i class="bi bi-telephone-fill fs-5 text-danger d-block mb-1"></i>
+                    <span class="small fw-semibold portal-heading">24x7 Helpline</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. POPULAR TOURIST DESTINATIONS (8 CURATED NATIONAL CARDS) -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="badge portal-badge-navy mb-2">National Highlights</span>
+                <h2 class="h3 fw-bold portal-heading mb-1">Popular Tourist Destinations Across India</h2>
+                <p class="text-muted mb-0">Iconic cultural monuments, Himalayan passes, coastal escapes, heritage forts, and Kerala's signature landscapes.</p>
+            </div>
+            <a href="{% url 'destinations:india_search' %}" class="btn btn-portal-outline btn-sm">
+                Browse All {{ total_destinations }} Destinations <i class="bi bi-arrow-right ms-1"></i>
+            </a>
         </div>
 
         <div class="row g-4">
-            <div class="col-lg-4 col-md-6">
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="bi bi-cpu"></i>
+            {% for item in popular_highlights %}
+            <div class="col-sm-6 col-lg-3">
+                <div class="portal-card portal-hover-lift h-100 d-flex flex-column overflow-hidden">
+                    <div class="dest-card-img-wrap">
+                        <img src="{{ item.image_url|default:item.fallback_svg }}"
+                             alt="{{ item.title }} — {{ item.state_label }}"
+                             loading="lazy"
+                             onerror="portalImageFallback(this, '{{ item.fallback_svg }}')">
+                        <span class="badge {% if item.is_verified_db %}portal-badge-green{% else %}portal-badge-saffron{% endif %} position-absolute top-0 start-0 m-2 shadow-sm">
+                            {% if item.is_verified_db %}<i class="bi bi-patch-check-fill me-1"></i>Verified DB{% else %}Portal Highlight{% endif %}
+                        </span>
                     </div>
-                    <h5 class="fw-bold mb-2">AI Recommendation Engine</h5>
-                    <p class="text-muted small mb-3">
-                        Calculates optimal destinations matching your travel style, budget, days, and interests using verified destination scoring.
-                    </p>
-                    <a href="{% url 'recommendations:dashboard' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
-                        <span>Explore AI Picks</span><i class="bi bi-arrow-right"></i>
-                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="small text-muted fw-semibold mb-1">{{ item.state_label }} &middot; {{ item.category_label }}</div>
+                        <h3 class="h6 fw-bold portal-heading mb-2">{{ item.title }}</h3>
+                        <p class="small text-muted flex-grow-1 mb-3">{{ item.summary|truncatechars:105 }}</p>
+                        <a href="{{ item.target_url }}" class="btn btn-portal-outline btn-sm w-100">
+                            View Destination Details
+                        </a>
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="bi bi-crosshair"></i>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 4. EXPLORE ALL 28 STATES & 8 UTs + NOTICES & UPDATES PANEL -->
+<section class="py-5 bg-white border-top border-bottom" id="explore-states">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+                    <div>
+                        <span class="badge portal-badge-green mb-2">Real Database Directory</span>
+                        <h2 class="h3 fw-bold portal-heading mb-1">Explore All 28 States &amp; 8 Union Territories</h2>
+                        <p class="text-muted small mb-0">Filter by region or sort alphabetically and view real PostgreSQL destination counts.</p>
                     </div>
-                    <h5 class="fw-bold mb-2">GPS-Based Nearby Discovery</h5>
-                    <p class="text-muted small mb-3">
-                        Live browser geolocation calculates direct and road distance to nearby attractions, viewpoints, and transport hubs on the interactive map.
-                    </p>
-                    <a href="{% url 'destinations:kerala_map' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
-                        <span>Open Interactive Map</span><i class="bi bi-arrow-right"></i>
-                    </a>
+                    <a href="{% url 'destinations:states_list' %}" class="small fw-semibold portal-link">Full States Portal <i class="bi bi-arrow-right"></i></a>
+                </div>
+
+                <!-- Interactive Filter & Alphabetical Sort Toolbar -->
+                <div class="row g-2 align-items-center mb-3">
+                    <div class="col-md-5">
+                        <label for="stateFilterInput" class="visually-hidden">Filter State or UT</label>
+                        <input type="search" id="stateFilterInput" class="form-control form-control-sm" placeholder="Filter by State / UT name or code (e.g. KL, RJ, LA)...">
+                    </div>
+                    <div class="col-md-4 d-flex gap-1">
+                        <button type="button" class="btn btn-portal-primary btn-sm" data-region-filter="ALL">All (36)</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-region-filter="STATE">28 States</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-region-filter="UT">8 UTs</button>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="stateSortSelect" class="visually-hidden">Sort Regions</label>
+                        <select id="stateSortSelect" class="form-select form-select-sm">
+                            <option value="alpha">Sort: A to Z</option>
+                            <option value="count">Sort: Most Destinations</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="statesDirectoryGrid" class="row g-2" style="max-height: 440px; overflow-y: auto; padding-right: 4px;">
+                    {% for st in all_states_with_counts %}
+                    <div class="col-sm-6 col-md-4 state-region-item" data-name="{{ st.name }}" data-code="{{ st.code }}" data-region-type="{{ st.region_type }}" data-dest-count="{{ st.dest_count }}">
+                        <a href="{% url 'destinations:state_detail' st.slug %}" class="portal-card p-2 px-3 d-flex justify-content-between align-items-center text-decoration-none h-100">
+                            <div class="min-width-0">
+                                <div class="small fw-bold portal-heading text-truncate">{{ st.name }}</div>
+                                <div class="text-muted" style="font-size: 0.74rem;">{{ st.get_region_type_display }} &middot; {{ st.code }}</div>
+                            </div>
+                            <span class="badge {% if st.dest_count > 10 %}portal-badge-green{% else %}portal-badge-subtle{% endif %} ms-2">{{ st.dest_count }}</span>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div id="statesEmptyState" class="alert alert-light border small mt-2 d-none">
+                    No matching State or Union Territory found for your filter.
                 </div>
             </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="bi bi-calendar2-range"></i>
+
+            <!-- Official-Style Notices & Advisories Panel -->
+            <div class="col-lg-4">
+                <div class="portal-card p-4 h-100 d-flex flex-column shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <h3 class="h5 fw-bold portal-heading mb-0"><i class="bi bi-bell-fill text-warning me-2"></i>Notices &amp; Advisories</h3>
+                        <a href="{% url 'safety:alerts' %}" class="small portal-link fw-semibold">All Alerts</a>
                     </div>
-                    <h5 class="fw-bold mb-2">Day-Wise Itinerary Planner</h5>
-                    <p class="text-muted small mb-3">
-                        Generates sequenced, editable daily itineraries factoring in opening hours, weekly closing days, and geographic route order.
-                    </p>
-                    <a href="{% url 'destinations:trips_dashboard' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
-                        <span>Open Trip Planner</span><i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="bi bi-train-front"></i>
+                    <div class="d-grid gap-3 flex-grow-1">
+                        {% for notice in portal_panel_notices|slice:":5" %}
+                        <div class="pb-2 border-bottom">
+                            <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                                {% if notice.is_sample_notice %}
+                                <span class="badge bg-warning text-dark">Sample Notice</span>
+                                {% else %}
+                                <span class="badge portal-badge-navy">{{ notice.get_category_display }}</span>
+                                {% endif %}
+                                <span class="text-muted" style="font-size: 0.75rem;">{{ notice.published_at|date:"d M Y" }}</span>
+                            </div>
+                            {% if notice.link_url %}
+                            <a href="{{ notice.link_url }}" class="small fw-bold portal-link d-block mb-1">{{ notice.title }}</a>
+                            {% else %}
+                            <div class="small fw-bold portal-heading mb-1">{{ notice.title }}</div>
+                            {% endif %}
+                            {% if notice.summary %}
+                            <p class="text-muted mb-0" style="font-size: 0.8rem;">{{ notice.summary|truncatechars:120 }}</p>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <p class="small text-muted mb-0">No active notices posted at this time.</p>
+                        {% endfor %}
                     </div>
-                    <h5 class="fw-bold mb-2">Verified Transport Gateways</h5>
-                    <p class="text-muted small mb-3">
-                        Airports, railway junctions, KSRTC hill hubs, and Kochi Water Metro terminals integrated with route distance checks.
-                    </p>
-                    <a href="{% url 'destinations:kerala_map' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
-                        <span>View Transport Hubs</span><i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="bi bi-chat-square-text"></i>
+                    {% if user.is_staff %}
+                    <div class="pt-3 mt-2 border-top">
+                        <a href="/admin/core/portalannouncement/" class="btn btn-portal-outline btn-sm w-100">
+                            <i class="bi bi-pencil-square me-1"></i>Manage Announcements (Admin)
+                        </a>
                     </div>
-                    <h5 class="fw-bold mb-2">Smart Travel Assistant</h5>
-                    <p class="text-muted small mb-3">
-                        Ask district questions, entry fees, opening hours, permits, and &#8377; budget itineraries grounded in verified Kerala records.
-                    </p>
-                    {% if user.is_authenticated %}
-                    <a href="{% url 'recommendations:chatbot' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
-                        <span>Launch Assistant</span><i class="bi bi-arrow-right"></i>
-                    </a>
-                    {% else %}
-                    <a href="{% url 'accounts:login' %}?next={% url 'recommendations:chatbot' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
-                        <i class="bi bi-lock"></i><span>Login to Access Assistant</span><i class="bi bi-arrow-right"></i>
-                    </a>
                     {% endif %}
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="bi bi-wallet2"></i>
-                    </div>
-                    <h5 class="fw-bold mb-2">Permit &amp; Budget Summary</h5>
-                    <p class="text-muted small mb-3">
-                        Structured entry fees, forest permit advisories, and printable PDF-ready multi-day trip summaries across every stop.
-                    </p>
-                    <a href="{% url 'recommendations:trip_suggestor' %}" class="mt-auto text-success fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1">
-                        <span>Try AI Budget Planner</span><i class="bi bi-arrow-right"></i>
-                    </a>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Explore Indian States & Union Territories -->
-{% if states_uts %}
-<section class="py-5 bg-white border-top">
-    <div class="container py-3">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+<!-- 5. TOURISM EXPERIENCES SECTION (10 THEMES) -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
             <div>
-                <span class="text-success fw-bold text-uppercase small">National Directory</span>
-                <h2 class="font-heading fw-bold mt-1 mb-0">Explore States &amp; Union Territories</h2>
+                <span class="badge portal-badge-saffron mb-2">Experience India</span>
+                <h2 class="h3 fw-bold portal-heading mb-1">Explore by Tourism Experience</h2>
+                <p class="text-muted mb-0">Choose heritage trails, misty hills, coastal shores, wildlife parks, Ayurveda wellness, and cultural festivals.</p>
             </div>
-            <a href="{% url 'destinations:states_list' %}" class="btn btn-outline-success btn-sm mt-2 mt-md-0">View All {{ total_states_count|add:total_uts_count }} Regions &rarr;</a>
+            <a href="{% url 'core:experiences' %}" class="btn btn-portal-outline btn-sm">All Experiences</a>
         </div>
+
         <div class="row g-3">
-            {% for st in states_uts %}
-            <div class="col-xl-2 col-md-3 col-6">
-                <a href="{% url 'destinations:state_detail' st.slug %}" class="district-pill shadow-sm d-flex justify-content-between align-items-center p-2.5 text-decoration-none">
-                    <span class="fw-semibold text-dark text-truncate">{{ st.name }}</span>
-                    <span class="badge bg-success-subtle text-success">{{ st.code }}</span>
+            {% for exp in experience_themes %}
+            <div class="col-6 col-md-4 col-lg-2" style="flex: 1 0 18%;">
+                <a href="{{ exp.url }}" class="portal-card portal-hover-lift p-3 d-block text-decoration-none h-100">
+                    <span class="portal-icon-box mb-2"><i class="bi {{ exp.icon }}"></i></span>
+                    <div class="small fw-bold portal-heading mb-1">{{ exp.title }}</div>
+                    <p class="text-muted mb-0" style="font-size: 0.78rem;">{{ exp.subtitle|truncatechars:58 }}</p>
                 </a>
             </div>
             {% endfor %}
         </div>
     </div>
 </section>
-{% endif %}
 
-<!-- Popular National & Featured Kerala Destinations -->
-{% if popular_national or featured_kerala %}
-<section class="py-5 bg-light border-top">
-    <div class="container py-3">
-        <div class="row g-4">
-            {% if featured_kerala %}
-            <div class="col-lg-6">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4 class="font-heading fw-bold mb-0">Featured Kerala Heritage Destinations</h4>
-                    <a href="{% url 'destinations:india_search' %}?state=kerala" class="small text-success text-decoration-none">All Kerala &rarr;</a>
-                </div>
-                <div class="row g-3">
-                    {% for d in featured_kerala %}
-                    <div class="col-sm-6">
-                        <a href="{{ d.get_absolute_url }}" class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden text-decoration-none text-dark">
-                            <img src="{{ d.display_image_url }}" alt="{{ d.name }}" style="height:120px;object-fit:cover;" onerror="this.onerror=null;this.src='{{ d.fallback_image_url }}';">
-                            <div class="p-3">
-                                <span class="badge bg-success-subtle text-success mb-1">{{ d.district.name }}</span>
-                                <h6 class="fw-bold mb-1">{{ d.name }}</h6>
-                                <small class="text-muted">{{ d.category.name }}</small>
-                            </div>
-                        </a>
-                    </div>
-                    {% endfor %}
+<!-- 6. INTEGRATED HOMEPAGE SMART TRIP PLANNER + PLAN YOUR VISIT -->
+<section class="py-5 bg-white border-top border-bottom" id="homepage-trip-planner">
+    <div class="container">
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-7">
+                <div class="portal-card p-4 p-md-5 h-100 shadow-sm">
+                    <span class="badge portal-badge-navy mb-2">Smart Trip Planner</span>
+                    <h2 class="h3 fw-bold portal-heading mb-2">Plan Your Smart Journey Across India</h2>
+                    <p class="small text-muted mb-4">Jump directly into our multi-day trip planner or search regional attractions filtered by state, category, and entry budget.</p>
+
+                    <form action="{% url 'destinations:india_search' %}" method="get" class="row g-3">
+                        <div class="col-md-6">
+                            <label for="hpTripState" class="form-label small fw-semibold">Destination State / UT</label>
+                            <select id="hpTripState" name="state" class="form-select">
+                                <option value="">All India (28 States &amp; 8 UTs)</option>
+                                {% for st in all_states_with_counts %}
+                                <option value="{{ st.slug }}">{{ st.name }} ({{ st.dest_count }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="hpTripCategory" class="form-label small fw-semibold">Travel Interest</label>
+                            <select id="hpTripCategory" name="category" class="form-select">
+                                <option value="">All Categories</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.slug }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="hpTripQuery" class="form-label small fw-semibold">City, Landmark or Keyword</label>
+                            <input type="text" id="hpTripQuery" name="q" class="form-control" placeholder="e.g. Jaipur, Munnar, Temple, Backwater">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="hpTripBudget" class="form-label small fw-semibold">Max Entry Fee Filter (INR)</label>
+                            <input type="number" id="hpTripBudget" name="max_fee" min="0" step="50" class="form-control" placeholder="Optional e.g. 500">
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-2 pt-1">
+                            <button type="submit" class="btn btn-portal-primary px-4">
+                                <i class="bi bi-search me-1"></i>Find Matching Places
+                            </button>
+                            <a href="{% url 'destinations:trip_create' %}" class="btn btn-portal-saffron px-4">
+                                <i class="bi bi-calendar-plus me-1"></i>Build Multi-Day Trip
+                            </a>
+                            <a href="{% url 'recommendations:trip_suggestor' %}" class="btn btn-portal-outline px-3">
+                                <i class="bi bi-stars me-1"></i>AI Trip Suggestor
+                            </a>
+                        </div>
+                    </form>
                 </div>
             </div>
-            {% endif %}
-            {% if popular_national %}
-            <div class="col-lg-6">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4 class="font-heading fw-bold mb-0">Iconic &amp; Recently Verified National Sites</h4>
-                    <a href="{% url 'destinations:india_search' %}" class="small text-success text-decoration-none">Explore India &rarr;</a>
-                </div>
-                <div class="row g-3">
-                    {% for d in popular_national %}
-                    <div class="col-sm-6">
-                        <a href="{{ d.get_absolute_url }}" class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden text-decoration-none text-dark">
-                            <img src="{{ d.display_image_url }}" alt="{{ d.name }}" style="height:120px;object-fit:cover;" onerror="this.onerror=null;this.src='{{ d.fallback_image_url }}';">
-                            <div class="p-3">
-                                <span class="badge bg-primary-subtle text-primary mb-1">{% if d.state %}{{ d.state.name }}{% else %}India{% endif %}</span>
-                                <h6 class="fw-bold mb-1">{{ d.name }}</h6>
-                                <small class="text-muted">{{ d.category.name }}</small>
-                            </div>
-                        </a>
+
+            <div class="col-lg-5">
+                <div class="portal-card p-4 h-100 shadow-sm d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge portal-badge-green mb-2">Plan Your Visit</span>
+                        <h3 class="h4 fw-bold portal-heading mb-2">Official Visa, Season &amp; Safety Checklist</h3>
+                        <p class="small text-muted mb-3">
+                            Verified links separating official government requirements from general planning guidance:
+                        </p>
+                        <ul class="list-unstyled small d-grid gap-2 mb-4">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>e-Visa (Official Portal):</strong> Check visa rules on <a href="{{ portal_settings.official_evisa_url|default:'https://indianvisaonline.gov.in/' }}" target="_blank" rel="noopener noreferrer" class="portal-link fw-semibold">indianvisaonline.gov.in</a>.</li>
+                            <li><i class="bi bi-cloud-sun-fill text-primary me-2"></i><strong>Weather Readiness:</strong> Review Open-Meteo regional forecasts before booking outdoor climbs or ferries.</li>
+                            <li><i class="bi bi-train-front-fill text-warning me-2"></i><strong>Transport &amp; Stays:</strong> Check nearby railway/airport hubs and verified hotels before travel.</li>
+                            <li><i class="bi bi-shield-check text-success me-2"></i><strong>Health &amp; Safety:</strong> Save emergency helplines offline via PWA before mountain or coastal trips.</li>
+                        </ul>
                     </div>
-                    {% endfor %}
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'core:plan_visit' %}" class="btn btn-portal-outline btn-sm flex-grow-1">Open Visitor Guide</a>
+                        <a href="{% url 'safety:weather' %}" class="btn btn-outline-primary btn-sm flex-grow-1">Check Live Weather</a>
+                    </div>
                 </div>
             </div>
-            {% endif %}
         </div>
     </div>
 </section>
-{% endif %}
 
-<!-- 14 Districts Section -->
-<section id="districts" class="py-5 bg-white border-top border-bottom">
-    <div class="container py-4">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
-            <div>
-                <span class="text-success fw-bold text-uppercase small">Geographic Coverage</span>
-                <h2 class="font-heading fw-bold mt-1 mb-0">All 14 Kerala Districts</h2>
+<!-- 7. INTERACTIVE NATIONAL TOURISM MAP PREVIEW -->
+<section class="py-5">
+    <div class="container">
+        <div class="portal-card p-4 shadow-sm">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-4">
+                    <span class="badge portal-badge-navy mb-2">Live Geolocation Map</span>
+                    <h2 class="h3 fw-bold portal-heading mb-2">Interactive All India Tourism Map</h2>
+                    <p class="small text-muted mb-3">
+                        Connected directly to our PostgreSQL destination directory with <strong>{{ verified_map_points_count }}</strong> geo-verified destinations across 28 States, 8 UTs, and all 14 Kerala districts.
+                    </p>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'destinations:india_map' %}" class="btn btn-portal-primary">
+                            <i class="bi bi-globe-central-south-asia me-1"></i>Launch Full National Map
+                        </a>
+                        <a href="{% url 'destinations:kerala_map' %}" class="btn btn-portal-outline">
+                            <i class="bi bi-geo-alt-fill me-1"></i>Launch Kerala 14-District Map
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div id="homepageIndiaMapPreview" class="rounded-3 border" style="height: 320px; width: 100%; background: #e8eef7;" aria-label="Interactive preview map of verified Indian tourism destinations"></div>
+                </div>
             </div>
-            <p class="text-muted mb-0 mt-2 mt-md-0">Select any district to explore curated attractions and coordinates</p>
+        </div>
+    </div>
+</section>
+
+<!-- 8. DEDICATED TOURIST HELPLINE SECTION -->
+<section class="portal-helpline-band py-5">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge portal-badge-saffron mb-2">24x7 Safety &amp; Support</span>
+                <h2 class="h3 fw-bold text-white portal-heading mb-2">Dedicated National &amp; State Tourist Helpline</h2>
+                <p class="text-white-50 mb-0" style="color: #dce6f5 !important;">
+                    Verified toll-free tourist helplines and national emergency dispatch numbers available anytime across India.
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-light border-opacity-25">
+                            <div class="small text-warning fw-bold">India Helpline</div>
+                            <div class="h5 fw-bold text-white mb-0">{{ portal_settings.official_tourism_helpline|default:"1800-11-1363" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-light border-opacity-25">
+                            <div class="small text-warning fw-bold">Emergency</div>
+                            <div class="h5 fw-bold text-white mb-0">{{ portal_settings.emergency_number|default:"112" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-light border-opacity-25">
+                            <div class="small text-warning fw-bold">Kerala Desk</div>
+                            <div class="h6 fw-bold text-white mb-0">{{ portal_settings.kerala_helpline|default:"1800-425-4747" }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-end mt-2">
+                    <a href="{% url 'core:helpline' %}" class="btn btn-portal-saffron btn-sm">Full Emergency Directory <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 9. PRESERVED 14 KERALA DISTRICTS & CATEGORY DIRECTORY -->
+<section id="districts" class="py-5 bg-white border-top">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+                <span class="badge portal-badge-green mb-2">Preserved Legacy Core</span>
+                <h2 class="h4 fw-bold portal-heading mb-1">Explore All 14 Districts of Kerala</h2>
+                <p class="small text-muted mb-0">Complete district coverage preserved alongside the All-India expansion.</p>
+            </div>
+            <a href="{% url 'destinations:state_detail' 'kerala' %}" class="btn btn-portal-outline btn-sm">Open Kerala State Portal</a>
         </div>
 
-        <div class="row g-3">
-            {% for dist in districts %}
-            <div class="col-xl-3 col-lg-4 col-md-6">
-                {% if dist.slug %}
-                <a href="{% url 'destinations:district_list' dist.slug %}" class="district-pill shadow-sm" style="background: #f8fdf9;">
-                    <div class="d-flex align-items-center gap-2 min-w-0">
-                        <span class="district-pin-icon"><i class="bi bi-geo-alt-fill"></i></span>
-                        <span class="fw-semibold text-dark text-truncate">{{ dist.name }}</span>
-                    </div>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle flex-shrink-0" style="white-space: nowrap;">{{ dist.count }} Places</span>
+        <div class="row g-2 mb-4">
+            {% for d in districts %}
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                {% if d.slug %}
+                <a href="{% url 'destinations:district_list' d.slug %}" class="portal-card p-2 text-center d-block text-decoration-none h-100">
+                    <div class="small fw-bold portal-heading">{{ d.name }}</div>
+                    <span class="badge portal-badge-green mt-1">{{ d.count }} spots</span>
                 </a>
                 {% else %}
-                <div class="district-pill opacity-75">
-                    <div class="d-flex align-items-center gap-2 min-w-0">
-                        <span class="district-pin-icon bg-secondary bg-opacity-25 text-secondary"><i class="bi bi-geo-alt"></i></span>
-                        <span class="text-truncate">{{ dist.name }}</span>
-                    </div>
+                <div class="portal-card p-2 text-center opacity-75">
+                    <div class="small fw-semibold">{{ d.name }}</div>
                 </div>
                 {% endif %}
             </div>
             {% endfor %}
         </div>
-    </div>
-</section>
 
-<!-- Tourism Categories -->
-<section class="py-5">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <span class="text-success fw-bold text-uppercase small">Destination Diversity</span>
-            <h2 class="font-heading fw-bold mt-1">Tourism Categories</h2>
-            <p class="text-muted">Filter destinations by landscape, culture, wildlife, or heritage directly on the map</p>
-        </div>
-
-        <div class="row g-4">
-            {% for cat in categories %}
-            <div class="col-lg-3 col-md-6">
-                <a href="{% url 'destinations:kerala_map' %}{% if cat.slug %}?category={{ cat.slug }}{% endif %}" class="category-card">
-                    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
-                        <span class="category-icon-box"><i class="bi {{ cat.icon }}"></i></span>
-                        {% if cat.count %}
-                        <span class="badge bg-light text-secondary border" style="white-space: nowrap;">{{ cat.count }} Places</span>
-                        {% endif %}
+        <!-- Required Category Directory Strip -->
+        <div class="row g-3 pt-2 border-top">
+            {% for cat in categories|slice:":6" %}
+            <div class="col-md-4 col-lg-2">
+                <a href="{% url 'destinations:india_search' %}?category={{ cat.slug }}" class="d-flex align-items-center gap-2 text-decoration-none p-2 rounded-3 portal-card h-100">
+                    <i class="bi {{ cat.icon|default:'bi-geo-alt' }} fs-5 text-primary"></i>
+                    <div class="min-width-0">
+                        <div class="small fw-bold portal-heading text-truncate">{{ cat.name }}</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">{{ cat.count }} places</div>
                     </div>
-                    <h6 class="fw-bold mb-2 text-dark">{{ cat.name }}</h6>
-                    <p class="text-muted small mb-0 mt-auto">{{ cat.desc }}</p>
                 </a>
             </div>
             {% endfor %}
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var mapEl = document.getElementById('homepageIndiaMapPreview');
+    if (!mapEl || typeof L === 'undefined') return;
+    var map = L.map(mapEl, { scrollWheelZoom: false }).setView([22.5, 79.0], 4);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 17
+    }).addTo(map);
+
+    fetch("{% url 'destinations:api_destinations_list' %}?status=verified")
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            var rows = data.destinations || [];
+            var step = Math.max(1, Math.floor(rows.length / 45));
+            for (var i = 0; i < rows.length; i += step) {
+                var d = rows[i];
+                var lat = parseFloat(d.latitude || d.lat);
+                var lng = parseFloat(d.longitude || d.lng);
+                if (!lat || !lng) continue;
+                var marker = L.circleMarker([lat, lng], {
+                    radius: 6,
+                    color: '#0b2a5b',
+                    fillColor: '#ff9933',
+                    fillOpacity: 0.9,
+                    weight: 2
+                }).addTo(map);
+                var wrap = document.createElement('div');
+                var strong = document.createElement('strong');
+                strong.textContent = d.name || 'Destination';
+                wrap.appendChild(strong);
+                wrap.appendChild(document.createElement('br'));
+                var regionSpan = document.createElement('span');
+                regionSpan.className = 'small';
+                regionSpan.textContent = (d.state || d.district || 'India');
+                wrap.appendChild(regionSpan);
+                if (d.detail_url || (d.district_slug && d.slug)) {
+                    wrap.appendChild(document.createElement('br'));
+                    var lnk = document.createElement('a');
+                    lnk.href = d.detail_url || ('/destinations/' + encodeURIComponent(d.district_slug) + '/' + encodeURIComponent(d.slug) + '/');
+                    lnk.textContent = 'View details';
+                    wrap.appendChild(lnk);
+                }
+                marker.bindPopup(wrap);
+            }
+        })
+        .catch(function () {});
+});
+</script>
 {% endblock %}

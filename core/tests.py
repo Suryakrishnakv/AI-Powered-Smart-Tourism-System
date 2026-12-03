@@ -105,3 +105,86 @@ class CoreUIAlignmentAndSymbolsTests(TestCase):
         self.assertContains(res, 'toggleBoundariesCheck')
         self.assertNotContains(res, 'L.control.layers(')
         self.assertNotContains(res, 'id="keralaChatWidgetRoot"')
+
+
+class AllIndiaPortalUpgradeTests(TestCase):
+    """Verify official-style National Portal UI components, legal pages, contact form, and admin controls."""
+
+    def test_01_homepage_portal_design_accessibility_and_sections(self):
+        from django.core.management import call_command
+
+        call_command('seed_portal_ui')
+        res = self.client.get('/')
+        self.assertEqual(res.status_code, 200)
+        # Design & Typography
+        self.assertContains(res, 'tricolour-strip')
+        self.assertContains(res, 'Merriweather')
+        self.assertContains(res, 'Source Sans 3')
+        self.assertContains(res, '/static/css/india-portal.css')
+        self.assertContains(res, '/static/js/india-portal.js')
+        self.assertContains(res, '/static/js/national-images.js')
+        # Accessibility utility controls
+        self.assertContains(res, 'Skip to main content')
+        self.assertContains(res, 'data-font-btn="sm"')
+        self.assertContains(res, 'id="contrastToggleBtn"')
+        self.assertContains(res, 'id="themeToggleBtn"')
+        self.assertContains(res, 'id="portalLanguageSelect"')
+        # Slideshow (non-autoplay) & Ticker
+        self.assertContains(res, 'id="portalHeroSlider"')
+        self.assertContains(res, 'id="heroPrevBtn"')
+        self.assertContains(res, 'id="heroNextBtn"')
+        self.assertContains(res, 'id="tickerToggleBtn"')
+        # Core National Sections & Helplines
+        self.assertContains(res, 'id="statesDirectoryGrid"')
+        self.assertContains(res, 'id="homepage-trip-planner"')
+        self.assertContains(res, 'id="homepageIndiaMapPreview"')
+        self.assertContains(res, '1800-11-1363')
+        self.assertContains(res, '1800-425-4747')
+        self.assertContains(res, 'https://indianvisaonline.gov.in/')
+
+    def test_02_all_portal_info_and_policy_routes_return_200(self):
+        for route in [
+            '/experiences/',
+            '/plan-your-visit/',
+            '/helpline/',
+            '/contact/',
+            '/privacy-policy/',
+            '/terms/',
+            '/accessibility/',
+            '/disclaimer/',
+            '/help/',
+        ]:
+            res = self.client.get(route)
+            self.assertEqual(res.status_code, 200, f'Expected 200 for {route}, got {res.status_code}')
+
+    def test_03_contact_form_validation_and_persistence(self):
+        from core.models import TouristInquiry
+
+        bad = self.client.post('/contact/', {'name': 'A', 'email': 'not-an-email', 'subject': '', 'message': ''})
+        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(TouristInquiry.objects.count(), 0)
+
+        ok = self.client.post('/contact/', {
+            'name': 'Arjun Menon',
+            'email': 'arjun@example.com',
+            'category': 'Trip Planner Support',
+            'subject': 'Question on Ladakh season',
+            'message': 'When do mountain routes usually open cleanly?',
+        }, follow=True)
+        self.assertEqual(ok.status_code, 200)
+        self.assertEqual(TouristInquiry.objects.count(), 1)
+        self.assertContains(ok, 'Your inquiry has been recorded')
+
+    def test_04_portal_announcement_admin_restricted_to_staff(self):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        tourist = User.objects.create_user(username='tourist_u', email='t@example.com', password='Password@123')
+        self.client.force_login(tourist)
+        res = self.client.get('/admin/core/portalannouncement/')
+        self.assertNotEqual(res.status_code, 200)
+
+        staff = User.objects.create_superuser(username='admin_u', email='adminu@example.com', password='Password@123')
+        self.client.force_login(staff)
+        res_ok = self.client.get('/admin/core/portalannouncement/')
+        self.assertEqual(res_ok.status_code, 200)
+
