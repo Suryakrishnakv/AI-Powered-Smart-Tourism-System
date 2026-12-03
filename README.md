@@ -1,157 +1,67 @@
-# AI-Powered Smart Tourism and Intelligent Travel Management System
+# AI-Powered All India Smart Tourism and Intelligent Travel Management System
 
-An intelligent tourism web platform exclusively crafted for **Kerala, India ("God's Own Country")**, covering all 14 districts:
-1. Thiruvananthapuram
-2. Kollam
-3. Pathanamthitta
-4. Alappuzha
-5. Kottayam
-6. Idukki
-7. Ernakulam
-8. Thrissur
-9. Palakkad
-10. Malappuram
-11. Kozhikode
-12. Wayanad
-13. Kannur
-14. Kasaragod
+A full-stack Django and PostgreSQL web platform for intelligent travel planning, destination discovery, route optimization, weather-aware recommendations, and emergency travel support across all **28 States and 8 Union Territories of India**, with comprehensive **14-district coverage across Kerala**.
 
 ---
 
-## 🚀 Technology Stack
+## Core Capabilities
+
+- **National & State Destination Directory (`destinations`):** Structured hierarchy (`Country -> State / Union Territory -> District -> City -> Tourist Destination`) covering India's 28 States, 8 Union Territories, and Kerala's 14 districts with category filtering, search, reviews, favorites, and photo galleries.
+- **Interactive Geospatial Mapping (`destinations`):** Leaflet-powered national and district maps using OpenStreetMap tiles, marker inspection, coordinate validation within India's geographical bounds, and OSRM route proxy calculation.
+- **Smart Multi-Day Trip Planner & Export (`destinations`):** Automated day-wise itinerary generation, stop management, shareable read-only trip links, print layouts, and ReportLab PDF exports.
+- **AI Travel Recommendations & Assistant (`recommendations`):** Preference-aware destination scoring, budget and duration-based trip suggestions, and an authenticated conversational travel assistant.
+- **Weather, Safety Advisories & Emergency SOS (`safety`):** Open-Meteo forecast integration, weather-aware travel advisories, seasonal festival calendars, verified emergency directories (`112`, `1800-11-1363`, `1800-425-4747`), and SOS assistance workflows.
+- **Transport & Accommodations (`transport`, `accommodations`):** Verified transport hubs, route connectivity options, nearby stay search, and facility filters.
+- **Tourist Accounts & Digital Passport (`accounts`, `passport`):** Role-separated tourist authentication (`EmailOrUsernameBackend`), profile GPS picker, check-in stamps, badges, and leaderboard views.
+- **Admin Analytics & Offline PWA (`analytics`, `core`):** Staff-only PostgreSQL analytics dashboard with Chart.js visualizations, admin portal content controls (announcements, hero slides, helpline configuration), web app manifest, service worker, and offline fallback library.
+- **Accessible Portal Interface (`core`, `static`):** Responsive navigation, `A- / A / A+` font scaling, Light/Dark and High-Contrast modes, non-autoplaying hero carousel, and pauseable update ticker.
+
+---
+
+## Data Verification Policy
+
+Models storing tourism entities inherit from `VerifiableDataModel` (`core/models.py`) to track source provenance and currency:
+
+- **Source Provenance:** `source_name` and `source_url` fields record reference attribution.
+- **Five-Tier Verification Status:** `LIVE`, `VERIFIED`, `ESTIMATED`, `PENDING`, and `EXPIRED`.
+- **Validity Tracking:** `last_verified_date`, `valid_until`, and `verified_by` maintain auditability.
+- **Transparency Flag:** Synthetic or test entries are explicitly isolated using `is_demo`.
+
+---
+
+## Technology Stack
 
 - **Backend:** Python 3.13, Django 6.1.3
-- **Database:** PostgreSQL 18 (using modern `psycopg` v3 adapter)
-- **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5, Bootstrap Icons, Google Fonts
-- **Maps & Geospatial:** Leaflet.js, OpenStreetMap tiles, Browser Geolocation API
-- **Image Processing:** Pillow
-- **AI & Analytics (Upcoming):** Pandas, NumPy, Scikit-learn
-- **Visualizations (Upcoming):** Chart.js
+- **Database:** PostgreSQL 18 (`psycopg` v3)
+- **Libraries:** Pillow, ReportLab, `python-dotenv`
+- **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5, Bootstrap Icons, Merriweather & Source Sans 3
+- **Maps & External Data:** Leaflet, OpenStreetMap, OSRM routing proxy, Open-Meteo Weather API
+- **Data Visualization & Offline Support:** Chart.js, Web App Manifest, Service Worker, IndexedDB
 
 ---
 
-## 🛡️ Global Project Policy: Real & Verified Data Only
-
-This project strictly enforces data integrity across all 14 districts of Kerala:
-- **Zero Fabricated Data:** Hotel names, room prices, transit schedules, fares, attraction timings, and GPS coordinates must originate from official sources (Department of Tourism, DTPC, KSRTC, Indian Railways, KTDC, OpenStreetMap).
-- **Demo Data Transparency:** Any synthetic test data must be explicitly flagged with `is_demo = True`.
-- **Traceable Verification Architecture:** All real-world tourism models inherit from `VerifiableDataModel`:
-  - `source_name` & `source_url`: Verifiable provenance documentation.
-  - `verification_status`: Strict 5-tier classification (`LIVE`, `VERIFIED`, `ESTIMATED`, `PENDING`, `EXPIRED`).
-  - `last_verified_date` & `valid_until`: Mandatory temporal validity tracking to detect stale records.
-  - `verified_by`: Administrator accountability audit.
-
----
-
-## 📌 Development Progress & Completed Phases
-
-### ✅ Phase 1: Django Project Setup & PostgreSQL Integration
-- **PostgreSQL Connection:** Configured Django to connect directly to PostgreSQL 18 database `smart_tourism_db`.
-- **Environment Management:** Utilized `python-dotenv` with `.env` and `.env.example` to ensure no sensitive credentials or secret keys are hardcoded in source code.
-- **Directory Structure:** Configured `static/`, `staticfiles/`, `media/`, and `templates/`.
-- **Core Public Portal:**
-  - Built the `core` app with responsive landing page (`/`) and About page (`/about/`).
-  - Kerala nature & emerald green visual design.
-  - Interactive coverage of all 14 districts and 6 core tourism categories (Hill Stations, Beaches, Backwaters, Waterfalls, Wildlife Sanctuaries, Heritage & Culture).
-- **Admin Setup:** Configured Django administration portal at `/admin/`.
-
----
-
-### ✅ Phase 2.1: Tourist Registration, Login & Authentication
-- **User Roles:** Enforced strict role-based separation between public tourists and staff/superusers (tourist signups strictly set `is_staff=False` and `is_superuser=False`).
-- **TouristProfile Model:** Linked via `OneToOneField` with Django's `User` model, featuring phone number, profile image, address, and Kerala district preferences.
-- **Registration Form & Page (`/accounts/register/`):**
-  - Full Name, unique Username, unique Email, Phone Number, Password, and Confirm Password.
-  - Full validation suite including Django's built-in password security validators.
-- **Login Form & Page (`/accounts/login/`):**
-  - Custom `EmailOrUsernameBackend` allowing tourists to log in using either their username or email address.
-  - "Remember me" session duration management.
-- **Tourist Dashboard (`/accounts/dashboard/`):**
-  - Protected route requiring authentication (`@login_required`).
-  - Personalized welcome banner with the tourist's name.
-  - Profile details display (email, phone, district, member since).
-  - Quick action modules for *Explore Kerala*, *Plan Your Trip*, *GPS Nearby Discovery*, and *My Trips*.
-- **Comprehensive Automated Tests (`accounts/tests.py`):**
-  - 16 automated unit tests verifying successful registration, duplicate username rejection, duplicate email rejection, password mismatch validation, dual-login (username/email), invalid credentials rejection, dashboard access control, logout, unauthenticated redirect protection, GPS coordinate saving/updating, range boundary validation, and data preservation. All 16 tests passing.
-
----
-
-### ✅ Phase 2.2: Tourist GPS Location & Interactive Leaflet Map
-- **Interactive Map Integration:** Integrated Leaflet.js with OpenStreetMap tiles centered on Kerala without requiring any proprietary Google Maps API keys.
-- **Location Picker (`/accounts/profile/edit/`):**
-  - Interactive clickable Kerala map.
-  - Draggable location marker dynamically updating coordinate fields.
-  - "Use My Current Location" button leveraging the browser Geolocation API (`navigator.geolocation`) with user permission checks.
-  - Graceful fallback for manual map picking if location permission is denied.
-  - Reverse geocoding via OpenStreetMap Nominatim with respectful error handling.
-  - Clear/reset location control.
-- **Server-Side Coordinate Validation:** Strict validation of latitude (-90° to +90°) and longitude (-180° to +180°) ranges on Django server before database persistence.
-- **Tourist Dashboard & Navbar Enhancements:** Displays live coordinates badge, landmark name, interactive mini Leaflet preview map, custom profile avatar, and responsive authenticated dropdown menu.
-- **Profile Photo Upload:** Added support for profile image uploads with 5MB validation, displayed across dashboard and navigation bar.
-- **Comprehensive Automated Tests (`accounts/tests.py`, `core/tests.py`, `destinations/tests.py`):**
-  - 32 automated unit tests covering tourist registration, dual-login, dashboard protection, GPS saving & updating, coordinate boundary validation, profile image upload, data preservation, the 5-tier data verification policy suite, and Thiruvananthapuram destinations integrity (all 50 verified, non-duplicate, within district bounds). All 32 tests passing.
-
----
-
-### ✅ Phase 4.1: Tourist Destinations of Thiruvananthapuram District Only (50 Verified Records)
-- **District Scope:** Exclusively Thiruvananthapuram district (zero destinations from other districts).
-- **All 50 Real Destinations Cataloged & Verified:**
-  - *Beaches & Coastal (1-10 & 49):* Kovalam Beach, Varkala Beach, Poovar Island, Shanghumugham Beach, Kappil Beach, Azhimala Beach, Adimalathura Beach, Chowara Beach, Vizhinjam Harbour, Muthalapozhi Harbour, Varkala Cliff.
-  - *Hill Stations & Nature (11-12, 16-18):* Ponmudi Hill Station, Agasthyakoodam (Agasthyamala), Kallar, Golden Valley, Bonacaud.
-  - *Waterfalls (13-15):* Meenmutty Waterfalls (Peppara), Mankayam Waterfalls, Vazhvanthol Waterfalls.
-  - *Wildlife & Ecotourism (19-20):* Peppara Wildlife Sanctuary, Neyyar Wildlife Sanctuary.
-  - *Dams, Lakes & Backwaters (21-26):* Neyyar Dam, Aruvikkara Dam, Veli Tourist Village, Akkulam Tourist Village, Poovar Backwaters, Kappil Lake.
-  - *Temples & Religious (27-34, 50):* Sree Padmanabhaswamy Temple, Attukal Bhagavathy Temple, Pazhavangadi Ganapathy Temple, Janardanaswamy Temple Varkala, Sivagiri Mutt, Sarkara Devi Temple, Aruvippuram Temple, Azhimala Shiva Temple, Thiruvallam Parasurama Temple.
-  - *Historical Places & Museums (35-42):* Napier Museum, Kuthiramalika Palace Museum, Kanakakkunnu Palace, Anchuthengu Fort, Anchuthengu Lighthouse, Koyikkal Palace, Kilimanoor Palace, Kerala Science & Technology Museum.
-  - *Parks, Culture & Entertainment (43-48):* Thiruvananthapuram Zoo, Priyadarshini Planetarium, Magic Planet, Vizhinjam Marine Aquarium, Nishagandhi Auditorium, Kerala Arts & Crafts Village.
-- **Interactive Leaflet District Map:** Plots all 50 verified markers with popups, photographs, category indicators, and direction routing links.
-- **Search & Category Filters:** Live text filtering (name, locality, activities) and category pills.
-- **Destination Detail View:** Dedicated detail page with high-res photography, timing, entry fees, activities, data provenance badge, and dedicated Leaflet pin map.
-- **Idempotent Management Command:** `python manage.py import_thiruvananthapuram_destinations` ensuring safe, duplicate-free data imports.
-- **Admin Management:** Comprehensive Django Admin interface with category/status filters, inline gallery, and bulk verification actions.
-
----
-
-## 🛠️ Project Structure
+## Project Architecture
 
 ```text
 SmartTourism/
-├── accounts/                  # Tourist authentication & profile app
-│   ├── migrations/            # TouristProfile database migrations
-│   ├── admin.py               # Django Admin registration for profiles
-│   ├── backends.py            # Username or Email auth backend
-│   ├── forms.py               # Tourist registration & login forms
-│   ├── models.py              # TouristProfile (OneToOne with User)
-│   ├── tests.py               # 9 automated auth unit tests
-│   ├── urls.py                # Accounts routing
-│   └── views.py               # Register, Login, Logout, Dashboard views
-├── config/                    # Django project core configuration
-│   ├── asgi.py
-│   ├── settings.py            # PostgreSQL, Auth, and Static settings
-│   ├── urls.py                # Root URL dispatcher
-│   └── wsgi.py
-├── core/                      # Public portal application
-│   ├── urls.py                # Home & About routing
-│   └── views.py               # Landing page views
-├── static/                    # Custom CSS, JS, and brand assets
-├── media/                     # User-uploaded images & destination media
-├── templates/                 # Reusable Bootstrap 5 templates
-│   ├── base.html              # Base layout with navbar, alerts & footer
-│   ├── home.html              # Kerala tourism showcase & 14 districts
-│   ├── about.html             # System architecture & stack info
-│   └── accounts/
-│       ├── register.html      # Tourist signup interface
-│       ├── login.html         # Tourist login interface
-│       └── dashboard.html     # Protected tourist dashboard
-├── .env.example               # Environment variables template
-├── .gitignore                 # Security ignore rules
+├── accounts/                  # Tourist registration, dual login, profile, and GPS coordinates
+├── accommodations/            # Verified stays, categories, and facility search
+├── analytics/                 # Staff analytics dashboard and Chart.js reporting
+├── config/                    # Django project settings, URLs, WSGI/ASGI entrypoints
+├── core/                      # Public portal UI, helpline, contact, policies, and PWA endpoints
+├── destinations/              # National/Kerala hierarchy, interactive maps, search, and trip planner
+├── passport/                  # Digital tourism passport, check-ins, and travel badges
+├── recommendations/           # Preference scoring engine, AI suggestor, and assistant API
+├── safety/                    # Open-Meteo weather integration, alerts, festivals, and SOS
+├── static/                    # Custom stylesheets, scripts, fallbacks, and PWA icons
+├── templates/                 # Base portal layout and app-level responsive templates
 ├── manage.py
-└── requirements.txt           # Python dependencies
+└── requirements.txt
 ```
 
 ---
 
-## ⚙️ Setup and Installation Instructions
+## Setup and Installation
 
 ### 1. Clone the repository
 ```bash
@@ -161,28 +71,27 @@ cd AI-Powered-Smart-Tourism-System
 
 ### 2. Create and activate a virtual environment
 ```bash
-# Windows
+# Windows (PowerShell)
 python -m venv venv
-.\venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
 
 # Linux / macOS
 python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 3. Install Python dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
-Create a `.env` file in the project root:
+### 4. Configure environment variables
+Create a `.env` file in the project root (refer to `.env.example`):
 ```ini
-DJANGO_SECRET_KEY=your-secret-key-here
+DJANGO_SECRET_KEY=replace-with-a-secure-random-key
 DJANGO_DEBUG=True
 DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost,testserver
 
-# PostgreSQL Database Configuration
 DB_NAME=smart_tourism_db
 DB_USER=postgres
 DB_PASSWORD=your_postgres_password
@@ -190,17 +99,30 @@ DB_HOST=localhost
 DB_PORT=5432
 ```
 
-### 5. Run Migrations & Start Server
+### 5. Apply migrations and run initial seeds
 ```bash
 python manage.py migrate
-python manage.py runserver
+python manage.py seed_portal_ui
 ```
 
-Visit `http://127.0.0.1:8000/` in your browser.
+### 6. Start the development server
+```bash
+python manage.py runserver
+```
+Open `http://127.0.0.1:8000/` in your browser.
 
 ---
 
-## 🧪 Running Automated Tests
+## Verification and Testing
+
+Run Django system checks and the automated test suite:
 ```bash
-python manage.py test accounts
+python manage.py check
+python manage.py test --noinput
 ```
+
+---
+
+## Disclaimer
+
+This platform is built for academic, research, and intelligent travel management purposes. It is not affiliated with or operated by the Ministry of Tourism or any Government of India agency. Always verify official visas (`https://indianvisaonline.gov.in/`), local permits, and weather advisories prior to travel.

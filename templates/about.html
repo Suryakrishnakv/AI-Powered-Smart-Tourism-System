@@ -1,67 +1,89 @@
 {% extends 'base.html' %}
 
-{% block title %}About | Kerala Smart Tourism System{% endblock %}
+{% block title %}About | {{ portal_settings.site_name|default:"India Smart Tourism" }}{% endblock %}
 
 {% block content %}
 <section class="py-5">
-    <div class="container py-4">
+    <div class="container">
         <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <span class="text-success fw-bold text-uppercase small">Project Architecture</span>
-                <h1 class="font-heading fw-bold mt-2 mb-4">About Kerala Smart Tourism System</h1>
-                
-                <div class="p-4 bg-white rounded-4 border mb-4">
-                    <h4 class="fw-bold mb-3">Project Overview</h4>
-                    <p class="text-muted">
-                        This system is an intelligent travel and destination management platform exclusively built for Kerala, India. It combines modern web technologies (Django, PostgreSQL, Bootstrap 5) with data analytics (Pandas, NumPy, Scikit-learn) and interactive geospatial mapping (Leaflet, OpenStreetMap) to provide tourists with an end-to-end trip planning and recommendation solution.
+            <div class="col-lg-9">
+                <nav aria-label="Breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">About Platform</li>
+                    </ol>
+                </nav>
+
+                <span class="badge portal-badge-navy mb-2">Platform Overview &amp; Architecture</span>
+                <h1 class="h2 fw-bold portal-heading mb-4">About {{ portal_settings.site_name|default:"India Smart Tourism" }}</h1>
+
+                <div class="portal-card p-4 p-md-5 rounded-4 border shadow-sm mb-4">
+                    <h2 class="h5 fw-bold portal-heading mb-3">Mission &amp; Scope</h2>
+                    <p class="text-muted mb-3">
+                        The <strong>AI-Powered All India Smart Tourism and Intelligent Travel Management System</strong> is a unified travel discovery and itinerary management platform spanning all <strong>28 Indian States and 8 Union Territories</strong>, built upon complete 14-district coverage of Kerala.
+                    </p>
+                    <p class="text-muted mb-0">
+                        The platform integrates verified geographical records, multi-day route planning, weather-aware safety advisories, transport and accommodation directories, digital travel passports, and offline Progressive Web App (PWA) support into a single accessible interface.
                     </p>
                 </div>
 
-                <div class="p-4 bg-white rounded-4 border mb-4">
-                    <h4 class="fw-bold mb-3">Technology Stack</h4>
+                <div class="portal-card p-4 p-md-5 rounded-4 border shadow-sm mb-4">
+                    <h2 class="h5 fw-bold portal-heading mb-3">Technology Stack</h2>
                     <div class="row g-3">
                         <div class="col-sm-6">
                             <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3 h-100">
-                                <span class="badge bg-success-subtle text-success p-2 rounded-3 fs-5"><i class="bi bi-database-check"></i></span>
+                                <span class="portal-icon-box"><i class="bi bi-database-check"></i></span>
                                 <div>
-                                    <strong class="d-block text-dark">Backend &amp; Database</strong>
-                                    <span class="small text-muted">Python, Django &amp; PostgreSQL</span>
+                                    <strong class="d-block portal-heading">Backend &amp; Database</strong>
+                                    <span class="small text-muted">Python 3.13, Django 6.1.3 &amp; PostgreSQL 18</span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3 h-100">
-                                <span class="badge bg-success-subtle text-success p-2 rounded-3 fs-5"><i class="bi bi-layout-text-window-reverse"></i></span>
+                                <span class="portal-icon-box"><i class="bi bi-layout-text-window-reverse"></i></span>
                                 <div>
-                                    <strong class="d-block text-dark">Frontend Interface</strong>
-                                    <span class="small text-muted">HTML5, CSS3, JavaScript &amp; Bootstrap 5</span>
+                                    <strong class="d-block portal-heading">Frontend &amp; Accessibility</strong>
+                                    <span class="small text-muted">HTML5, CSS3, Bootstrap 5, Light/Dark &amp; High Contrast UI</span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3 h-100">
-                                <span class="badge bg-success-subtle text-success p-2 rounded-3 fs-5"><i class="bi bi-map"></i></span>
+                                <span class="portal-icon-box"><i class="bi bi-map"></i></span>
                                 <div>
-                                    <strong class="d-block text-dark">Geospatial Mapping</strong>
-                                    <span class="small text-muted">Leaflet, OSRM Routing &amp; GPS Discovery</span>
+                                    <strong class="d-block portal-heading">Geospatial &amp; Weather APIs</strong>
+                                    <span class="small text-muted">Leaflet, OpenStreetMap, OSRM Routing &amp; Open-Meteo</span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3 h-100">
-                                <span class="badge bg-success-subtle text-success p-2 rounded-3 fs-5"><i class="bi bi-graph-up-arrow"></i></span>
+                                <span class="portal-icon-box"><i class="bi bi-graph-up-arrow"></i></span>
                                 <div>
-                                    <strong class="d-block text-dark">AI &amp; Analytics</strong>
-                                    <span class="small text-muted">Scikit-learn, Pandas &amp; Chart.js</span>
+                                    <strong class="d-block portal-heading">AI Planner &amp; Analytics</strong>
+                                    <span class="small text-muted">Custom Recommendation Scoring, ReportLab PDF &amp; Chart.js</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <a href="{% url 'core:home' %}" class="btn btn-kerala-primary">
-                    <i class="bi bi-arrow-left me-2"></i>Back to Home
-                </a>
+                <div class="portal-card p-4 rounded-4 border shadow-sm mb-4">
+                    <h2 class="h6 fw-bold portal-heading mb-2">Educational &amp; Verification Notice</h2>
+                    <p class="small text-muted mb-0">
+                        {{ portal_settings.disclaimer_note }}
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'core:home' %}" class="btn btn-portal-primary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Home
+                    </a>
+                    <a href="{% url 'destinations:states_list' %}" class="btn btn-portal-outline">
+                        Explore States &amp; UTs
+                    </a>
+                </div>
             </div>
         </div>
     </div>
