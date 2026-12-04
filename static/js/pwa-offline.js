@@ -1,7 +1,6 @@
 (function () {
     const DB_NAME = 'kerala_smart_tour_offline_db';
     const DB_VERSION = 1;
-    let deferredPrompt = null;
 
     function openOfflineDB() {
         return new Promise((resolve, reject) => {
@@ -246,19 +245,12 @@
         }
     }
 
-    // Register Root-Scoped Service Worker & Install Prompt
+    // Register Root-Scoped Service Worker
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
         });
     }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        const banner = document.getElementById('pwaInstallBanner');
-        if (banner) banner.classList.remove('d-none');
-    });
 
     window.addEventListener('online', () => {
         syncPendingChanges();
@@ -269,22 +261,6 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-        const instBtn = document.getElementById('pwaInstallConfirmBtn');
-        const dismissBtn = document.getElementById('pwaInstallDismissBtn');
-        if (instBtn) {
-            instBtn.addEventListener('click', async () => {
-                if (!deferredPrompt) return;
-                deferredPrompt.prompt();
-                await deferredPrompt.userChoice;
-                deferredPrompt = null;
-                document.getElementById('pwaInstallBanner')?.classList.add('d-none');
-            });
-        }
-        if (dismissBtn) {
-            dismissBtn.addEventListener('click', () => {
-                document.getElementById('pwaInstallBanner')?.classList.add('d-none');
-            });
-        }
         document.getElementById('pwaRefreshOfflineBundleBtn')?.addEventListener('click', downloadOfflineBundle);
         document.getElementById('pwaSyncNowBtn')?.addEventListener('click', syncPendingChanges);
     });
