@@ -1,6 +1,6 @@
 /**
  * Centralized Destination Image Configuration & Safe SVG Fallback Handler
- * Uses verified Wikimedia Commons public media or local database image URLs with deterministic SVG fallback.
+ * Uses curated Wikimedia Commons public media or database image URLs with deterministic SVG fallback.
  */
 (function (window) {
     'use strict';
@@ -9,50 +9,47 @@
         'taj-mahal': {
             url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal_(Edited).jpeg?width=1200',
             fallback: '/static/images/fallbacks/historical-places-and-museums.svg',
-            caption: 'Taj Mahal, Agra, Uttar Pradesh',
-            credit: 'Wikimedia Commons'
-        },
-        'ladakh': {
-            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pangong_lake.jpg?width=1200',
-            fallback: '/static/images/fallbacks/hill-stations-and-nature.svg',
-            caption: 'Pangong Tso, Ladakh',
-            credit: 'Wikimedia Commons'
-        },
-        'kerala-backwaters': {
-            url: 'https://upload.wikimedia.org/wikipedia/commons/8/88/House_Boat_in_morning%2C_Alappuzha%2C_Kerala.jpg',
-            fallback: '/static/images/fallbacks/dams-lakes-and-backwaters.svg',
-            caption: 'Alappuzha Backwaters, Kerala',
-            credit: 'Wikimedia Commons'
-        },
-        'rajasthan': {
-            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Amber_Fort,_Jaipur.jpg?width=1200',
-            fallback: '/static/images/fallbacks/historical-places-and-museums.svg',
-            caption: 'Amber Fort & Rajasthan Heritage',
-            credit: 'Wikimedia Commons'
-        },
-        'goa': {
-            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Palolem_beach_goa.jpg?width=1200',
-            fallback: '/static/images/fallbacks/beaches-and-coastal.svg',
-            caption: 'Coastal Beaches of Goa',
-            credit: 'Wikimedia Commons'
-        },
-        'meenakshi-temple': {
-            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Madurai_Meenakshi_temple.jpg?width=960',
-            fallback: '/static/images/fallbacks/temples-and-religious.svg',
-            caption: 'Meenakshi Amman Temple, Tamil Nadu',
-            credit: 'Wikimedia Commons'
+            caption: 'Taj Mahal, Agra, Uttar Pradesh'
         },
         'munnar': {
             url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Munnar_Tea_Plantations-WUS07343-Pano.jpg/1280px-Munnar_Tea_Plantations-WUS07343-Pano.jpg',
             fallback: '/static/images/fallbacks/hill-stations-and-nature.svg',
-            caption: 'Munnar Tea Hills, Idukki, Kerala',
-            credit: 'Wikimedia Commons'
+            caption: 'Munnar Hill Station, Kerala'
+        },
+        'ladakh': {
+            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pangong_lake.jpg?width=1200',
+            fallback: '/static/images/fallbacks/hill-stations-and-nature.svg',
+            caption: 'Pangong Tso, Ladakh'
+        },
+        'hampi': {
+            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Virupaksha_Temple_in_Hampi.jpg?width=1200',
+            fallback: '/static/images/fallbacks/historical-places-and-museums.svg',
+            caption: 'Group of Monuments at Hampi, Karnataka'
+        },
+        'goa': {
+            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Palolem_beach_goa.jpg?width=1200',
+            fallback: '/static/images/fallbacks/beaches-and-coastal.svg',
+            caption: 'Goa Coast & Beaches'
+        },
+        'rajasthan': {
+            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Amber_Fort,_Jaipur.jpg?width=1200',
+            fallback: '/static/images/fallbacks/historical-places-and-museums.svg',
+            caption: 'Amber Fort, Jaipur, Rajasthan'
         },
         'varanasi': {
-            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dashashwamedh_Ghat,_Varanasi.jpg?width=960',
+            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dashashwamedh_Ghat,_Varanasi.jpg?width=1200',
             fallback: '/static/images/fallbacks/temples-and-religious.svg',
-            caption: 'Dashashwamedh Ghat, Varanasi, Uttar Pradesh',
-            credit: 'Wikimedia Commons'
+            caption: 'Dashashwamedh Ghat, Varanasi, Uttar Pradesh'
+        },
+        'meghalaya': {
+            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nohkalikai_Falls,_Cherrapunji.jpg?width=1200',
+            fallback: '/static/images/fallbacks/waterfalls.svg',
+            caption: 'Nohkalikai Falls, Meghalaya'
+        },
+        'kerala-backwaters': {
+            url: 'https://upload.wikimedia.org/wikipedia/commons/8/88/House_Boat_in_morning%2C_Alappuzha%2C_Kerala.jpg',
+            fallback: '/static/images/fallbacks/dams-lakes-and-backwaters.svg',
+            caption: 'Alappuzha Backwaters, Kerala'
         }
     };
 

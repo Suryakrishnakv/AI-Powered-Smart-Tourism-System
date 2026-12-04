@@ -204,6 +204,72 @@ def home(request):
         longitude__isnull=False,
     ).count()
 
+    # Hero Floating Cards driven dynamically by PostgreSQL records
+    hero_specs = [
+        ('taj-mahal-unesco-up', 'Taj Mahal', 'Agra, Uttar Pradesh', 'https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal_(Edited).jpeg?width=1200', '/static/images/fallbacks/historical-places-and-museums.svg'),
+        ('munnar-hill-station', 'Munnar', 'Idukki, Kerala', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Munnar_Tea_Plantations-WUS07343-Pano.jpg/1280px-Munnar_Tea_Plantations-WUS07343-Pano.jpg', '/static/images/fallbacks/hill-stations-and-nature.svg'),
+        ('pangong-tso-leh-palace-heritage-sector-la', 'Ladakh', 'Leh & Pangong, Ladakh', 'https://commons.wikimedia.org/wiki/Special:FilePath/Pangong_lake.jpg?width=1200', '/static/images/fallbacks/hill-stations-and-nature.svg'),
+        ('group-of-monuments-at-hampi-unesco-ka', 'Hampi', 'Vijayanagara, Karnataka', 'https://commons.wikimedia.org/wiki/Special:FilePath/Virupaksha_Temple_in_Hampi.jpg?width=1200', '/static/images/fallbacks/historical-places-and-museums.svg'),
+        ('fort-aguada-sinquerim-coast-ga', 'Goa Beaches', 'North Goa, Goa', 'https://commons.wikimedia.org/wiki/Special:FilePath/Palolem_beach_goa.jpg?width=1200', '/static/images/fallbacks/beaches-and-coastal.svg'),
+        ('amber-fort-maota-lake-rj', 'Jaipur', 'Amber Fort, Rajasthan', 'https://commons.wikimedia.org/wiki/Special:FilePath/Amber_Fort,_Jaipur.jpg?width=1200', '/static/images/fallbacks/historical-places-and-museums.svg'),
+        ('dashashwamedh-ghat-kashi-heritage-riverfront-up', 'Varanasi', 'Kashi Ghats, Uttar Pradesh', 'https://commons.wikimedia.org/wiki/Special:FilePath/Dashashwamedh_Ghat,_Varanasi.jpg?width=1200', '/static/images/fallbacks/temples-and-religious.svg'),
+        ('nohkalikai-falls-sohra-plateau-ml', 'Meghalaya Waterfalls', 'East Khasi Hills, Meghalaya', 'https://commons.wikimedia.org/wiki/Special:FilePath/Nohkalikai_Falls,_Cherrapunji.jpg?width=1200', '/static/images/fallbacks/waterfalls.svg'),
+    ]
+    hero_slugs = [s[0] for s in hero_specs]
+    db_hero_map = {
+        d.slug: d
+        for d in Destination.objects.filter(slug__in=hero_slugs).select_related('state', 'district', 'category')
+    }
+    hero_showcase_cards = []
+    for slug, short_name, loc_hint, media_url, fallback_svg in hero_specs:
+        d = db_hero_map.get(slug)
+        if d:
+            st_name = d.state.name if d.state_id else (d.district.state.name if d.district_id and d.district.state_id else 'India')
+            hero_showcase_cards.append({
+                'slug': d.slug,
+                'name': d.name,
+                'short_name': short_name,
+                'state_name': st_name,
+                'location_label': f"{d.district.name}, {st_name}" if d.district_id else loc_hint,
+                'category_name': d.category.name if d.category_id else 'Featured Destination',
+                'category_icon': (d.category.icon if d.category_id and d.category.icon else 'bi-geo-alt-fill'),
+                'image_url': d.main_image_url or media_url,
+                'fallback_svg': d.fallback_image_url or fallback_svg,
+                'detail_url': d.get_absolute_url(),
+                'short_description': d.short_description,
+            })
+
+    if len(hero_showcase_cards) < 4:
+        existing_slugs = {c['slug'] for c in hero_showcase_cards}
+        fallback_db = Destination.objects.filter(
+            verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]
+        ).exclude(slug__in=existing_slugs).select_related('state', 'district', 'category')[: (6 - len(hero_showcase_cards))]
+        for d in fallback_db:
+            st_name = d.state.name if d.state_id else 'Kerala'
+            hero_showcase_cards.append({
+                'slug': d.slug,
+                'name': d.name,
+                'short_name': d.name,
+                'state_name': st_name,
+                'location_label': f"{d.district.name}, {st_name}" if d.district_id else st_name,
+                'category_name': d.category.name if d.category_id else 'Tourism Spot',
+                'category_icon': (d.category.icon if d.category_id and d.category.icon else 'bi-geo-alt-fill'),
+                'image_url': d.display_image_url,
+                'fallback_svg': d.fallback_image_url,
+                'detail_url': d.get_absolute_url(),
+                'short_description': d.short_description,
+            })
+
+    hidden_gems = list(
+        Destination.objects.filter(
+            verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE],
+            is_featured=False,
+        )
+        .exclude(slug__in=hero_slugs)
+        .select_related('state', 'district', 'category')
+        .order_by('-last_verified_date', 'id')[:8]
+    )
+
     return render(request, 'home.html', {
         'districts': districts,
         'categories': categories,
@@ -216,6 +282,8 @@ def home(request):
         'popular_national': popular_national,
         'recent_verified': recent_verified,
         'hero_slides': hero_slides,
+        'hero_showcase_cards': hero_showcase_cards,
+        'hidden_gems': hidden_gems,
         'popular_highlights': popular_highlights,
         'experience_themes': PORTAL_EXPERIENCES,
         'verified_map_points_count': verified_map_points_count,

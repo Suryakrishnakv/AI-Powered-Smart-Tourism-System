@@ -1,0 +1,52 @@
+<div class="hero-cards-viewport">
+    <div id="heroCardsTrack" class="hero-cards-track" role="region" aria-label="Featured Indian Destinations Carousel">
+        {% for card in hero_showcase_cards %}
+        <article class="hero-float-card {% if forloop.first %}is-active{% endif %}"
+                 data-dest-name="{{ card.short_name }}"
+                 data-dest-state="{{ card.state_name }}"
+                 data-dest-url="{{ card.detail_url }}"
+                 data-dest-bg="{{ card.image_url }}">
+            <div class="hero-float-card-top">
+                <div class="hero-float-card-title text-truncate">{{ card.short_name }}</div>
+                <div class="hero-float-card-state text-truncate">{{ card.state_name }}</div>
+            </div>
+            <div class="hero-float-media-box">
+                <img src="{{ card.image_url|default:card.fallback_svg }}"
+                     alt="{{ card.name }} in {{ card.state_name }}"
+                     {% if forloop.counter > 3 %}loading="lazy"{% endif %}
+                     onerror="portalImageFallback(this, '{{ card.fallback_svg }}')">
+                <div class="hero-float-scrim" aria-hidden="true"></div>
+                <a href="{{ card.detail_url }}"
+                   class="hero-card-circle-action"
+                   title="Explore {{ card.name }}"
+                   aria-label="Open details for {{ card.name }}">
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+                <div class="hero-float-info">
+                    <span class="hero-card-category"><i class="bi {{ card.category_icon }} me-1"></i>{{ card.category_name }}</span>
+                    <a href="{{ card.detail_url }}" class="text-decoration-none text-white d-block">
+                        <h3 class="h6 fw-bold mb-1 text-truncate">{{ card.name }}</h3>
+                    </a>
+                    <div class="text-white-50 text-truncate" style="font-size: 0.74rem;">
+                        <i class="bi bi-geo-alt-fill text-info me-1"></i>{{ card.location_label }}
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center pt-1">
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" id="heroCardPrev" class="hero-slider-btn" aria-label="Previous destination card">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <button type="button" id="heroCardNext" class="hero-slider-btn" aria-label="Next destination card">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+        <div id="heroCardCounter" class="small fw-semibold text-white-50" style="letter-spacing: 0.08em;">
+            01 — {% if hero_showcase_cards|length < 10 %}0{% endif %}{{ hero_showcase_cards|length }}
+        </div>
+    </div>
+</div>
