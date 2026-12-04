@@ -212,11 +212,11 @@
                 </div>
             </div>
 
-            <div id="statesDirectoryGrid" class="row g-2" style="max-height: 360px; overflow-y: auto; padding-right: 4px;">
+            <div id="statesDirectoryGrid" class="row g-2">
                 {% for st in all_states_with_counts %}
                 <div class="col-sm-6 col-md-4 col-lg-3 state-region-item" data-name="{{ st.name }}" data-code="{{ st.code }}" data-region-type="{{ st.region_type }}" data-dest-count="{{ st.dest_count }}">
                     <a href="{% url 'destinations:state_detail' st.slug %}" class="cin-state-pill">
-                        <div class="min-width-0">
+                        <div class="overflow-hidden pe-2" style="min-width: 0;">
                             <div class="small fw-semibold text-truncate">{{ st.name }}</div>
                             <div class="text-white-50" style="font-size: 0.72rem;">{{ st.get_region_type_display }} &middot; {{ st.code }}</div>
                         </div>
