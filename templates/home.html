@@ -158,9 +158,10 @@
             <div class="row g-3">
                 {% for theme in discovery_themes %}
                 <div class="col-6 col-md-3">
-                    <a href="{{ theme.url }}" class="cin-theme-img-card d-block text-decoration-none text-white">
+                    <a href="{{ theme.url }}" class="cin-theme-img-card position-relative overflow-hidden d-block text-decoration-none text-white" style="height: 185px; border-radius: 16px;">
                         <img src="{{ theme.image_url }}"
                              alt="{{ theme.title }}"
+                             class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover"
                              loading="lazy"
                              onerror="portalImageFallback(this, '{{ theme.fallback_svg }}')">
                         <div class="cin-theme-scrim" aria-hidden="true"></div>

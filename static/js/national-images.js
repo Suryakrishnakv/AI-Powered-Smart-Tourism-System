@@ -32,17 +32,17 @@
             caption: 'Goa Coast & Beaches'
         },
         'rajasthan': {
-            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Amber_Fort,_Jaipur.jpg?width=1200',
+            url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/20191219_Fort_Amber%2C_Amer%2C_Jaipur_0955_9481.jpg/960px-20191219_Fort_Amber%2C_Amer%2C_Jaipur_0955_9481.jpg',
             fallback: '/static/images/fallbacks/historical-places-and-museums.svg',
             caption: 'Amber Fort, Jaipur, Rajasthan'
         },
         'varanasi': {
-            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dashashwamedh_Ghat,_Varanasi.jpg?width=1200',
+            url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Dasaswamedh_ghat-varanasi_india-andres_larin.jpg/960px-Dasaswamedh_ghat-varanasi_india-andres_larin.jpg',
             fallback: '/static/images/fallbacks/temples-and-religious.svg',
             caption: 'Dashashwamedh Ghat, Varanasi, Uttar Pradesh'
         },
         'meghalaya': {
-            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nohkalikai_Falls,_Cherrapunji.jpg?width=1200',
+            url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/NohKaLikai_Falls_V2_Wiki.jpg/960px-NohKaLikai_Falls_V2_Wiki.jpg',
             fallback: '/static/images/fallbacks/waterfalls.svg',
             caption: 'Nohkalikai Falls, Meghalaya'
         },
