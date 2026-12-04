@@ -142,6 +142,29 @@ def home(request):
     )
     states_uts = sorted(all_states_with_counts, key=lambda s: (-s.dest_count, s.name))[:12]
 
+    all_districts_with_counts = list(
+        District.objects.select_related('state')
+        .annotate(dest_count=Count('destinations'))
+        .order_by('name')
+    )
+    states_districts_map = {}
+    for s in all_states_with_counts:
+        states_districts_map[s.slug] = {
+            'name': s.name,
+            'slug': s.slug,
+            'region_type': s.get_region_type_display(),
+            'state_url': f"/destinations/in/{s.slug}/",
+            'districts': [],
+        }
+    for d in all_districts_with_counts:
+        if d.state_id and d.state.slug in states_districts_map:
+            states_districts_map[d.state.slug]['districts'].append({
+                'name': d.name,
+                'slug': d.slug,
+                'count': d.dest_count,
+                'url': f"/destinations/{d.slug}/",
+            })
+
     featured_kerala = list(
         Destination.objects.filter(
             Q(state__code='KL') | Q(district__state__code='KL') | Q(state__isnull=True),
@@ -353,6 +376,7 @@ def home(request):
         'states_uts': states_uts,
         'all_states': all_states_with_counts,
         'all_states_with_counts': all_states_with_counts,
+        'states_districts_map': states_districts_map,
         'total_states_count': sum(1 for s in all_states_with_counts if s.region_type == 'STATE'),
         'total_uts_count': sum(1 for s in all_states_with_counts if s.region_type == 'UT'),
         'featured_kerala': featured_kerala,

@@ -254,11 +254,95 @@
         });
     }
 
+    function initStateToDistrictSelector() {
+        var dataEl = document.getElementById('statesDistrictsData');
+        var grid = document.getElementById('statesDirectoryGrid');
+        var distGrid = document.getElementById('selectedStateDistrictsGrid');
+        var eyebrowEl = document.getElementById('districtPanelEyebrow');
+        var titleEl = document.getElementById('districtPanelTitle');
+        var hubLink = document.getElementById('districtPanelHubLink');
+        var panelEl = document.getElementById('districts');
+        if (!dataEl || !grid || !distGrid) return;
+
+        var stateMap = {};
+        try {
+            stateMap = JSON.parse(dataEl.textContent || '{}');
+        } catch (e) {
+            return;
+        }
+
+        function renderStateDistricts(stateSlug) {
+            var info = stateMap[stateSlug];
+            if (!info) return;
+
+            grid.querySelectorAll('.cin-state-pill').forEach(function (pill) {
+                pill.classList.toggle('is-selected', pill.getAttribute('data-state-slug') === stateSlug);
+            });
+
+            var count = (info.districts || []).length;
+            if (eyebrowEl) {
+                eyebrowEl.textContent = info.name + ' · ' + count + (count === 1 ? ' District' : ' Districts');
+            }
+            if (titleEl) {
+                titleEl.textContent = stateSlug === 'kerala'
+                    ? 'Explore All 14 Districts of Kerala'
+                    : 'Explore Districts of ' + info.name;
+            }
+            if (hubLink) {
+                hubLink.href = info.state_url;
+                hubLink.innerHTML = 'Open ' + info.name + ' Hub &rarr;';
+            }
+
+            distGrid.innerHTML = '';
+            if (!count) {
+                var emptyDiv = document.createElement('div');
+                emptyDiv.className = 'col-12 small text-white-50 py-2';
+                emptyDiv.textContent = 'Browse verified destinations directly in the ' + info.name + ' portal.';
+                distGrid.appendChild(emptyDiv);
+            } else {
+                info.districts.forEach(function (d) {
+                    var col = document.createElement('div');
+                    col.className = 'col-6 col-sm-4 col-md-3 col-lg-2';
+
+                    var a = document.createElement('a');
+                    a.href = d.url;
+                    a.className = 'cin-state-pill py-2 px-3';
+
+                    var spanName = document.createElement('span');
+                    spanName.className = 'small fw-semibold text-truncate pe-2';
+                    spanName.textContent = d.name;
+
+                    var badge = document.createElement('span');
+                    badge.className = 'badge bg-info text-dark rounded-pill flex-shrink-0';
+                    badge.textContent = String(d.count);
+
+                    a.appendChild(spanName);
+                    a.appendChild(badge);
+                    col.appendChild(a);
+                    distGrid.appendChild(col);
+                });
+            }
+        }
+
+        grid.querySelectorAll('.cin-state-pill[data-state-slug]').forEach(function (pill) {
+            pill.addEventListener('click', function (e) {
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                var slug = pill.getAttribute('data-state-slug');
+                renderStateDistricts(slug);
+                if (panelEl) {
+                    panelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initNavbarScroll();
         initSearchOverlay();
         initHeroCardsCarousel();
         initStatesFilter();
         initSpotlightTabs();
+        initStateToDistrictSelector();
     });
 })();

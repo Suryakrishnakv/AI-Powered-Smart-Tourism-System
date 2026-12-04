@@ -215,7 +215,7 @@
             <div id="statesDirectoryGrid" class="row g-2">
                 {% for st in all_states_with_counts %}
                 <div class="col-sm-6 col-md-4 col-lg-3 state-region-item" data-name="{{ st.name }}" data-code="{{ st.code }}" data-region-type="{{ st.region_type }}" data-dest-count="{{ st.dest_count }}">
-                    <a href="{% url 'destinations:state_detail' st.slug %}" class="cin-state-pill">
+                    <a href="{% url 'destinations:state_detail' st.slug %}" data-state-slug="{{ st.slug }}" class="cin-state-pill {% if st.code == 'KL' %}is-selected{% endif %}">
                         <div class="overflow-hidden pe-2" style="min-width: 0;">
                             <div class="small fw-semibold text-truncate">{{ st.name }}</div>
                             <div class="text-white-50" style="font-size: 0.72rem;">{{ st.get_region_type_display }} &middot; {{ st.code }}</div>
@@ -227,6 +227,32 @@
             </div>
             <div id="statesEmptyState" class="small text-warning mt-3 d-none">No State or Union Territory matched your filter.</div>
         </div>
+
+        <!-- District-Wise Selector Panel (Updates Dynamically on Clicking Any State Above) -->
+        <div id="districts" class="cin-glass-card p-4 mb-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <span id="districtPanelEyebrow" class="small text-info fw-semibold text-uppercase">Kerala &middot; 14 Districts</span>
+                    <h3 id="districtPanelTitle" class="h5 fw-bold text-white mb-0">Explore All 14 Districts of Kerala</h3>
+                </div>
+                <a id="districtPanelHubLink" href="{% url 'destinations:state_detail' 'kerala' %}" class="small text-info text-decoration-none">Open Kerala Hub &rarr;</a>
+            </div>
+            <div id="selectedStateDistrictsGrid" class="row g-2">
+                {% for d in districts %}
+                <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                    {% if d.slug %}
+                    <a href="{% url 'destinations:district_list' d.slug %}" class="cin-state-pill py-2 px-3">
+                        <span class="small fw-semibold text-truncate pe-2">{{ d.name }}</span>
+                        <span class="badge bg-info text-dark rounded-pill flex-shrink-0">{{ d.count }}</span>
+                    </a>
+                    {% else %}
+                    <div class="cin-state-pill py-2 px-3 opacity-50"><span class="small">{{ d.name }}</span></div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {{ states_districts_map|json_script:"statesDistrictsData" }}
 
         <!-- Interactive National Map & Smart Journey Planner Split -->
         <div class="row g-4 mb-4">
@@ -282,31 +308,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Preserved 14 Kerala Districts Compact Strip -->
-        <div id="districts" class="cin-glass-card p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div>
-                    <span class="small text-info fw-semibold text-uppercase">Kerala 14-District Depth</span>
-                    <h3 class="h5 fw-bold text-white mb-0">Explore All 14 Districts of Kerala</h3>
-                </div>
-                <a href="{% url 'destinations:state_detail' 'kerala' %}" class="small text-info text-decoration-none">Open Kerala Hub &rarr;</a>
-            </div>
-            <div class="row g-2">
-                {% for d in districts %}
-                <div class="col-6 col-sm-4 col-md-3 col-lg-2">
-                    {% if d.slug %}
-                    <a href="{% url 'destinations:district_list' d.slug %}" class="cin-state-pill py-2 px-2">
-                        <span class="small fw-semibold text-truncate">{{ d.name }}</span>
-                        <span class="badge bg-info text-dark rounded-pill ms-1">{{ d.count }}</span>
-                    </a>
-                    {% else %}
-                    <div class="cin-state-pill py-2 px-2 opacity-50"><span class="small">{{ d.name }}</span></div>
-                    {% endif %}
-                </div>
-                {% endfor %}
             </div>
         </div>
     </div>

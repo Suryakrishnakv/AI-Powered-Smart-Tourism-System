@@ -580,9 +580,11 @@ body.cinematic-inner-page .cin-navbar {
     justify-content: space-between;
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
 }
-.cin-state-pill:hover {
-    background: rgba(18, 61, 86, 0.9);
-    border-color: rgba(45, 212, 191, 0.55);
+.cin-state-pill:hover,
+.cin-state-pill.is-selected {
+    background: rgba(18, 61, 86, 0.94);
+    border-color: rgba(45, 212, 191, 0.72);
+    box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.35), 0 8px 20px rgba(0, 0, 0, 0.3);
     transform: translateY(-2px);
     color: #ffffff;
 }

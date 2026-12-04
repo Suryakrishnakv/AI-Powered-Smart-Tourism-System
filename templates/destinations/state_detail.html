@@ -5,35 +5,43 @@
 {% block content %}
 <section class="py-4">
     <div class="container">
-        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%); color: #fff;">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #061523 0%, #0f4c5c 100%); color: #fff;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-                    <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2">{{ state_obj.code }} &bull; {{ state_obj.get_region_type_display }} of India</span>
+                    <span class="badge bg-info text-dark px-3 py-1 rounded-pill mb-2">{{ state_obj.code }} &bull; {{ state_obj.get_region_type_display }} of India</span>
                     <h1 class="font-heading fw-bold h2 mb-1">{{ state_obj.name }} Tourism</h1>
                     <p class="small text-white-50 mb-0">
                         Capital: <strong class="text-white">{{ state_obj.capital }}</strong> &bull;
                         Districts: <strong class="text-white">{{ districts|length }}</strong> &bull;
                         Destinations: <strong class="text-white">{{ total_destinations }}</strong> &bull;
-                        Helpline: <strong class="text-warning">{{ state_obj.tourism_helpline|default:"1800-11-1363" }}</strong>
+                        Helpline: <strong class="text-info">{{ state_obj.tourism_helpline|default:"1800-11-1363" }}</strong>
                     </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{% url 'destinations:india_map' %}?state={{ state_obj.slug }}" class="btn btn-warning btn-sm fw-semibold text-dark"><i class="bi bi-map me-1"></i>Interactive Map</a>
-                    <a href="{% url 'destinations:india_search' %}?state={{ state_obj.slug }}" class="btn btn-outline-light btn-sm">Search All {{ total_destinations }}</a>
+                    <a href="{% url 'destinations:india_map' %}?state={{ state_obj.slug }}" class="btn btn-info btn-sm fw-semibold text-dark rounded-pill px-3"><i class="bi bi-map me-1"></i>Interactive Map</a>
+                    <a href="{% url 'destinations:india_search' %}?state={{ state_obj.slug }}" class="btn btn-outline-light btn-sm rounded-pill px-3">Search All {{ total_destinations }}</a>
                     {% if state_obj.official_tourism_website %}
-                    <a href="{{ state_obj.official_tourism_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-sm text-success fw-semibold">Official Portal</a>
+                    <a href="{{ state_obj.official_tourism_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-sm text-dark fw-semibold rounded-pill px-3">Official Portal</a>
                     {% endif %}
                 </div>
             </div>
-        </div>
 
-        <h5 class="fw-bold mb-3">Districts in {{ state_obj.name }} ({{ districts|length }})</h5>
-        <div class="d-flex flex-wrap gap-2 mb-4">
-            {% for d in districts %}
-            <a href="{% url 'destinations:district_list' d.slug %}" class="badge bg-white text-dark border shadow-sm py-2 px-3 text-decoration-none">
-                {{ d.name }} <span class="text-success fw-bold">({{ d.dest_count }})</span>
-            </a>
-            {% endfor %}
+            <div class="pt-3 border-top border-light border-opacity-10">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-info fw-semibold text-uppercase">Select District Wise &middot; {{ districts|length }} District(s)</span>
+                    <a href="{% url 'destinations:states_list' %}" class="small text-info text-decoration-none">All States &amp; UTs &rarr;</a>
+                </div>
+                <div class="row g-2">
+                    {% for d in districts %}
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                        <a href="{% url 'destinations:district_list' d.slug %}" class="cin-state-pill py-2 px-3">
+                            <span class="small fw-semibold text-truncate pe-2">{{ d.name }}</span>
+                            <span class="badge bg-info text-dark rounded-pill flex-shrink-0">{{ d.dest_count }}</span>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
 
         <h5 class="fw-bold mb-3">Verified &amp; Curated Destinations in {{ state_obj.name }}</h5>
