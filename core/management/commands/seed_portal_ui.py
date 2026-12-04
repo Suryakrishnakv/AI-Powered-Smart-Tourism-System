@@ -66,7 +66,7 @@ def get_default_slides():
             'location_label': 'North & South Goa',
             'badge_text': 'Coastal Paradise',
             'image_key': 'goa',
-            'image_url': 'https://commons.wikimedia.org/wiki/Special:FilePath/Palolem_beach_goa.jpg?width=1600',
+            'image_url': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Palolem_Beach%2C_South_Goa.jpg/1280px-Palolem_Beach%2C_South_Goa.jpg',
             'fallback_svg': '/static/images/fallbacks/beaches-and-coastal.svg',
             'cta_label': 'View Goa Coast',
             'cta_url': '/destinations/in/goa/',

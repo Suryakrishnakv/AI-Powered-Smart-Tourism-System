@@ -27,7 +27,7 @@
             caption: 'Group of Monuments at Hampi, Karnataka'
         },
         'goa': {
-            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Palolem_beach_goa.jpg?width=1200',
+            url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Palolem_Beach%2C_South_Goa.jpg/1280px-Palolem_Beach%2C_South_Goa.jpg',
             fallback: '/static/images/fallbacks/beaches-and-coastal.svg',
             caption: 'Goa Coast & Beaches'
         },

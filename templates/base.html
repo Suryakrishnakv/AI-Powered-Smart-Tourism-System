@@ -30,7 +30,11 @@
                 <span class="cin-brand-mark" aria-hidden="true">
                     <i class="bi bi-compass-fill fs-5"></i>
                 </span>
+                {% if portal_settings.site_name and portal_settings.site_name != 'India Smart Tourism' %}
+                <span class="brand-text">{{ portal_settings.site_name }}</span>
+                {% else %}
                 <span class="brand-text">India<span class="text-warning">Smart</span>Tour</span>
+                {% endif %}
             </a>
 
             <button class="navbar-toggler border-light border-opacity-25 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#cinematicNavCollapse" aria-controls="cinematicNavCollapse" aria-expanded="false" aria-label="Toggle navigation">

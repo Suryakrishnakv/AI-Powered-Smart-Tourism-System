@@ -156,62 +156,29 @@
                 <a href="{% url 'core:experiences' %}" class="small text-info text-decoration-none">All Travel Themes &rarr;</a>
             </div>
             <div class="row g-3">
+                {% for theme in discovery_themes %}
                 <div class="col-6 col-md-3">
-                    <a href="{% url 'destinations:india_search' %}?category=hill-stations-and-nature" class="cin-glass-card p-3 d-block text-decoration-none text-white h-100">
-                        <i class="bi bi-tree-fill fs-4 text-info mb-2 d-block"></i>
-                        <div class="fw-bold small">Hill Stations &amp; Nature</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">Munnar, Ladakh, Wayanad &amp; Misty Valleys</div>
+                    <a href="{{ theme.url }}" class="cin-theme-img-card d-block text-decoration-none text-white">
+                        <img src="{{ theme.image_url }}"
+                             alt="{{ theme.title }}"
+                             loading="lazy"
+                             onerror="portalImageFallback(this, '{{ theme.fallback_svg }}')">
+                        <div class="cin-theme-scrim" aria-hidden="true"></div>
+                        <div class="position-relative h-100 p-3 d-flex flex-column justify-content-between" style="z-index: 2;">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <span class="badge rounded-pill bg-dark bg-opacity-75 border border-light border-opacity-25 text-info">
+                                    <i class="bi {{ theme.icon }} me-1"></i>{% if theme.count %}{{ theme.count }} spots{% else %}Explore{% endif %}
+                                </span>
+                                <span class="text-white-50 small"><i class="bi bi-arrow-up-right"></i></span>
+                            </div>
+                            <div>
+                                <div class="fw-bold small text-white">{{ theme.title }}</div>
+                                <div class="text-white-50 text-truncate" style="font-size: 0.74rem;">{{ theme.subtitle }}</div>
+                            </div>
+                        </div>
                     </a>
                 </div>
-                <div class="col-6 col-md-3">
-                    <a href="{% url 'destinations:india_search' %}?category=beaches-and-coastal" class="cin-glass-card p-3 d-block text-decoration-none text-white h-100">
-                        <i class="bi bi-umbrella fs-4 text-warning mb-2 d-block"></i>
-                        <div class="fw-bold small">Beaches &amp; Islands</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">Goa, Kovalam, Varkala &amp; Coastlines</div>
-                    </a>
-                </div>
-                <div class="col-6 col-md-3">
-                    <a href="{% url 'destinations:india_search' %}?category=historical-places-and-museums" class="cin-glass-card p-3 d-block text-decoration-none text-white h-100">
-                        <i class="bi bi-bank fs-4 text-info mb-2 d-block"></i>
-                        <div class="fw-bold small">Historical &amp; Heritage</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">Taj Mahal, Hampi, Jaipur &amp; Royal Forts</div>
-                    </a>
-                </div>
-                <div class="col-6 col-md-3">
-                    <a href="{% url 'destinations:india_search' %}?category=temples-and-religious" class="cin-glass-card p-3 d-block text-decoration-none text-white h-100">
-                        <i class="bi bi-flower1 fs-4 text-warning mb-2 d-block"></i>
-                        <div class="fw-bold small">Religious &amp; Sacred</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">Varanasi, Madurai &amp; Heritage Shrines</div>
-                    </a>
-                </div>
-                <div class="col-6 col-md-3">
-                    <a href="{% url 'destinations:india_search' %}?category=wildlife-and-ecotourism" class="cin-glass-card p-3 d-block text-decoration-none text-white h-100">
-                        <i class="bi bi-binoculars-fill fs-4 text-success mb-2 d-block"></i>
-                        <div class="fw-bold small">Wildlife Sanctuaries</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">Periyar, Kaziranga &amp; Tiger Reserves</div>
-                    </a>
-                </div>
-                <div class="col-6 col-md-3">
-                    <a href="{% url 'destinations:india_search' %}?category=waterfalls" class="cin-glass-card p-3 d-block text-decoration-none text-white h-100">
-                        <i class="bi bi-droplet-fill fs-4 text-info mb-2 d-block"></i>
-                        <div class="fw-bold small">Cascading Waterfalls</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">Meghalaya Sohra, Athirappilly &amp; Chitrakote</div>
-                    </a>
-                </div>
-                <div class="col-6 col-md-3">
-                    <a href="{% url 'destinations:india_search' %}?category=dams-lakes-and-backwaters" class="cin-glass-card p-3 d-block text-decoration-none text-white h-100">
-                        <i class="bi bi-water fs-4 text-info mb-2 d-block"></i>
-                        <div class="fw-bold small">Lakes &amp; Backwaters</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">Alappuzha, Kumarakom &amp; Dal Lake</div>
-                    </a>
-                </div>
-                <div class="col-6 col-md-3">
-                    <a href="{% url 'safety:festivals' %}" class="cin-glass-card p-3 d-block text-decoration-none text-white h-100">
-                        <i class="bi bi-palette-fill fs-4 text-warning mb-2 d-block"></i>
-                        <div class="fw-bold small">Cultural Experiences</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">Festivals, Arts &amp; Living Heritage</div>
-                    </a>
-                </div>
+                {% endfor %}
             </div>
         </div>
 
