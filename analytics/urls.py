@@ -10,6 +10,7 @@ urlpatterns = [
     path('map/', views.admin_unified_map_view, name='admin_map'),
     path('data-quality/', views.data_quality_center_view, name='data_quality'),
     path('reports/', views.reports_hub_view, name='reports'),
+    path('geography/', views.geography_coverage_view, name='geography_coverage'),
     path('export/', views.export_report_download_view, name='export_report'),
     path('health/', views.system_health_view, name='system_health'),
     path('api/summary/', views.api_analytics_summary, name='api_summary'),

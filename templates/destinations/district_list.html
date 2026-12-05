@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <style>
     .district-hero {
-        background: linear-gradient(135deg, rgba(7, 71, 50, 0.92) 0%, rgba(11, 110, 79, 0.88) 100%),
-                    url('{{ district.cover_image_url|default:"/static/images/fallbacks/default-kerala.svg" }}') center/cover no-repeat;
+        background: linear-gradient(135deg, rgba(6, 21, 35, 0.94) 0%, rgba(15, 76, 92, 0.88) 100%),
+                    url('{{ banner_cover_url }}') center/cover no-repeat;
         color: #ffffff;
-        padding: 60px 0 50px 0;
+        padding: 56px 0 46px 0;
     }
     .dest-card {
         background: #ffffff;
@@ -104,11 +104,16 @@
         <div class="row align-items-center g-4">
             <div class="col-lg-8">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    {% if state_obj %}
+                    <a href="{% url 'destinations:state_detail' state_obj.slug %}" class="badge bg-info text-dark px-3 py-1 rounded-pill fw-bold text-decoration-none">
+                        <i class="bi bi-arrow-left me-1"></i>{{ state_obj.name }}
+                    </a>
+                    {% endif %}
                     <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold">
-                        <i class="bi bi-geo-alt-fill me-1"></i>District {{ district_number }} of 14
+                        <i class="bi bi-geo-alt-fill me-1"></i>District {{ district_number }} of {{ state_district_count }}
                     </span>
-                    <span class="badge bg-success border border-success-subtle">
-                        <i class="bi bi-patch-check-fill me-1"></i>Real & Verified Data Only
+                    <span class="badge {% if district.verification_status == 'PENDING' %}bg-secondary{% else %}bg-success{% endif %}">
+                        <i class="bi bi-patch-check-fill me-1"></i>{{ district.verification_status }} Data
                     </span>
                 </div>
                 <h1 class="font-heading display-5 fw-bold mb-2">{{ district.name }}</h1>
@@ -116,10 +121,13 @@
                     {{ district.description }}
                 </p>
                 <div class="d-flex flex-wrap gap-3 text-white small">
-                    <span><i class="bi bi-building me-1 text-warning"></i>HQ: {{ district.headquarters }}</span>
-                    <span><i class="bi bi-signpost-2 me-1 text-warning"></i>{{ district_total }} Official Destinations</span>
-                    {% if district.dtpc_contact %}
-                        <span><i class="bi bi-telephone me-1 text-warning"></i>DTPC: {{ district.dtpc_contact }}</span>
+                    <span><i class="bi bi-building me-1 text-info"></i>HQ: {{ district.headquarters|default:district.name }}</span>
+                    <span><i class="bi bi-signpost-2 me-1 text-info"></i>{{ district_total }} Registered Destination(s)</span>
+                    {% if district.former_names %}
+                        <span><i class="bi bi-info-circle me-1 text-warning"></i>Also known as: {{ district.former_names }}</span>
+                    {% endif %}
+                    {% if district.last_verified_date %}
+                        <span><i class="bi bi-calendar-check me-1 text-info"></i>Verified: {{ district.last_verified_date|date:"d M Y" }}</span>
                     {% endif %}
                 </div>
             </div>
@@ -234,18 +242,84 @@
                 </div>
             </div>
             {% empty %}
-            <div class="col-12 text-center py-5">
+            <div class="col-12 text-center py-4">
+                {% if district_total == 0 %}
+                <div class="alert alert-light border text-center p-5 rounded-4">
+                    <h2 class="h5 fw-bold mb-2">No Curated Tourist Destination Entries Added Yet for {{ district.name }}</h2>
+                    <p class="small text-muted mb-3">
+                        {{ district.name }} District (HQ: {{ district.headquarters|default:district.name }}{% if state_obj %}, {{ state_obj.name }}{% endif %}) is officially registered in the geographical database. Destinations can be added safely through the Admin Panel without synthetic placeholders.
+                    </p>
+                    {% if state_obj %}
+                    <a href="{% url 'destinations:state_detail' state_obj.slug %}" class="btn btn-portal-primary btn-sm rounded-pill px-4">Explore Other Districts in {{ state_obj.name }}</a>
+                    {% endif %}
+                </div>
+                {% else %}
                 <div class="p-5 bg-white rounded-4 border">
                     <i class="bi bi-search text-muted fs-1 mb-3"></i>
                     <h4>No destinations found matching your criteria</h4>
                     <p class="text-muted">Try clearing your search term or selecting "All Categories".</p>
-                    <a href="{% url 'destinations:district_list' district.slug %}" class="btn btn-kerala-primary">
+                    <a href="{% url 'destinations:district_list' district.slug %}" class="btn btn-portal-primary btn-sm">
                         Reset All Filters
                     </a>
                 </div>
+                {% endif %}
             </div>
             {% endfor %}
         </div>
+
+        <!-- Cities, Towns, Villages & Local Attractions inside District -->
+        {% if cities or localities or attraction_sites %}
+        <div class="row g-4 mt-4 pt-4 border-top">
+            {% if cities or localities %}
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h3 class="h6 fw-bold mb-3"><i class="bi bi-buildings me-2 text-primary"></i>Cities, Towns &amp; Localities</h3>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for c in cities %}
+                        <a href="{% url 'destinations:india_search' %}?district={{ district.slug }}&city={{ c.slug }}" class="badge bg-primary-subtle text-primary text-decoration-none py-2 px-3">
+                            {{ c.name }} ({{ c.get_locality_type_display }})
+                        </a>
+                        {% endfor %}
+                        {% for loc in localities %}
+                        <a href="{% url 'destinations:district_list' district.slug %}?q={{ loc|urlencode }}" class="badge bg-light text-dark border text-decoration-none py-2 px-3">
+                            {{ loc }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% if attraction_sites %}
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h3 class="h6 fw-bold mb-3"><i class="bi bi-stars me-2 text-warning"></i>Local Attractions &amp; Sites</h3>
+                    <ul class="list-unstyled small mb-0">
+                        {% for site in attraction_sites %}
+                        <li class="mb-2 pb-2 border-bottom">
+                            <strong>{{ site.name }}</strong>
+                            <span class="text-muted">in <a href="{{ site.destination.get_absolute_url }}">{{ site.destination.name }}</a></span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Related Sibling Districts in State -->
+        {% if sibling_districts %}
+        <div class="mt-4 pt-4 border-top">
+            <h3 class="h6 fw-bold mb-3">Other Districts in {{ state_obj.name }}</h3>
+            <div class="d-flex flex-wrap gap-2">
+                {% for sib in sibling_districts %}
+                <a href="{% url 'destinations:district_list' sib.slug %}" class="badge bg-white text-dark border shadow-sm py-2 px-3 text-decoration-none">
+                    {{ sib.name }} <span class="text-primary">({{ sib.dest_count }})</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}
@@ -256,8 +330,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const CENTER_LAT = {{ district.latitude }};
-    const CENTER_LNG = {{ district.longitude }};
+    const CENTER_LAT = {{ center_lat }};
+    const CENTER_LNG = {{ center_lng }};
 
     const map = L.map('districtInteractiveMap', {
         center: [CENTER_LAT, CENTER_LNG],

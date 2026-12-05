@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import csrf_exempt
 from core.models import VerificationStatus
 from .models import (
+    AttractionSite,
     City,
     Country,
     District,
@@ -23,6 +24,7 @@ from .models import (
     SavedTripStop,
     DestinationReview,
     StateOrUT,
+    TourismRegion,
     TransportHub,
 )
 from .services.places import discover_nearby_places, geocode_kerala_location, get_nearest_transport_hubs
@@ -200,13 +202,14 @@ DISTRICT_ORDER = {
 
 def district_destinations_view(request, district_slug='thiruvananthapuram'):
     """
-    Unified District Explore page displaying verified destinations strictly
-    belonging to the requested Kerala district alongside an interactive Leaflet map.
+    Unified All-India District Detail & Explorer page displaying district metadata,
+    cities/towns/villages, verified destinations, local attractions, and interactive map.
     """
-    district = get_object_or_404(District, slug=district_slug)
+    district = get_object_or_404(District.objects.select_related('state'), slug=district_slug)
+    state_obj = district.state
     all_district_destinations = Destination.objects.filter(
         district=district
-    ).select_related('category', 'district')
+    ).select_related('category', 'district', 'city', 'state')
     district_total = all_district_destinations.count()
     destinations = all_district_destinations
 
@@ -215,17 +218,47 @@ def district_destinations_view(request, district_slug='thiruvananthapuram'):
     if selected_category_slug:
         destinations = destinations.filter(category__slug=selected_category_slug)
 
-    # Search query
+    # Search query within district (supports localities, cities, attractions)
     query = request.GET.get('q', '').strip()
     if query:
         destinations = destinations.filter(
-            Q(name__icontains=query) |
-            Q(short_description__icontains=query) |
-            Q(village_locality__icontains=query) |
-            Q(available_activities__icontains=query)
-        )
+            Q(name__icontains=query)
+            | Q(short_description__icontains=query)
+            | Q(village_locality__icontains=query)
+            | Q(available_activities__icontains=query)
+            | Q(city__name__icontains=query)
+            | Q(attraction_sites__name__icontains=query)
+        ).distinct()
 
-    categories = Category.objects.all()
+    categories = Category.objects.annotate(
+        dist_dest_count=Count('destinations', filter=Q(destinations__district=district))
+    ).order_by('-dist_dest_count', 'name')
+
+    state_districts_qs = (
+        District.objects.filter(state=state_obj).order_by('name')
+        if state_obj
+        else District.objects.filter(slug__in=DISTRICT_ORDER.keys()).order_by('name')
+    )
+    state_district_list = list(state_districts_qs.values_list('id', flat=True))
+    state_district_count = len(state_district_list) or 14
+    district_rank = (
+        DISTRICT_ORDER[district.slug]
+        if district.slug in DISTRICT_ORDER
+        else (state_district_list.index(district.id) + 1 if district.id in state_district_list else 1)
+    )
+
+    cities = list(City.objects.filter(district=district).order_by('name'))
+    localities = sorted({d.village_locality.strip() for d in all_district_destinations if d.village_locality})
+    attraction_sites = list(
+        AttractionSite.objects.filter(destination__district=district, is_active=True)
+        .select_related('destination')[:16]
+    )
+    sibling_districts = list(
+        District.objects.filter(state=state_obj)
+        .exclude(id=district.id)
+        .annotate(dest_count=Count('destinations'))
+        .order_by('-dest_count', 'name')[:12]
+    ) if state_obj else []
 
     # Prepare lightweight destination markers for Leaflet map
     map_markers = [
@@ -240,13 +273,34 @@ def district_destinations_view(request, district_slug='thiruvananthapuram'):
             'url': d.get_absolute_url(),
         }
         for d in destinations
+        if d.latitude is not None and d.longitude is not None
     ]
+
+    banner_cover_url = (
+        district.cover_image_url
+        or (state_obj.cover_image_url if state_obj and state_obj.cover_image_url else '/static/images/fallbacks/default-kerala.svg')
+    )
+    center_lat = float(district.latitude) if district.latitude is not None else (
+        float(state_obj.latitude) if state_obj and state_obj.latitude is not None else 20.5937
+    )
+    center_lng = float(district.longitude) if district.longitude is not None else (
+        float(state_obj.longitude) if state_obj and state_obj.longitude is not None else 78.9629
+    )
 
     return render(request, 'destinations/district_list.html', {
         'district': district,
-        'district_number': DISTRICT_ORDER.get(district.slug, '--'),
+        'state_obj': state_obj,
+        'banner_cover_url': banner_cover_url,
+        'center_lat': center_lat,
+        'center_lng': center_lng,
+        'district_number': district_rank,
+        'state_district_count': state_district_count,
         'destinations': destinations,
         'categories': categories,
+        'cities': cities,
+        'localities': localities,
+        'attraction_sites': attraction_sites,
+        'sibling_districts': sibling_districts,
         'selected_category': selected_category_slug,
         'query': query,
         'map_markers': map_markers,
@@ -463,9 +517,19 @@ def states_list_view(request):
 
 
 def state_detail_view(request, state_slug):
-    """State or Union Territory tourism showcase (preserves Kerala compatibility seamlessly)."""
+    """State or Union Territory District Explorer and tourism showcase."""
     state_obj = get_object_or_404(StateOrUT, slug=state_slug)
-    districts = state_obj.districts.annotate(dest_count=Count('destinations')).order_by('name')
+    dq = request.GET.get('dq', '').strip()
+    districts_qs = state_obj.districts.annotate(dest_count=Count('destinations')).order_by('name')
+    all_districts_count = districts_qs.count()
+    if dq:
+        districts_qs = districts_qs.filter(
+            Q(name__icontains=dq)
+            | Q(former_names__icontains=dq)
+            | Q(headquarters__icontains=dq)
+            | Q(district_code__icontains=dq)
+        )
+    districts = list(districts_qs)
     cities = state_obj.cities.select_related('district').order_by('name')
     dests = (
         Destination.objects.filter(Q(state=state_obj) | Q(district__state=state_obj))
@@ -473,15 +537,38 @@ def state_detail_view(request, state_slug):
         .distinct()
         .order_by('-is_featured', 'name')
     )
+    dests_list = list(dests[:36])
+    dist_categories = {}
+    for d_row in dests.values('district_id', 'category__name').distinct():
+        dist_categories.setdefault(d_row['district_id'], []).append(d_row['category__name'])
+    for d_obj in districts:
+        d_obj.top_categories = dist_categories.get(d_obj.id, [])[:3]
+
+    state_map_markers = [
+        {
+            'name': d.name,
+            'lat': float(d.latitude),
+            'lng': float(d.longitude),
+            'district': d.district.name,
+            'url': d.get_absolute_url(),
+        }
+        for d in dests_list
+        if d.latitude is not None and d.longitude is not None
+    ]
+
     hubs = TransportHub.objects.filter(Q(state=state_obj) | Q(district__state=state_obj)).select_related('district')[:12]
     from accommodations.models import Accommodation
     stays = Accommodation.objects.filter(Q(state=state_obj) | Q(district__state=state_obj)).select_related('district', 'category')[:8]
     return render(request, 'destinations/state_detail.html', {
         'state_obj': state_obj,
         'districts': districts,
+        'all_districts_count': all_districts_count,
+        'dq': dq,
+        'districts_with_dests_count': sum(1 for d in districts if d.dest_count > 0),
         'cities': cities,
-        'destinations': dests[:36],
+        'destinations': dests_list,
         'total_destinations': dests.count(),
+        'state_map_markers': state_map_markers,
         'hubs': hubs,
         'stays': stays,
     })
@@ -525,8 +612,11 @@ def india_search_view(request):
             | Q(short_description__icontains=q)
             | Q(village_locality__icontains=q)
             | Q(district__name__icontains=q)
+            | Q(district__former_names__icontains=q)
             | Q(state__name__icontains=q)
             | Q(city__name__icontains=q)
+            | Q(tourism_region__name__icontains=q)
+            | Q(attraction_sites__name__icontains=q)
         )
 
     lat_raw = request.GET.get('lat', '').strip()
@@ -552,9 +642,31 @@ def india_search_view(request):
     paginator = Paginator(results, 24)
     page_obj = paginator.get_page(request.GET.get('page'))
 
+    matching_states = []
+    matching_districts = []
+    if q:
+        matching_states = list(
+            StateOrUT.objects.filter(Q(name__icontains=q) | Q(code__iexact=q) | Q(capital__icontains=q))
+            .annotate(district_count=Count('districts', distinct=True), dest_count=Count('destinations', distinct=True))
+            .order_by('name')[:6]
+        )
+        matching_districts = list(
+            District.objects.select_related('state')
+            .filter(
+                Q(name__icontains=q)
+                | Q(former_names__icontains=q)
+                | Q(headquarters__icontains=q)
+                | Q(district_code__iexact=q)
+            )
+            .annotate(dest_count=Count('destinations'))
+            .order_by('-dest_count', 'name')[:12]
+        )
+
     return render(request, 'destinations/india_search.html', {
         'page_obj': page_obj,
         'total_count': len(results),
+        'matching_states': matching_states,
+        'matching_districts': matching_districts,
         'dist_by_id': dist_by_id,
         'states': StateOrUT.objects.all().order_by('name'),
         'districts': District.objects.select_related('state').filter(state__slug=state_slug) if state_slug else District.objects.select_related('state').order_by('name'),
@@ -1129,9 +1241,12 @@ def api_autocomplete(request):
         Q(name__icontains=q) |
         Q(village_locality__icontains=q) |
         Q(district__name__icontains=q) |
+        Q(district__former_names__icontains=q) |
+        Q(city__name__icontains=q) |
+        Q(state__name__icontains=q) |
         Q(category__name__icontains=q) |
         Q(available_activities__icontains=q)
-    )[:10]
+    ).distinct()[:10]
 
     results = [
         {

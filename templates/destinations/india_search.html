@@ -55,6 +55,24 @@
             </div>
         </form>
 
+        {% if matching_states or matching_districts %}
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+            <h2 class="h6 fw-bold text-primary mb-2"><i class="bi bi-compass me-1"></i>Matching States, Union Territories &amp; Districts</h2>
+            <div class="d-flex flex-wrap gap-2">
+                {% for st in matching_states %}
+                <a href="{% url 'destinations:state_detail' st.slug %}" class="badge bg-primary text-white text-decoration-none py-2 px-3">
+                    {{ st.name }} ({{ st.get_region_type_display }}) &bull; {{ st.district_count }} districts
+                </a>
+                {% endfor %}
+                {% for d in matching_districts %}
+                <a href="{% url 'destinations:district_list' d.slug %}" class="badge bg-info-subtle text-dark border border-info text-decoration-none py-2 px-3">
+                    {{ d.name }}{% if d.state %}, {{ d.state.code }}{% endif %} ({{ d.dest_count }} places)
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
         <div class="row g-3 mb-4">
             {% for dest in page_obj %}
             <div class="col-lg-3 col-md-4 col-sm-6">

@@ -285,3 +285,49 @@ def system_health_view(request):
     """Safe runtime & DB health monitor (zero secrets, tokens, or passwords exposed)."""
     health = get_system_health_status()
     return render(request, 'analytics/system_health.html', {'health': health})
+
+
+@admin_page_required
+def geography_coverage_view(request):
+    """
+    All-India Geographical Management & Coverage Dashboard:
+    Lists all 28 States, 8 UTs, official district totals, destination coverage vs non-covered districts,
+    duplicate checks, missing-district checks, and safe official registry sync.
+    """
+    from destinations.services.geography import (
+        get_geographical_coverage_report,
+        import_india_districts_from_registry,
+    )
+
+    if request.method == 'POST':
+        action = request.POST.get('action', '').strip()
+        if action == 'sync_registry':
+            summary = import_india_districts_from_registry()
+            AdminAuditLog.objects.create(
+                actor=request.user,
+                action_type=AdminAuditLog.ActionType.QUALITY_FIX,
+                target_model='District',
+                summary=(
+                    f"Synced official India district registry: created={summary['created']}, "
+                    f"reused={summary['matched_existing']}, total={summary['total_districts_now']}"
+                ),
+                ip_address=_client_ip(request),
+            )
+            messages.success(
+                request,
+                f"Registry sync completed cleanly: Created {summary['created']} new, reused {summary['matched_existing']} existing, total {summary['total_districts_now']} districts.",
+            )
+            return redirect('analytics:geography_coverage')
+
+    state_filter = request.GET.get('state', '').strip()
+    report = get_geographical_coverage_report()
+    districts_detail = report['districts_detail']
+    if state_filter:
+        districts_detail = [d for d in districts_detail if d.state and d.state.slug == state_filter]
+
+    return render(request, 'analytics/geography_coverage.html', {
+        'report': report,
+        'selected_state': state_filter,
+        'filtered_districts': districts_detail[:120],
+        'total_filtered_districts': len(districts_detail),
+    })

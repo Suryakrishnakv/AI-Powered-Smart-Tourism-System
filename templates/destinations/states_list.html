@@ -5,23 +5,23 @@
 {% block content %}
 <section class="py-4">
     <div class="container">
-        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%); color: #fff;">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #061523 0%, #0f4c5c 100%); color: #fff;">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div>
-                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2"><i class="bi bi-globe-asia-australia me-1"></i>National Geographic Directory</span>
-                    <h1 class="font-heading fw-bold h3 mb-1">Explore India's 28 States &amp; 8 Union Territories</h1>
-                    <p class="small text-white-50 mb-0">Verified portals, capital cities, districts, and destination catalogs across India (total regions: {{ total_states_uts }}).</p>
+                    <span class="badge bg-info text-dark rounded-pill px-3 py-1 mb-2 fw-bold"><i class="bi bi-globe-asia-australia me-1"></i>Complete National Geographical Directory</span>
+                    <h1 class="font-heading fw-bold h2 mb-1">Explore India's 28 States &amp; 8 Union Territories</h1>
+                    <p class="small text-white-50 mb-0">Official administrative districts, capital cities, and curated destination catalogs across all {{ total_states_uts }} regions of India.</p>
                 </div>
-                <div class="d-flex gap-2">
-                    <a href="{% url 'destinations:india_map' %}" class="btn btn-warning btn-sm fw-semibold text-dark"><i class="bi bi-map-fill me-1"></i>India Interactive Map</a>
-                    <a href="{% url 'destinations:india_search' %}" class="btn btn-outline-light btn-sm">National Search</a>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'destinations:india_map' %}" class="btn btn-info btn-sm fw-semibold text-dark rounded-pill px-3"><i class="bi bi-map-fill me-1"></i>India Interactive Map</a>
+                    <a href="{% url 'destinations:india_search' %}" class="btn btn-outline-light btn-sm rounded-pill px-3">Search All India</a>
                 </div>
             </div>
         </div>
 
         <form method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4 row g-2 align-items-center">
             <div class="col-md-6">
-                <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search State, Union Territory, code (e.g. KL, GA, DL) or capital...">
+                <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search State, Union Territory, code (e.g. KL, GA, DL, LA) or capital...">
             </div>
             <div class="col-md-3">
                 <select name="type" class="form-select form-select-sm">
@@ -31,26 +31,34 @@
                 </select>
             </div>
             <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Filter</button>
+                <button type="submit" class="btn btn-portal-primary btn-sm flex-fill">Filter</button>
                 <a href="{% url 'destinations:states_list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
             </div>
         </form>
 
         {% if states %}
-        <h4 class="font-heading fw-bold mb-3">States of India ({{ states|length }})</h4>
+        <h2 class="h4 font-heading fw-bold mb-3">States of India ({{ states|length }})</h2>
         <div class="row g-3 mb-5">
             {% for s in states %}
             <div class="col-lg-3 col-md-4 col-sm-6">
-                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column {% if s.code == 'KL' %}border-start border-4 border-success{% endif %}">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="badge bg-success-subtle text-success fw-bold">{{ s.code }}</span>
-                        <span class="badge bg-light text-muted border">{{ s.dest_count }} Places</span>
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 d-flex flex-column">
+                    <div class="position-relative" style="height: 130px; background: linear-gradient(135deg, #061523 0%, #0f4c5c 100%);">
+                        {% if s.cover_image_url %}
+                        <img src="{{ s.cover_image_url }}" alt="{{ s.name }}" class="w-100 h-100 object-fit-cover" loading="lazy" onerror="this.style.display='none';">
+                        <div class="position-absolute inset-0 w-100 h-100" style="top:0;left:0;background:linear-gradient(180deg, rgba(6,21,35,0.12) 0%, rgba(6,21,35,0.78) 100%);"></div>
+                        {% endif %}
+                        <div class="position-absolute top-0 start-0 m-2 d-flex gap-1">
+                            <span class="badge bg-dark bg-opacity-75 text-info fw-bold">{{ s.code }}</span>
+                        </div>
+                        <span class="badge bg-info text-dark position-absolute bottom-0 end-0 m-2 fw-bold">{{ s.district_count }} Districts</span>
                     </div>
-                    <h6 class="fw-bold mb-1"><a href="{% url 'destinations:state_detail' s.slug %}" class="text-dark text-decoration-none">{{ s.name }}</a></h6>
-                    <small class="text-muted mb-2">Capital: {{ s.capital }} &bull; {{ s.district_count }} District(s)</small>
-                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                        <a href="{% url 'destinations:state_detail' s.slug %}" class="btn btn-outline-success btn-sm py-0 px-2">Explore</a>
-                        <a href="{% url 'destinations:india_map' %}?state={{ s.slug }}" class="small text-primary text-decoration-none">View Map</a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h3 class="h6 fw-bold mb-1"><a href="{% url 'destinations:state_detail' s.slug %}" class="text-dark text-decoration-none">{{ s.name }}</a></h3>
+                        <small class="text-muted mb-2">Capital: {{ s.capital|default:"—" }} &bull; {{ s.dest_count }} Place(s)</small>
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                            <a href="{% url 'destinations:state_detail' s.slug %}" class="btn btn-portal-primary btn-sm py-1 px-3 rounded-pill">Explore</a>
+                            <a href="{% url 'destinations:india_map' %}?state={{ s.slug }}" class="small text-primary text-decoration-none fw-semibold">Map <i class="bi bi-arrow-right"></i></a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -59,20 +67,26 @@
         {% endif %}
 
         {% if uts %}
-        <h4 class="font-heading fw-bold mb-3">Union Territories of India ({{ uts|length }})</h4>
+        <h2 class="h4 font-heading fw-bold mb-3">Union Territories of India ({{ uts|length }})</h2>
         <div class="row g-3">
             {% for s in uts %}
             <div class="col-lg-3 col-md-4 col-sm-6">
-                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="badge bg-primary-subtle text-primary fw-bold">{{ s.code }} &bull; UT</span>
-                        <span class="badge bg-light text-muted border">{{ s.dest_count }} Places</span>
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 d-flex flex-column">
+                    <div class="position-relative" style="height: 130px; background: linear-gradient(135deg, #0b2a5b 0%, #146c78 100%);">
+                        {% if s.cover_image_url %}
+                        <img src="{{ s.cover_image_url }}" alt="{{ s.name }}" class="w-100 h-100 object-fit-cover" loading="lazy" onerror="this.style.display='none';">
+                        <div class="position-absolute inset-0 w-100 h-100" style="top:0;left:0;background:linear-gradient(180deg, rgba(6,21,35,0.12) 0%, rgba(6,21,35,0.78) 100%);"></div>
+                        {% endif %}
+                        <span class="badge bg-warning text-dark fw-bold position-absolute top-0 start-0 m-2">{{ s.code }} &bull; UT</span>
+                        <span class="badge bg-info text-dark position-absolute bottom-0 end-0 m-2 fw-bold">{{ s.district_count }} District(s)</span>
                     </div>
-                    <h6 class="fw-bold mb-1"><a href="{% url 'destinations:state_detail' s.slug %}" class="text-dark text-decoration-none">{{ s.name }}</a></h6>
-                    <small class="text-muted mb-2">Capital: {{ s.capital }} &bull; {{ s.district_count }} District(s)</small>
-                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                        <a href="{% url 'destinations:state_detail' s.slug %}" class="btn btn-outline-primary btn-sm py-0 px-2">Explore</a>
-                        <a href="{% url 'destinations:india_map' %}?state={{ s.slug }}" class="small text-primary text-decoration-none">View Map</a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h3 class="h6 fw-bold mb-1"><a href="{% url 'destinations:state_detail' s.slug %}" class="text-dark text-decoration-none">{{ s.name }}</a></h3>
+                        <small class="text-muted mb-2">Capital: {{ s.capital|default:"—" }} &bull; {{ s.dest_count }} Place(s)</small>
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                            <a href="{% url 'destinations:state_detail' s.slug %}" class="btn btn-portal-primary btn-sm py-1 px-3 rounded-pill">Explore</a>
+                            <a href="{% url 'destinations:india_map' %}?state={{ s.slug }}" class="small text-primary text-decoration-none fw-semibold">Map <i class="bi bi-arrow-right"></i></a>
+                        </div>
                     </div>
                 </div>
             </div>

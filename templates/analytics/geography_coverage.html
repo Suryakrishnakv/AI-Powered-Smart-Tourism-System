@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}All-India Geography &amp; District Coverage | Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include 'analytics/_admin_nav.html' with active_tab='geography' page_heading='All-India Geographical Management &amp; Tourism Coverage' %}
+
+        <!-- Coverage KPI Strip (Honest separation between District existence vs Destination coverage) -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">States &amp; UTs</small>
+                    <div class="fs-3 fw-bold text-primary">{{ report.total_states }} + {{ report.total_uts }}</div>
+                    <div class="small text-muted">28 States, 8 UTs</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Registered Districts</small>
+                    <div class="fs-3 fw-bold text-dark">{{ report.total_districts }}</div>
+                    <div class="small text-muted">Official LGD/Gazette</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">With Destinations</small>
+                    <div class="fs-3 fw-bold text-success">{{ report.districts_with_destinations }}</div>
+                    <div class="small text-muted">{{ report.overall_tourism_coverage_pct }}% real coverage</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Without Destinations</small>
+                    <div class="fs-3 fw-bold text-warning-emphasis">{{ report.districts_without_destinations }}</div>
+                    <div class="small text-muted">Pending destination entry</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Pending Verification</small>
+                    <div class="fs-3 fw-bold text-danger">{{ report.districts_pending_verification }}</div>
+                    <div class="small text-muted">Boundary/status pending</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Data Integrity</small>
+                    <div class="fs-5 fw-bold text-success">{{ report.duplicates|length }} Dups &bull; {{ report.missing_from_registry|length }} Miss</div>
+                    <div class="small text-muted">Total Destinations: {{ report.total_destinations }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registry Sync & Quick Admin Management Actions -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h3 class="h6 fw-bold mb-1">Official District Registry Controls</h3>
+                    <p class="small text-muted mb-0">
+                        Safely import missing official districts, manage states/UTs/districts in Django Admin, or inspect duplicate/missing checks.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="sync_registry">
+                        <button type="submit" class="btn btn-portal-primary btn-sm">
+                            <i class="bi bi-arrow-repeat me-1"></i>Sync Official District Registry
+                        </button>
+                    </form>
+                    <a href="/admin/destinations/stateorut/" class="btn btn-outline-primary btn-sm">Manage States &amp; UTs</a>
+                    <a href="/admin/destinations/district/" class="btn btn-outline-success btn-sm">Manage Districts</a>
+                    <a href="/admin/destinations/district/add/" class="btn btn-outline-dark btn-sm">+ Add District</a>
+                </div>
+            </div>
+
+            {% if report.duplicates or report.missing_from_registry %}
+            <div class="alert alert-warning mt-3 mb-0 small">
+                <strong>Diagnostics Attention:</strong>
+                Duplicates detected: {{ report.duplicates|length }} &bull;
+                Missing vs Registry: {{ report.missing_from_registry|length }}.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- State-wise Coverage Table (All 36 States & UTs) -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">State &amp; Union Territory Coverage Breakdown ({{ report.state_rows|length }} Regions)</h3>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>State / Union Territory</th>
+                            <th>Type</th>
+                            <th>Capital</th>
+                            <th class="text-center">Total Districts</th>
+                            <th class="text-center">Verified / Pending</th>
+                            <th class="text-center">With Destinations</th>
+                            <th class="text-center">Without Destinations</th>
+                            <th class="text-center">Destination Count</th>
+                            <th>Real Tourism Coverage</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report.state_rows %}
+                        <tr>
+                            <td class="fw-bold">{{ row.name }} <span class="badge bg-light text-dark border">{{ row.code }}</span></td>
+                            <td>{{ row.region_label }}</td>
+                            <td>{{ row.capital|default:"—" }}</td>
+                            <td class="text-center fw-bold">{{ row.districts_count }}</td>
+                            <td class="text-center">
+                                <span class="text-success fw-semibold">{{ row.verified_districts }}</span>
+                                {% if row.pending_districts %}/ <span class="text-warning-emphasis fw-semibold">{{ row.pending_districts }} P</span>{% endif %}
+                            </td>
+                            <td class="text-center fw-bold text-success">{{ row.districts_with_dests }}</td>
+                            <td class="text-center text-muted">{{ row.districts_without_dests }}</td>
+                            <td class="text-center fw-bold">{{ row.total_destinations }}</td>
+                            <td style="min-width: 140px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar {% if row.tourism_coverage_pct == 100 %}bg-success{% elif row.tourism_coverage_pct > 0 %}bg-primary{% else %}bg-secondary{% endif %}"
+                                             style="width: {{ row.tourism_coverage_pct }}%;"></div>
+                                    </div>
+                                    <span class="fw-semibold">{{ row.tourism_coverage_pct }}%</span>
+                                </div>
+                            </td>
+                            <td class="text-nowrap">
+                                <a href="?state={{ row.slug }}#districtCoverageDetail" class="btn btn-outline-primary btn-sm py-0 px-2">Districts</a>
+                                <a href="{% url 'destinations:state_detail' row.slug %}" class="btn btn-outline-secondary btn-sm py-0 px-2">Portal</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- District-Wise Verification & Destination Inspection -->
+        <div id="districtCoverageDetail" class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h3 class="h5 fw-bold mb-0">District-Wise Verification &amp; Destination Status</h3>
+                    <small class="text-muted">Showing {{ filtered_districts|length }} of {{ total_filtered_districts }} matching district(s)</small>
+                </div>
+                <form method="get" class="d-flex gap-2">
+                    <select name="state" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All States &amp; UTs</option>
+                        {% for s in report.state_rows %}
+                        <option value="{{ s.slug }}" {% if selected_state == s.slug %}selected{% endif %}>{{ s.name }} ({{ s.districts_count }})</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>District</th>
+                            <th>State / UT</th>
+                            <th>HQ</th>
+                            <th>Status</th>
+                            <th class="text-center">Destinations</th>
+                            <th>Source</th>
+                            <th>Verified Date</th>
+                            <th>Admin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in filtered_districts %}
+                        <tr>
+                            <td class="fw-semibold">
+                                <a href="{% url 'destinations:district_list' d.slug %}" class="text-decoration-none">{{ d.name }}</a>
+                                {% if d.former_names %}<div class="text-muted" style="font-size: 0.72rem;">({{ d.former_names|truncatechars:40 }})</div>{% endif %}
+                            </td>
+                            <td>{% if d.state %}{{ d.state.name }}{% else %}—{% endif %}</td>
+                            <td>{{ d.headquarters|default:"—" }}</td>
+                            <td><span class="badge {% if d.verification_status == 'PENDING' %}bg-warning text-dark{% else %}bg-success-subtle text-success{% endif %}">{{ d.verification_status }}</span></td>
+                            <td class="text-center fw-bold">{{ d.dest_count }}</td>
+                            <td class="text-muted">{{ d.source_name|truncatechars:35 }}</td>
+                            <td>{{ d.last_verified_date|date:"Y-m-d"|default:"—" }}</td>
+                            <td><a href="/admin/destinations/district/{{ d.id }}/change/" class="btn btn-outline-dark btn-sm py-0 px-2">Edit</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

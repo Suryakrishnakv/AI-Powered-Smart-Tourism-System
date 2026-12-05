@@ -3,6 +3,7 @@ from django import forms
 from django.utils import timezone
 from django.db.models import Count
 from .models import (
+    AttractionSite,
     Category,
     City,
     CoordinateAuditLog,
@@ -19,6 +20,7 @@ from .models import (
     SavedTrip,
     SavedTripStop,
     StateOrUT,
+    TourismRegion,
     TransportHub,
     TripShare,
 )
@@ -87,12 +89,52 @@ class DuplicateRecordsFilter(admin.SimpleListFilter):
         return queryset
 
 
+class DistrictTourismCoverageFilter(admin.SimpleListFilter):
+    title = 'Tourism Destination Coverage'
+    parameter_name = 'has_dests'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('covered', 'Has Destinations (> 0)'),
+            ('empty', 'No Destinations Yet (0)'),
+        )
+
+    def queryset(self, request, queryset):
+        qs = queryset.annotate(_dest_cnt=Count('destinations'))
+        if self.value() == 'covered':
+            return qs.filter(_dest_cnt__gt=0)
+        if self.value() == 'empty':
+            return qs.filter(_dest_cnt=0)
+        return queryset
+
+
 @admin.register(District)
 class DistrictAdmin(admin.ModelAdmin):
-    list_display = ('name', 'headquarters', 'latitude', 'longitude', 'verification_status', 'last_verified_date')
-    search_fields = ('name', 'headquarters', 'source_name')
-    list_filter = ('verification_status',)
+    list_display = (
+        'name', 'state', 'district_code', 'headquarters',
+        'destination_count', 'verification_status', 'last_verified_date', 'is_active',
+    )
+    search_fields = ('name', 'former_names', 'headquarters', 'district_code', 'state__name', 'source_name')
+    list_filter = ('state', 'verification_status', DistrictTourismCoverageFilter, 'is_active')
+    list_select_related = ('state',)
     prepopulated_fields = {'slug': ('name',)}
+    actions = ['mark_districts_verified', 'mark_districts_pending']
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_dest_count=Count('destinations'))
+
+    def destination_count(self, obj):
+        return getattr(obj, '_dest_count', obj.destinations.count())
+    destination_count.short_description = 'Destinations'
+    destination_count.admin_order_field = '_dest_count'
+
+    @admin.action(description='Mark selected districts as VERIFIED')
+    def mark_districts_verified(self, request, queryset):
+        queryset.update(verification_status=VerificationStatus.VERIFIED, last_verified_date=timezone.localdate())
+
+    @admin.action(description='Mark selected districts as PENDING verification')
+    def mark_districts_pending(self, request, queryset):
+        queryset.update(verification_status=VerificationStatus.PENDING)
 
 
 @admin.register(Category)
@@ -311,16 +353,40 @@ class CountryAdmin(admin.ModelAdmin):
 
 @admin.register(StateOrUT)
 class StateOrUTAdmin(admin.ModelAdmin):
-    list_display = ('name', 'code', 'region_type', 'capital', 'verification_status', 'last_verified_date')
-    list_filter = ('region_type', 'verification_status')
+    list_display = ('name', 'code', 'region_type', 'capital', 'district_count', 'verification_status', 'last_verified_date', 'is_active')
+    list_filter = ('region_type', 'verification_status', 'is_active')
     search_fields = ('name', 'code', 'capital')
     prepopulated_fields = {'slug': ('name',)}
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_dist_count=Count('districts'))
+
+    def district_count(self, obj):
+        return getattr(obj, '_dist_count', obj.districts.count())
+    district_count.short_description = 'Districts'
+    district_count.admin_order_field = '_dist_count'
 
 
 @admin.register(City)
 class CityAdmin(admin.ModelAdmin):
-    list_display = ('name', 'state', 'district', 'is_major_hub', 'verification_status')
-    list_filter = ('state', 'is_major_hub', 'verification_status')
+    list_display = ('name', 'locality_type', 'state', 'district', 'is_major_hub', 'verification_status')
+    list_filter = ('locality_type', 'state', 'is_major_hub', 'verification_status')
     search_fields = ('name', 'state__name', 'district__name')
+    prepopulated_fields = {'slug': ('name',)}
+
+
+@admin.register(TourismRegion)
+class TourismRegionAdmin(admin.ModelAdmin):
+    list_display = ('name', 'state', 'district', 'verification_status', 'is_active')
+    list_filter = ('state', 'verification_status', 'is_active')
+    search_fields = ('name', 'state__name', 'district__name')
+    prepopulated_fields = {'slug': ('name',)}
+
+
+@admin.register(AttractionSite)
+class AttractionSiteAdmin(admin.ModelAdmin):
+    list_display = ('name', 'destination', 'site_type', 'verification_status', 'is_active')
+    list_filter = ('verification_status', 'is_active')
+    search_fields = ('name', 'destination__name', 'site_type')
     prepopulated_fields = {'slug': ('name',)}
 

@@ -1,19 +1,24 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ state_obj.name }} Tourism | India Smart Tourism{% endblock %}
+{% block title %}{{ state_obj.name }} Tourism &amp; District Explorer | India Smart Tourism{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
 
 {% block content %}
 <section class="py-4">
     <div class="container">
+        <!-- Hero & Interactive District Picker Panel -->
         <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #061523 0%, #0f4c5c 100%); color: #fff;">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-                    <span class="badge bg-info text-dark px-3 py-1 rounded-pill mb-2">{{ state_obj.code }} &bull; {{ state_obj.get_region_type_display }} of India</span>
-                    <h1 class="font-heading fw-bold h2 mb-1">{{ state_obj.name }} Tourism</h1>
+                    <span class="badge bg-info text-dark px-3 py-1 rounded-pill mb-2 fw-bold">{{ state_obj.code }} &bull; {{ state_obj.get_region_type_display }} of India</span>
+                    <h1 class="font-heading fw-bold h2 mb-1">{{ state_obj.name }} Tourism &amp; Districts</h1>
                     <p class="small text-white-50 mb-0">
-                        Capital: <strong class="text-white">{{ state_obj.capital }}</strong> &bull;
-                        Districts: <strong class="text-white">{{ districts|length }}</strong> &bull;
-                        Destinations: <strong class="text-white">{{ total_destinations }}</strong> &bull;
+                        Capital: <strong class="text-white">{{ state_obj.capital|default:"—" }}</strong> &bull;
+                        Verified Districts: <strong class="text-white">{{ all_districts_count }}</strong> &bull;
+                        Destinations Covered: <strong class="text-white">{{ total_destinations }}</strong> &bull;
                         Helpline: <strong class="text-info">{{ state_obj.tourism_helpline|default:"1800-11-1363" }}</strong>
                     </p>
                 </div>
@@ -26,51 +31,111 @@
                 </div>
             </div>
 
+            <!-- District Search & Alphabetical Pill Grid -->
             <div class="pt-3 border-top border-light border-opacity-10">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="small text-info fw-semibold text-uppercase">Select District Wise &middot; {{ districts|length }} District(s)</span>
-                    <a href="{% url 'destinations:states_list' %}" class="small text-info text-decoration-none">All States &amp; UTs &rarr;</a>
+                <div class="row g-2 align-items-center mb-3">
+                    <div class="col-md-6">
+                        <span class="small text-info fw-semibold text-uppercase">District Explorer &middot; {{ districts|length }} of {{ all_districts_count }} District(s)</span>
+                    </div>
+                    <div class="col-md-6">
+                        <form method="get" class="d-flex gap-2">
+                            <input type="search" id="stateDistrictSearchInput" name="dq" value="{{ dq }}" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Search districts, former names, or HQ in {{ state_obj.name }}...">
+                            <button type="submit" class="btn btn-info btn-sm text-dark fw-semibold px-3">Filter</button>
+                            {% if dq %}
+                            <a href="{% url 'destinations:state_detail' state_obj.slug %}" class="btn btn-outline-light btn-sm">Clear</a>
+                            {% endif %}
+                        </form>
+                    </div>
                 </div>
-                <div class="row g-2">
+
+                <div id="stateDistrictsPillGrid" class="row g-2">
                     {% for d in districts %}
-                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2 state-dist-card-item" data-dist-name="{{ d.name }} {{ d.former_names }} {{ d.headquarters }}">
                         <a href="{% url 'destinations:district_list' d.slug %}" class="cin-state-pill py-2 px-3">
                             <span class="small fw-semibold text-truncate pe-2">{{ d.name }}</span>
-                            <span class="badge bg-info text-dark rounded-pill flex-shrink-0">{{ d.dest_count }}</span>
+                            <span class="badge {% if d.dest_count > 0 %}bg-info text-dark{% else %}bg-secondary bg-opacity-50 text-white{% endif %} rounded-pill flex-shrink-0">{{ d.dest_count }}</span>
                         </a>
                     </div>
+                    {% empty %}
+                    <div class="col-12 small text-warning">No districts matched "{{ dq }}".</div>
                     {% endfor %}
                 </div>
             </div>
         </div>
 
-        <h5 class="fw-bold mb-3">Verified &amp; Curated Destinations in {{ state_obj.name }}</h5>
+        <!-- Alphabetical District Details Cards & Categories -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold mb-0">Alphabetical District Directory ({{ districts|length }})</h2>
+            <small class="text-muted">{{ districts_with_dests_count }} of {{ all_districts_count }} district(s) currently have curated destination entries</small>
+        </div>
+
+        <div class="row g-3 mb-4">
+            {% for d in districts %}
+            <div class="col-md-6 col-lg-4 state-dist-card-item" data-dist-name="{{ d.name }} {{ d.former_names }} {{ d.headquarters }}">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <div>
+                            <h3 class="h6 fw-bold mb-0">{{ d.name }}</h3>
+                            <small class="text-muted">HQ: {{ d.headquarters|default:d.name }}{% if d.district_code %} &bull; Code: {{ d.district_code }}{% endif %}</small>
+                        </div>
+                        <span class="badge {% if d.verification_status == 'PENDING' %}bg-warning text-dark{% else %}bg-success-subtle text-success{% endif %}">{{ d.verification_status }}</span>
+                    </div>
+                    {% if d.former_names %}
+                    <div class="text-muted mb-1" style="font-size: 0.76rem;">Also known as: {{ d.former_names }}</div>
+                    {% endif %}
+                    <div class="my-2 d-flex flex-wrap gap-1">
+                        <span class="badge bg-primary-subtle text-primary">{{ d.dest_count }} Destination(s)</span>
+                        {% for cname in d.top_categories %}
+                        <span class="badge bg-light text-dark border">{{ cname }}</span>
+                        {% endfor %}
+                    </div>
+                    <a href="{% url 'destinations:district_list' d.slug %}" class="btn btn-portal-outline btn-sm mt-auto">
+                        Explore District <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- State Map -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">{{ state_obj.name }} Interactive Map</h2>
+                <a href="{% url 'destinations:india_map' %}?state={{ state_obj.slug }}" class="small fw-semibold text-primary text-decoration-none">Open Full National Map &rarr;</a>
+            </div>
+            <div id="stateDistrictsMap" class="rounded-4 border" style="height: 310px; width: 100%; background: #eef2f7;"></div>
+        </div>
+
+        <!-- Destinations Showcase in State -->
+        {% if destinations %}
+        <h2 class="h5 fw-bold mb-3">Curated Destinations in {{ state_obj.name }}</h2>
         <div class="row g-3 mb-4">
             {% for dest in destinations %}
             <div class="col-lg-3 col-md-4 col-sm-6">
                 <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-column">
-                    <img src="{{ dest.display_image_url }}" alt="{{ dest.name }}" style="height:145px;object-fit:cover;" onerror="this.onerror=null;this.src='{{ dest.fallback_image_url }}';">
+                    <img src="{{ dest.display_image_url }}" alt="{{ dest.name }}" style="height:145px;object-fit:cover;" loading="lazy" onerror="this.onerror=null;this.src='{{ dest.fallback_image_url }}';">
                     <div class="p-3 d-flex flex-column flex-grow-1">
                         <div class="d-flex justify-content-between mb-1">
                             <span class="badge bg-success-subtle text-success">{{ dest.district.name }}</span>
                             <span class="badge bg-primary-subtle text-primary">{{ dest.verification_status }}</span>
                         </div>
-                        <h6 class="fw-bold mb-1">{{ dest.name }}</h6>
+                        <h3 class="h6 fw-bold mb-1">{{ dest.name }}</h3>
                         <small class="text-muted mb-2">{{ dest.category.name }}</small>
                         <p class="small text-secondary mb-2">{{ dest.short_description|truncatechars:90 }}</p>
-                        <a href="{{ dest.get_absolute_url }}" class="btn btn-kerala-primary btn-sm mt-auto">View Details</a>
+                        <a href="{{ dest.get_absolute_url }}" class="btn btn-portal-primary btn-sm mt-auto">View Details</a>
                     </div>
                 </div>
             </div>
             {% endfor %}
         </div>
+        {% endif %}
 
         {% if hubs or stays %}
         <div class="row g-4">
             {% if hubs %}
             <div class="col-md-6">
                 <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-airplane-fill text-primary me-1"></i>Gateway Transport Hubs</h6>
+                    <h3 class="h6 fw-bold mb-2"><i class="bi bi-airplane-fill text-primary me-1"></i>Gateway Transport Hubs</h3>
                     <ul class="list-unstyled small mb-0">
                         {% for h in hubs %}
                         <li class="mb-1 border-bottom pb-1"><strong>{{ h.name }}</strong> ({{ h.get_hub_type_display }}, {{ h.district.name }})</li>
@@ -82,7 +147,7 @@
             {% if stays %}
             <div class="col-md-6">
                 <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-building-fill text-success me-1"></i>Verified Stays</h6>
+                    <h3 class="h6 fw-bold mb-2"><i class="bi bi-building-fill text-success me-1"></i>Verified Stays</h3>
                     <ul class="list-unstyled small mb-0">
                         {% for s in stays %}
                         <li class="mb-1 border-bottom pb-1"><a href="{{ s.get_absolute_url }}" class="fw-semibold text-dark text-decoration-none">{{ s.name }}</a> ({{ s.district.name }})</li>
@@ -95,4 +160,46 @@
         {% endif %}
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+{{ state_map_markers|json_script:"stateMapMarkersData" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Live filter on district grid alongside server GET filter
+    var input = document.getElementById('stateDistrictSearchInput');
+    if (input) {
+        input.addEventListener('input', function () {
+            var q = input.value.trim().toLowerCase();
+            document.querySelectorAll('.state-dist-card-item').forEach(function (el) {
+                var txt = (el.getAttribute('data-dist-name') || '').toLowerCase();
+                el.classList.toggle('d-none', !!q && txt.indexOf(q) === -1);
+            });
+        });
+    }
+
+    var mapEl = document.getElementById('stateDistrictsMap');
+    if (!mapEl || typeof L === 'undefined') return;
+    var cLat = {{ state_obj.latitude|default:22.5 }};
+    var cLng = {{ state_obj.longitude|default:79.0 }};
+    var map = L.map(mapEl, { scrollWheelZoom: false }).setView([cLat, cLng], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 17
+    }).addTo(map);
+
+    var dataEl = document.getElementById('stateMapMarkersData');
+    var rows = dataEl ? JSON.parse(dataEl.textContent) : [];
+    var bounds = L.latLngBounds();
+    rows.forEach(function (item) {
+        var m = L.marker([item.lat, item.lng]).addTo(map);
+        bounds.extend([item.lat, item.lng]);
+        m.bindPopup('<strong>' + item.name + '</strong><br><small>' + item.district + '</small><br><a href="' + item.url + '">Open details</a>');
+    });
+    if (rows.length > 0 && bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [24, 24] });
+    }
+});
+</script>
 {% endblock %}

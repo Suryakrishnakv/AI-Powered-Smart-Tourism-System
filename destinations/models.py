@@ -44,6 +44,8 @@ class StateOrUT(VerifiableDataModel):
     official_tourism_website = models.URLField(max_length=500, blank=True)
     tourism_helpline = models.CharField(max_length=120, blank=True)
     description = models.TextField(blank=True)
+    cover_image_url = models.URLField(max_length=500, blank=True)
+    is_active = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ['name']
@@ -68,14 +70,22 @@ class District(VerifiableDataModel):
     )
     name = models.CharField(max_length=100, verbose_name="District Name")
     slug = models.SlugField(max_length=120, unique=True)
-    headquarters = models.CharField(max_length=100, verbose_name="District Headquarters")
-    description = models.TextField(verbose_name="District Overview")
-    latitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="Center Latitude")
-    longitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="Center Longitude")
+    district_code = models.CharField(max_length=20, blank=True, verbose_name="Official District Code")
+    lgd_code = models.CharField(max_length=20, blank=True, verbose_name="LGD Code")
+    former_names = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Alternative or former official spellings for search matching",
+    )
+    headquarters = models.CharField(max_length=100, blank=True, verbose_name="District Headquarters")
+    description = models.TextField(blank=True, verbose_name="District Overview")
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name="Center Latitude")
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name="Center Longitude")
     cover_image = models.ImageField(upload_to='districts/', blank=True, null=True)
     cover_image_url = models.URLField(max_length=500, blank=True, help_text="Verified official or Commons image URL")
     official_dtpc_website = models.URLField(max_length=500, blank=True, verbose_name="Official DTPC / District Portal")
     dtpc_contact = models.CharField(max_length=200, blank=True, verbose_name="District Helpline / Contact")
+    is_active = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ['name']
@@ -103,6 +113,11 @@ class City(VerifiableDataModel):
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
     is_major_hub = models.BooleanField(default=True)
+    locality_type = models.CharField(
+        max_length=20,
+        choices=[('CITY', 'City'), ('TOWN', 'Town'), ('VILLAGE', 'Village')],
+        default='CITY',
+    )
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
@@ -117,6 +132,25 @@ class City(VerifiableDataModel):
 
     def __str__(self):
         return f'{self.name}, {self.state.code}'
+
+
+class TourismRegion(VerifiableDataModel):
+    """Sub-state or multi-district tourism circuit/zone (e.g. Munnar High Range, Malabar Coast, Golden Triangle)."""
+    state = models.ForeignKey(StateOrUT, on_delete=models.PROTECT, related_name='tourism_regions')
+    district = models.ForeignKey(District, on_delete=models.SET_NULL, null=True, blank=True, related_name='tourism_regions')
+    name = models.CharField(max_length=150)
+    slug = models.SlugField(max_length=160, unique=True)
+    description = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['state__name', 'name']
+        unique_together = ('state', 'name')
+        verbose_name = 'Tourism Region'
+        verbose_name_plural = 'Tourism Regions'
+
+    def __str__(self):
+        return f'{self.name} ({self.state.code})'
 
 
 class Category(models.Model):
@@ -148,6 +182,13 @@ class Destination(VerifiableDataModel):
     state = models.ForeignKey(StateOrUT, on_delete=models.PROTECT, null=True, blank=True, related_name='destinations')
     district = models.ForeignKey(District, on_delete=models.PROTECT, related_name='destinations', verbose_name="District")
     city = models.ForeignKey(City, on_delete=models.SET_NULL, null=True, blank=True, related_name='destinations')
+    tourism_region = models.ForeignKey(
+        TourismRegion,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='destinations',
+    )
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='destinations', verbose_name="Category")
     
     short_description = models.TextField(max_length=500, verbose_name="Brief Summary")
@@ -836,3 +877,24 @@ class CoordinateAuditLog(models.Model):
 
     def __str__(self):
         return f"{self.destination.name} ({self.old_latitude},{self.old_longitude} -> {self.new_latitude},{self.new_longitude})"
+
+
+class AttractionSite(VerifiableDataModel):
+    """Specific viewpoint, monument wing, temple shrine, or micro-site inside a Tourist Destination."""
+    destination = models.ForeignKey(Destination, on_delete=models.CASCADE, related_name='attraction_sites')
+    name = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=200, unique=True)
+    site_type = models.CharField(max_length=80, blank=True, help_text="e.g. Viewpoint, Museum Wing, Waterfall Pool, Heritage Gate")
+    description = models.TextField(blank=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['destination__name', 'name']
+        unique_together = ('destination', 'name')
+        verbose_name = 'Individual Attraction / Site'
+        verbose_name_plural = 'Individual Attractions & Sites'
+
+    def __str__(self):
+        return f'{self.name} ({self.destination.name})'

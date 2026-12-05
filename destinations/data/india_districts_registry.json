@@ -1,0 +1,6523 @@
+{
+  "source_name": "Local Government Directory (Ministry of Panchayati Raj, GoI) & Official State Gazette Cross-Check",
+  "source_url": "https://lgdirectory.gov.in/",
+  "verified_date": "2026-12-05",
+  "states": {
+    "AP": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Alluri Sitharama Raju",
+          "code": "AS",
+          "headquarters": "Paderu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Anakapalli",
+          "code": "AK",
+          "headquarters": "Anakapalli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ananthapuramu",
+          "code": "AN",
+          "headquarters": "Ananthapuramu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Annamayya",
+          "code": "AM",
+          "headquarters": "Madanapalle",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bapatla",
+          "code": "BP",
+          "headquarters": "Bapatla",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chittoor",
+          "code": "CH",
+          "headquarters": "Chittoor",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dr. B.R. Ambedkar Konaseema",
+          "code": "KN",
+          "headquarters": "Amalapuram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "East Godavari",
+          "code": "EG",
+          "headquarters": "Rajamahendravaram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Eluru",
+          "code": "EL",
+          "headquarters": "Eluru",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Guntur",
+          "code": "GU",
+          "headquarters": "Guntur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kakinada",
+          "code": "KK",
+          "headquarters": "Kakinada",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Krishna",
+          "code": "KR",
+          "headquarters": "Machilipatnam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kurnool",
+          "code": "KU",
+          "headquarters": "Kurnool",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nandyal",
+          "code": "NN",
+          "headquarters": "Nandyal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nellore",
+          "code": "NE",
+          "headquarters": "Nellore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "NTR",
+          "code": "NT",
+          "headquarters": "Vijayawada",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Palnadu",
+          "code": "PL",
+          "headquarters": "Narasaraopet",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Parvathipuram Manyam",
+          "code": "PM",
+          "headquarters": "Parvathipuram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Prakasam",
+          "code": "PR",
+          "headquarters": "Ongole",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Srikakulam",
+          "code": "SR",
+          "headquarters": "Srikakulam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sri Sathya Sai",
+          "code": "SS",
+          "headquarters": "Puttaparthi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tirupati",
+          "code": "TR",
+          "headquarters": "Tirupati",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Visakhapatnam",
+          "code": "VS",
+          "headquarters": "Visakhapatnam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Vizianagaram",
+          "code": "VZ",
+          "headquarters": "Vizianagaram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Godavari",
+          "code": "WG",
+          "headquarters": "Bhimavaram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "YSR Kadapa",
+          "code": "CU",
+          "headquarters": "Kadapa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Polavaram",
+          "code": "",
+          "headquarters": "Rampachodavaram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Markapuram",
+          "code": "",
+          "headquarters": "Markapuram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "AR": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Anjaw",
+          "code": "AJ",
+          "headquarters": "Hawai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Changlang",
+          "code": "CH",
+          "headquarters": "Changlang",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "East Kameng",
+          "code": "EK",
+          "headquarters": "Seppa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "East Siang",
+          "code": "ES",
+          "headquarters": "Pasighat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kamle",
+          "code": "",
+          "headquarters": "Raga",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kra Daadi",
+          "code": "",
+          "headquarters": "Palin",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kurung Kumey",
+          "code": "KK",
+          "headquarters": "Koloriang",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lepa Rada",
+          "code": "",
+          "headquarters": "Basar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lohit",
+          "code": "EL",
+          "headquarters": "Tezu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Longding",
+          "code": "LD",
+          "headquarters": "Longding",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lower Dibang Valley",
+          "code": "DV",
+          "headquarters": "Roing",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lower Siang",
+          "code": "",
+          "headquarters": "Likabali",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lower Subansiri",
+          "code": "LB",
+          "headquarters": "Ziro",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Namsai",
+          "code": "",
+          "headquarters": "Namsai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pakke-Kessang",
+          "code": "",
+          "headquarters": "Lemmi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Papum Pare",
+          "code": "PA",
+          "headquarters": "Yupia",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shi Yomi",
+          "code": "",
+          "headquarters": "Tato",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Siang",
+          "code": "",
+          "headquarters": "Boleng",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tawang",
+          "code": "TA",
+          "headquarters": "Tawang",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tirap",
+          "code": "TI",
+          "headquarters": "Khonsa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Upper Dibang Valley",
+          "code": "UD",
+          "headquarters": "Anini",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Upper Siang",
+          "code": "US",
+          "headquarters": "Yingkiong",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Upper Subansiri",
+          "code": "UB",
+          "headquarters": "Daporijo",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Kameng",
+          "code": "WK",
+          "headquarters": "Bomdila",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Siang",
+          "code": "WS",
+          "headquarters": "Aalo",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Keyi Panyor",
+          "code": "",
+          "headquarters": "Yachuli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bichom",
+          "code": "",
+          "headquarters": "Napangphung",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "AS": {
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Beauty_of_Kaziranga_National_Park.jpg/960px-Beauty_of_Kaziranga_National_Park.jpg",
+      "districts": [
+        {
+          "name": "Baksa",
+          "code": "BK",
+          "headquarters": "Mushalpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bajali",
+          "code": "BJ",
+          "headquarters": "Pathsala",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Barpeta",
+          "code": "BP",
+          "headquarters": "Barpeta",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Biswanath",
+          "code": "BN",
+          "headquarters": "Biswanath Chariali",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bongaigaon",
+          "code": "BO",
+          "headquarters": "Bongaigaon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Cachar",
+          "code": "CA",
+          "headquarters": "Silchar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Charaideo",
+          "code": "CD",
+          "headquarters": "Sonari",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chirang",
+          "code": "CH",
+          "headquarters": "Kajalgaon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Darrang",
+          "code": "DR",
+          "headquarters": "Mangaldoi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dhemaji",
+          "code": "DM",
+          "headquarters": "Dhemaji",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dhubri",
+          "code": "DU",
+          "headquarters": "Dhubri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dibrugarh",
+          "code": "DI",
+          "headquarters": "Dibrugarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dima Hasao",
+          "code": "NC",
+          "headquarters": "Haflong",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Goalpara",
+          "code": "GP",
+          "headquarters": "Goalpara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Golaghat",
+          "code": "GG",
+          "headquarters": "Golaghat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hailakandi",
+          "code": "HA",
+          "headquarters": "Hailakandi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hojai",
+          "code": "HJ",
+          "headquarters": "Sankardev Nagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jorhat",
+          "code": "JO",
+          "headquarters": "Jorhat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kamrup",
+          "code": "KU",
+          "headquarters": "Amingaon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kamrup Metropolitan",
+          "code": "KM",
+          "headquarters": "Guwahati",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Karbi Anglong",
+          "code": "KG",
+          "headquarters": "Diphu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Karimganj",
+          "code": "KR",
+          "headquarters": "Karimganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kokrajhar",
+          "code": "KJ",
+          "headquarters": "Kokrajhar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lakhimpur",
+          "code": "LA",
+          "headquarters": "North Lakhimpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Majuli",
+          "code": "MJ",
+          "headquarters": "Garamur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Morigaon",
+          "code": "MA",
+          "headquarters": "Marigaon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nagaon",
+          "code": "NN",
+          "headquarters": "Nagaon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nalbari",
+          "code": "NB",
+          "headquarters": "Nalbari",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sivasagar",
+          "code": "ST",
+          "headquarters": "Sibsagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sonitpur",
+          "code": "SO",
+          "headquarters": "Tezpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South Salmara-Mankachar",
+          "code": "SM",
+          "headquarters": "Hatsingimari",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tamulpur",
+          "code": "TP",
+          "headquarters": "Tamulpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tinsukia",
+          "code": "TI",
+          "headquarters": "Tinsukia",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Udalguri",
+          "code": "UD",
+          "headquarters": "Udalguri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Karbi Anglong",
+          "code": "WK",
+          "headquarters": "Hamren",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "BR": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Araria",
+          "code": "AR",
+          "headquarters": "Araria",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Arwal",
+          "code": "AW",
+          "headquarters": "Arwal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chhatrapati Sambhajinagar",
+          "code": "AU",
+          "headquarters": "Aurangabad",
+          "former_names": "Aurangabad",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Banka",
+          "code": "BA",
+          "headquarters": "Banka",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Begusarai",
+          "code": "BE",
+          "headquarters": "Begusarai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhagalpur",
+          "code": "BG",
+          "headquarters": "Bhagalpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhojpur",
+          "code": "BJ",
+          "headquarters": "Arrah",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Buxar",
+          "code": "BU",
+          "headquarters": "Buxar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Darbhanga",
+          "code": "DA",
+          "headquarters": "Darbhanga",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "East Champaran",
+          "code": "EC",
+          "headquarters": "Motihari",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gaya",
+          "code": "GA",
+          "headquarters": "Gaya",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gopalganj",
+          "code": "GO",
+          "headquarters": "Gopalganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jamui",
+          "code": "JA",
+          "headquarters": "Jamui",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jehanabad",
+          "code": "JE",
+          "headquarters": "Jehanabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kaimur",
+          "code": "KM",
+          "headquarters": "Bhabua",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Katihar",
+          "code": "KT",
+          "headquarters": "Katihar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khagaria",
+          "code": "KH",
+          "headquarters": "Khagaria",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kishanganj",
+          "code": "KI",
+          "headquarters": "Kishanganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lakhisarai",
+          "code": "LA",
+          "headquarters": "Lakhisarai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Madhepura",
+          "code": "MP",
+          "headquarters": "Madhepura",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Madhubani",
+          "code": "MB",
+          "headquarters": "Madhubani",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Munger",
+          "code": "MG",
+          "headquarters": "Munger",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Muzaffarpur",
+          "code": "MZ",
+          "headquarters": "Muzaffarpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nalanda",
+          "code": "NL",
+          "headquarters": "Bihar Sharif",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nawada",
+          "code": "NW",
+          "headquarters": "Nawada",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Patna",
+          "code": "PA",
+          "headquarters": "Patna",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Purnia",
+          "code": "PU",
+          "headquarters": "Purnia",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rohtas",
+          "code": "RO",
+          "headquarters": "Sasaram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Saharsa",
+          "code": "SH",
+          "headquarters": "Saharsa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Samastipur",
+          "code": "SM",
+          "headquarters": "Samastipur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Saran",
+          "code": "SR",
+          "headquarters": "Chhapra",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sheikhpura",
+          "code": "SP",
+          "headquarters": "Sheikhpura",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sheohar",
+          "code": "SO",
+          "headquarters": "Sheohar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sitamarhi",
+          "code": "ST",
+          "headquarters": "Sitamarhi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Siwan",
+          "code": "SW",
+          "headquarters": "Siwan",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Supaul",
+          "code": "SU",
+          "headquarters": "Supaul",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Vaishali",
+          "code": "VA",
+          "headquarters": "Hajipur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Champaran",
+          "code": "WC",
+          "headquarters": "Bettiah",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "CG": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Balod",
+          "code": "",
+          "headquarters": "Balod",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Baloda Bazar",
+          "code": "",
+          "headquarters": "Baloda Bazar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Balrampur-Ramanujganj",
+          "code": "",
+          "headquarters": "Balrampur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bastar",
+          "code": "BA",
+          "headquarters": "Jagdalpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bemetara",
+          "code": "",
+          "headquarters": "Bemetara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bijapur",
+          "code": "BJ",
+          "headquarters": "Bijapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bilaspur",
+          "code": "BI",
+          "headquarters": "Bilaspur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dantewada",
+          "code": "DA",
+          "headquarters": "Dantewada",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dhamtari",
+          "code": "DH",
+          "headquarters": "Dhamtari",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Durg",
+          "code": "DU",
+          "headquarters": "Durg",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gariaband",
+          "code": "",
+          "headquarters": "Gariaband",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gaurela-Pendra-Marwahi",
+          "code": "",
+          "headquarters": "Gaurela",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Janjgir-Champa",
+          "code": "JC",
+          "headquarters": "Janjgir",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jashpur",
+          "code": "JA",
+          "headquarters": "Jashpur Nagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kabirdham",
+          "code": "KW",
+          "headquarters": "Kawardha",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kanker",
+          "code": "KK",
+          "headquarters": "Kanker",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khairagarh-Chhuikhadan-Gandai",
+          "code": "",
+          "headquarters": "Khairagarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kondagaon",
+          "code": "",
+          "headquarters": "Kondagaon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Korba",
+          "code": "KB",
+          "headquarters": "Korba",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Korea",
+          "code": "KJ",
+          "headquarters": "Baikunthpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mahasamund",
+          "code": "MA",
+          "headquarters": "Mahasamund",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Manendragarh-Chirmiri-Bharatpur",
+          "code": "MG",
+          "headquarters": "Manendragarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mohla-Manpur-Ambagarh Chowki",
+          "code": "MM",
+          "headquarters": "Mohla",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mungeli",
+          "code": "",
+          "headquarters": "Mungeli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Narayanpur",
+          "code": "NR",
+          "headquarters": "Narayanpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Raigarh",
+          "code": "RG",
+          "headquarters": "Raigarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Raipur",
+          "code": "RP",
+          "headquarters": "Raipur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rajnandgaon",
+          "code": "RN",
+          "headquarters": "Rajnandgaon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sarangarh-Bilaigarh",
+          "code": "SB",
+          "headquarters": "Sarangarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sakti",
+          "code": "ST",
+          "headquarters": "Sakti",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sukma",
+          "code": "SK",
+          "headquarters": "Sukma",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Surajpur",
+          "code": "",
+          "headquarters": "Surajpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Surguja",
+          "code": "SJ",
+          "headquarters": "Ambikapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "GA": {
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Palolem_Beach%2C_South_Goa.jpg/1280px-Palolem_Beach%2C_South_Goa.jpg",
+      "districts": [
+        {
+          "name": "North Goa",
+          "code": "NG",
+          "headquarters": "Panaji",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South Goa",
+          "code": "SG",
+          "headquarters": "Margao",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kushavati",
+          "code": "",
+          "headquarters": "Quepem",
+          "former_names": "Quepem, South Goa bifurcation",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "GJ": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Ahmedabad",
+          "code": "AH",
+          "headquarters": "Ahmedabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Amreli",
+          "code": "AM",
+          "headquarters": "Amreli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Anand",
+          "code": "AN",
+          "headquarters": "Anand",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Aravalli",
+          "code": "AR",
+          "headquarters": "Modasa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Banaskantha",
+          "code": "BK",
+          "headquarters": "Palanpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bharuch",
+          "code": "BR",
+          "headquarters": "Bharuch",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhavnagar",
+          "code": "BV",
+          "headquarters": "Bhavnagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Botad",
+          "code": "BT",
+          "headquarters": "Botad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chhota Udaipur",
+          "code": "CU",
+          "headquarters": "Chhota Udaipur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dahod",
+          "code": "DA",
+          "headquarters": "Dahod",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dang",
+          "code": "DG",
+          "headquarters": "Ahwa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Devbhumi Dwarka",
+          "code": "DD",
+          "headquarters": "Khambhalia",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gandhinagar",
+          "code": "GA",
+          "headquarters": "Gandhinagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gir Somnath",
+          "code": "GS",
+          "headquarters": "Veraval",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jamnagar",
+          "code": "JA",
+          "headquarters": "Jamnagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Junagadh",
+          "code": "JU",
+          "headquarters": "Junagadh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kheda",
+          "code": "KH",
+          "headquarters": "Nadiad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kutch",
+          "code": "KA",
+          "headquarters": "Bhuj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mahisagar",
+          "code": "MH",
+          "headquarters": "Lunavada",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mehsana",
+          "code": "MA",
+          "headquarters": "Mehsana",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Morbi",
+          "code": "MB",
+          "headquarters": "Morbi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Narmada",
+          "code": "NR",
+          "headquarters": "Rajpipla",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Navsari",
+          "code": "NV",
+          "headquarters": "Navsari",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Panchmahal",
+          "code": "PM",
+          "headquarters": "Godhra",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Patan",
+          "code": "PA",
+          "headquarters": "Patan",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Porbandar",
+          "code": "PO",
+          "headquarters": "Porbandar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rajkot",
+          "code": "RA",
+          "headquarters": "Rajkot",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sabarkantha",
+          "code": "SK",
+          "headquarters": "Himatnagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Surat",
+          "code": "ST",
+          "headquarters": "Surat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Surendranagar",
+          "code": "SN",
+          "headquarters": "Surendranagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tapi",
+          "code": "TA",
+          "headquarters": "Vyara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Vadodara",
+          "code": "VD",
+          "headquarters": "Vadodara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Valsad",
+          "code": "VL",
+          "headquarters": "Valsad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Vav-Tharad",
+          "code": "",
+          "headquarters": "Tharad",
+          "former_names": "Banaskantha bifurcation",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "HR": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Ambala",
+          "code": "AM",
+          "headquarters": "Ambala",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhiwani",
+          "code": "BH",
+          "headquarters": "Bhiwani",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Charkhi Dadri",
+          "code": "CD",
+          "headquarters": "Charkhi Dadri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Faridabad",
+          "code": "HR",
+          "headquarters": "Faridabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Fatehabad",
+          "code": "FT",
+          "headquarters": "Fatehabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gurugram",
+          "code": "GU",
+          "headquarters": "Gurugram",
+          "former_names": "Gurgaon",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hisar",
+          "code": "HI",
+          "headquarters": "Hisar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jhajjar",
+          "code": "JH",
+          "headquarters": "Jhajjar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jind",
+          "code": "JI",
+          "headquarters": "Jind",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kaithal",
+          "code": "KT",
+          "headquarters": "Kaithal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Karnal",
+          "code": "KR",
+          "headquarters": "Karnal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kurukshetra",
+          "code": "KU",
+          "headquarters": "Kurukshetra",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mahendragarh",
+          "code": "MA",
+          "headquarters": "Narnaul",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nuh",
+          "code": "MW",
+          "headquarters": "Nuh",
+          "former_names": "Mewat",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Palwal",
+          "code": "PW",
+          "headquarters": "Palwal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Panchkula",
+          "code": "PK",
+          "headquarters": "Panchkula",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Panipat",
+          "code": "PP",
+          "headquarters": "Panipat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rewari",
+          "code": "RE",
+          "headquarters": "Rewari",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rohtak",
+          "code": "RO",
+          "headquarters": "Rohtak",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sirsa",
+          "code": "SI",
+          "headquarters": "Sirsa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sonipat",
+          "code": "SNP",
+          "headquarters": "Sonipat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Yamunanagar",
+          "code": "YN",
+          "headquarters": "Yamunanagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hansi",
+          "code": "",
+          "headquarters": "Hansi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "HP": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Bilaspur",
+          "code": "BI",
+          "headquarters": "Bilaspur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chamba",
+          "code": "CH",
+          "headquarters": "Chamba",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hamirpur",
+          "code": "HA",
+          "headquarters": "Hamirpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kangra",
+          "code": "KA",
+          "headquarters": "Dharamshala",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kinnaur",
+          "code": "KI",
+          "headquarters": "Reckong Peo",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kullu",
+          "code": "KU",
+          "headquarters": "Kullu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lahaul and Spiti",
+          "code": "LH",
+          "headquarters": "Keylong",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mandi",
+          "code": "MA",
+          "headquarters": "Mandi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shimla",
+          "code": "SH",
+          "headquarters": "Shimla",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sirmaur",
+          "code": "SI",
+          "headquarters": "Nahan",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Solan",
+          "code": "SO",
+          "headquarters": "Solan",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Una",
+          "code": "UN",
+          "headquarters": "Una",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "JH": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Bokaro",
+          "code": "BO",
+          "headquarters": "Bokaro",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chatra",
+          "code": "CH",
+          "headquarters": "Chatra",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Deoghar",
+          "code": "DE",
+          "headquarters": "Deoghar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dhanbad",
+          "code": "DH",
+          "headquarters": "Dhanbad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dumka",
+          "code": "DU",
+          "headquarters": "Dumka",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "East Singhbhum",
+          "code": "ES",
+          "headquarters": "Jamshedpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Garhwa",
+          "code": "GA",
+          "headquarters": "Garhwa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Giridih",
+          "code": "GI",
+          "headquarters": "Giridih",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Godda",
+          "code": "GO",
+          "headquarters": "Godda",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gumla",
+          "code": "GU",
+          "headquarters": "Gumla",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hazaribag",
+          "code": "HA",
+          "headquarters": "Hazaribag",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jamtara",
+          "code": "JA",
+          "headquarters": "Jamtara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khunti",
+          "code": "KH",
+          "headquarters": "Khunti",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Koderma",
+          "code": "KO",
+          "headquarters": "Koderma",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Latehar",
+          "code": "LA",
+          "headquarters": "Latehar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lohardaga",
+          "code": "LO",
+          "headquarters": "Lohardaga",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pakur",
+          "code": "PK",
+          "headquarters": "Pakur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Palamu",
+          "code": "PL",
+          "headquarters": "Daltonganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ramgarh",
+          "code": "RM",
+          "headquarters": "Ramgarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ranchi",
+          "code": "RA",
+          "headquarters": "Ranchi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sahibganj",
+          "code": "SA",
+          "headquarters": "Sahebganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Seraikela-Kharsawan",
+          "code": "SK",
+          "headquarters": "Seraikela",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Simdega",
+          "code": "SI",
+          "headquarters": "Simdega",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Singhbhum",
+          "code": "WS",
+          "headquarters": "Chaibasa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "KA": {
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Virupaksha_Temple_in_Hampi.jpg?width=960",
+      "districts": [
+        {
+          "name": "Bagalkot",
+          "code": "BK",
+          "headquarters": "Bagalkote",
+          "former_names": "Bagalkote",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ballari",
+          "code": "BL",
+          "headquarters": "Ballari",
+          "former_names": "Bellary",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Belagavi",
+          "code": "BG",
+          "headquarters": "Belgaum",
+          "former_names": "Belgaum",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bengaluru Rural",
+          "code": "BR",
+          "headquarters": "Bangalore",
+          "former_names": "Bangalore Rural",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bengaluru Urban",
+          "code": "BN",
+          "headquarters": "Bangalore",
+          "former_names": "Bangalore Urban, Bangalore",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bidar",
+          "code": "BD",
+          "headquarters": "Bidar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chamarajanagar",
+          "code": "CJ",
+          "headquarters": "Chamarajanagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chikkaballapur",
+          "code": "CK",
+          "headquarters": "Chikkaballapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chikkamagaluru",
+          "code": "CK",
+          "headquarters": "Chikmagalur",
+          "former_names": "Chikmagalur",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chitradurga",
+          "code": "CT",
+          "headquarters": "Chitradurga",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dakshina Kannada",
+          "code": "DK",
+          "headquarters": "Mangalore",
+          "former_names": "Mangaluru, Mangalore",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Davanagere",
+          "code": "DA",
+          "headquarters": "Davangere",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dharwad",
+          "code": "DH",
+          "headquarters": "Dharwad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gadag",
+          "code": "GA",
+          "headquarters": "Gadag-Betageri",
+          "former_names": "Gadaga",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kalaburagi",
+          "code": "GU",
+          "headquarters": "Kalaburagi",
+          "former_names": "Gulbarga",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hassan",
+          "code": "HS",
+          "headquarters": "Hassan",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Haveri",
+          "code": "HV",
+          "headquarters": "Haveri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kodagu",
+          "code": "KD",
+          "headquarters": "Madikeri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kolar",
+          "code": "KL",
+          "headquarters": "Kolar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Koppal",
+          "code": "KP",
+          "headquarters": "Koppal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mandya",
+          "code": "MA",
+          "headquarters": "Mandya",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mysuru",
+          "code": "MY",
+          "headquarters": "Mysore",
+          "former_names": "Mysore",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Raichur",
+          "code": "RA",
+          "headquarters": "Raichur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bengaluru South",
+          "code": "BS",
+          "headquarters": "Bengaluru South",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shivamogga",
+          "code": "SH",
+          "headquarters": "Shimoga",
+          "former_names": "Shimoga",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tumakuru",
+          "code": "TU",
+          "headquarters": "Tumakuru",
+          "former_names": "Tumkur",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Udupi",
+          "code": "UD",
+          "headquarters": "Udupi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Uttara Kannada",
+          "code": "UK",
+          "headquarters": "Karwar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Vijayanagara",
+          "code": "",
+          "headquarters": "Hospete",
+          "former_names": "Hospet, Bellary",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Vijayapura",
+          "code": "BJ",
+          "headquarters": "Bijapur",
+          "former_names": "Bijapur",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Yadgir",
+          "code": "YG",
+          "headquarters": "Yadgir",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "KL": {
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/88/House_Boat_in_morning%2C_Alappuzha%2C_Kerala.jpg",
+      "districts": [
+        {
+          "name": "Alappuzha",
+          "code": "AL",
+          "headquarters": "Alappuzha",
+          "former_names": "Alleppey",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ernakulam",
+          "code": "ER",
+          "headquarters": "Kakkanad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Idukki",
+          "code": "ID",
+          "headquarters": "Painavu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kannur",
+          "code": "KN",
+          "headquarters": "Kannur",
+          "former_names": "Cannanore",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kasaragod",
+          "code": "KS",
+          "headquarters": "Kasaragod",
+          "former_names": "Kasargod",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kollam",
+          "code": "KL",
+          "headquarters": "Kollam",
+          "former_names": "Quilon",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kottayam",
+          "code": "KT",
+          "headquarters": "Kottayam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kozhikode",
+          "code": "KZ",
+          "headquarters": "Kozhikode",
+          "former_names": "Calicut",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Malappuram",
+          "code": "MA",
+          "headquarters": "Malappuram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Palakkad",
+          "code": "PL",
+          "headquarters": "Palakkad",
+          "former_names": "Palghat",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pathanamthitta",
+          "code": "PT",
+          "headquarters": "Pathanamthitta",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Thiruvananthapuram",
+          "code": "TV",
+          "headquarters": "Thiruvananthapuram",
+          "former_names": "Trivandrum",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Thrissur",
+          "code": "TS",
+          "headquarters": "Thrissur",
+          "former_names": "Trichur",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Wayanad",
+          "code": "WA",
+          "headquarters": "Kalpetta",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "MP": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Agar Malwa",
+          "code": "AG",
+          "headquarters": "Agar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Alirajpur",
+          "code": "AL",
+          "headquarters": "Alirajpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Anuppur",
+          "code": "AP",
+          "headquarters": "Anuppur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ashoknagar",
+          "code": "AS",
+          "headquarters": "Ashoknagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Balaghat",
+          "code": "BL",
+          "headquarters": "Balaghat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Barwani",
+          "code": "BR",
+          "headquarters": "Barwani",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Betul",
+          "code": "BE",
+          "headquarters": "Betul",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhind",
+          "code": "BD",
+          "headquarters": "Bhind",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhopal",
+          "code": "BP",
+          "headquarters": "Bhopal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Burhanpur",
+          "code": "BU",
+          "headquarters": "Burhanpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chhatarpur",
+          "code": "CT",
+          "headquarters": "Chhatarpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chhindwara",
+          "code": "CN",
+          "headquarters": "Chhindwara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Damoh",
+          "code": "DM",
+          "headquarters": "Damoh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Datia",
+          "code": "DT",
+          "headquarters": "Datia",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dewas",
+          "code": "DE",
+          "headquarters": "Dewas",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dhar",
+          "code": "DH",
+          "headquarters": "Dhar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dindori",
+          "code": "DI",
+          "headquarters": "Dindori",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Guna",
+          "code": "GU",
+          "headquarters": "Guna",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gwalior",
+          "code": "GW",
+          "headquarters": "Gwalior",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Harda",
+          "code": "HA",
+          "headquarters": "Harda",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hoshangabad",
+          "code": "NA",
+          "headquarters": "Hoshangabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Indore",
+          "code": "IN",
+          "headquarters": "Indore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jabalpur",
+          "code": "JA",
+          "headquarters": "Jabalpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jhabua",
+          "code": "JH",
+          "headquarters": "Jhabua",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Katni",
+          "code": "KA",
+          "headquarters": "Katni",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khandwa",
+          "code": "EN",
+          "headquarters": "Khandwa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khargone",
+          "code": "WN",
+          "headquarters": "Khargone",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Maihar",
+          "code": "MH",
+          "headquarters": "Maihar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mandla",
+          "code": "ML",
+          "headquarters": "Mandla",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mandsaur",
+          "code": "MS",
+          "headquarters": "Mandsaur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mauganj",
+          "code": "MG",
+          "headquarters": "Mauganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Morena",
+          "code": "MO",
+          "headquarters": "Morena",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Narsinghpur",
+          "code": "NA",
+          "headquarters": "Narsinghpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Neemuch",
+          "code": "NE",
+          "headquarters": "Neemuch",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Niwari",
+          "code": "",
+          "headquarters": "Niwari",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Panna",
+          "code": "PA",
+          "headquarters": "Panna",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pandhurna",
+          "code": "PD",
+          "headquarters": "Pandhurna",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Raisen",
+          "code": "RS",
+          "headquarters": "Raisen",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rajgarh",
+          "code": "RG",
+          "headquarters": "Rajgarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ratlam",
+          "code": "RL",
+          "headquarters": "Ratlam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rewa",
+          "code": "RE",
+          "headquarters": "Rewa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sagar",
+          "code": "SG",
+          "headquarters": "Sagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Satna",
+          "code": "ST",
+          "headquarters": "Satna",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sehore",
+          "code": "SR",
+          "headquarters": "Sehore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Seoni",
+          "code": "SO",
+          "headquarters": "Seoni",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shahdol",
+          "code": "SH",
+          "headquarters": "Shahdol",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shajapur",
+          "code": "SJ",
+          "headquarters": "Shajapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sheopur",
+          "code": "SP",
+          "headquarters": "Sheopur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shivpuri",
+          "code": "SV",
+          "headquarters": "Shivpuri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sidhi",
+          "code": "SI",
+          "headquarters": "Sidhi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Singrauli",
+          "code": "SN",
+          "headquarters": "Waidhan",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tikamgarh",
+          "code": "TI",
+          "headquarters": "Tikamgarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ujjain",
+          "code": "UJ",
+          "headquarters": "Ujjain",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Umaria",
+          "code": "UM",
+          "headquarters": "Umaria",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Vidisha",
+          "code": "VI",
+          "headquarters": "Vidisha",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "MH": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Ahilyanagar",
+          "code": "AH",
+          "headquarters": "Ahmednagar",
+          "former_names": "Ahmednagar, Ahmadnagar",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Akola",
+          "code": "AK",
+          "headquarters": "Akola",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Amravati",
+          "code": "AM",
+          "headquarters": "Amravati",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chhatrapati Sambhajinagar",
+          "code": "AU",
+          "headquarters": "Aurangabad",
+          "former_names": "Aurangabad",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Beed",
+          "code": "BI",
+          "headquarters": "Beed",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhandara",
+          "code": "BH",
+          "headquarters": "Bhandara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Buldhana",
+          "code": "BU",
+          "headquarters": "Buldhana",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chandrapur",
+          "code": "CH",
+          "headquarters": "Chandrapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dharashiv",
+          "code": "OS",
+          "headquarters": "Osmanabad",
+          "former_names": "Osmanabad",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dhule",
+          "code": "DH",
+          "headquarters": "Dhule",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gadchiroli",
+          "code": "GA",
+          "headquarters": "Gadchiroli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gondia",
+          "code": "GO",
+          "headquarters": "Gondia",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hingoli",
+          "code": "HI",
+          "headquarters": "Hingoli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jalgaon",
+          "code": "JG",
+          "headquarters": "Jalgaon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jalna",
+          "code": "JN",
+          "headquarters": "Jalna",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kolhapur",
+          "code": "KO",
+          "headquarters": "Kolhapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Latur",
+          "code": "LA",
+          "headquarters": "Latur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mumbai City",
+          "code": "MC",
+          "headquarters": "Mumbai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mumbai Suburban",
+          "code": "MU",
+          "headquarters": "Bandra (East)",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nanded",
+          "code": "ND",
+          "headquarters": "Nanded",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nandurbar",
+          "code": "NB",
+          "headquarters": "Nandurbar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nagpur",
+          "code": "NG",
+          "headquarters": "Nagpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nashik",
+          "code": "NS",
+          "headquarters": "Nashik",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Palghar",
+          "code": "PL",
+          "headquarters": "Palghar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Parbhani",
+          "code": "PA",
+          "headquarters": "Parbhani",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pune",
+          "code": "PU",
+          "headquarters": "Pune",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Raigad",
+          "code": "RG",
+          "headquarters": "Alibag",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ratnagiri",
+          "code": "RT",
+          "headquarters": "Ratnagiri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sangli",
+          "code": "SN",
+          "headquarters": "Sangli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Satara",
+          "code": "ST",
+          "headquarters": "Satara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sindhudurg",
+          "code": "SI",
+          "headquarters": "Oros",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Solapur",
+          "code": "SO",
+          "headquarters": "Solapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Thane",
+          "code": "TH",
+          "headquarters": "Thane",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Wardha",
+          "code": "WR",
+          "headquarters": "Wardha",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Washim",
+          "code": "WS",
+          "headquarters": "Washim",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Yavatmal",
+          "code": "YA",
+          "headquarters": "Yavatmal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "MN": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Bishnupur",
+          "code": "BPR",
+          "headquarters": "Bishnupur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chandel",
+          "code": "CDL",
+          "headquarters": "Chandel",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Churachandpur",
+          "code": "CCpr",
+          "headquarters": "Churachandpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Imphal East",
+          "code": "IE",
+          "headquarters": "Porompat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Imphal West",
+          "code": "IW",
+          "headquarters": "Lamphelpat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jiribam",
+          "code": "JBM",
+          "headquarters": "Jiribam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kakching",
+          "code": "KAK",
+          "headquarters": "Kakching",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kamjong",
+          "code": "KJ",
+          "headquarters": "Kamjong",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kangpokpi",
+          "code": "KPI",
+          "headquarters": "Kangpokpi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Noney",
+          "code": "NL",
+          "headquarters": "Noney (Longmai)",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pherzawl",
+          "code": "PZ",
+          "headquarters": "Pherzawl",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Senapati",
+          "code": "SE",
+          "headquarters": "Senapati",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tamenglong",
+          "code": "TML",
+          "headquarters": "Tamenglong",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tengnoupal",
+          "code": "TNL",
+          "headquarters": "Tengnoupal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Thoubal",
+          "code": "TBL",
+          "headquarters": "Thoubal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ukhrul",
+          "code": "UKR",
+          "headquarters": "Ukhrul",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "ML": {
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/NohKaLikai_Falls_V2_Wiki.jpg/960px-NohKaLikai_Falls_V2_Wiki.jpg",
+      "districts": [
+        {
+          "name": "East Garo Hills",
+          "code": "EG",
+          "headquarters": "Williamnagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "East Jaintia Hills",
+          "code": "",
+          "headquarters": "Khliehriat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "East Khasi Hills",
+          "code": "EK",
+          "headquarters": "Shillong",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Eastern West Khasi Hills",
+          "code": "",
+          "headquarters": "Mairang",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "North Garo Hills",
+          "code": "",
+          "headquarters": "Resubelpara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ri Bhoi",
+          "code": "RB",
+          "headquarters": "Nongpoh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South Garo Hills",
+          "code": "SG",
+          "headquarters": "Baghmara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South West Garo Hills",
+          "code": "",
+          "headquarters": "Ampati",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South West Khasi Hills",
+          "code": "",
+          "headquarters": "Mawkyrwat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Garo Hills",
+          "code": "WG",
+          "headquarters": "Tura",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Jaintia Hills",
+          "code": "WJ",
+          "headquarters": "Jowai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Khasi Hills",
+          "code": "WK",
+          "headquarters": "Nongstoin",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "MZ": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Aizawl",
+          "code": "AI",
+          "headquarters": "Aizawl",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Champhai",
+          "code": "CH",
+          "headquarters": "Champhai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hnahthial",
+          "code": "",
+          "headquarters": "Hnahthial",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khawzawl",
+          "code": "",
+          "headquarters": "Khawzawl",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kolasib",
+          "code": "KO",
+          "headquarters": "Kolasib",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lawngtlai",
+          "code": "LA",
+          "headquarters": "Lawngtlai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lunglei",
+          "code": "LU",
+          "headquarters": "Lunglei",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mamit",
+          "code": "MA",
+          "headquarters": "Mamit",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Saiha",
+          "code": "SA",
+          "headquarters": "Saiha",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Saitual",
+          "code": "",
+          "headquarters": "Saitual",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Serchhip",
+          "code": "SE",
+          "headquarters": "Serchhip",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "NL": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Chümoukedima",
+          "code": "",
+          "headquarters": "Chümoukedima",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dimapur",
+          "code": "DI",
+          "headquarters": "Dimapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kiphire",
+          "code": "KI",
+          "headquarters": "Kiphire",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kohima",
+          "code": "KO",
+          "headquarters": "Kohima",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Longleng",
+          "code": "LO",
+          "headquarters": "Longleng",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Meluri",
+          "code": "MLR",
+          "headquarters": "Meluri",
+          "former_names": "Phek bifurcation (17th district, Nov 2024)",
+          "status": "VERIFIED",
+          "source_url": "https://nagaland.gov.in/"
+        },
+        {
+          "name": "Mokokchung",
+          "code": "MK",
+          "headquarters": "Mokokchung",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mon",
+          "code": "MN",
+          "headquarters": "Mon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Niuland",
+          "code": "",
+          "headquarters": "Niuland",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Noklak",
+          "code": "",
+          "headquarters": "Noklak",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Peren",
+          "code": "PE",
+          "headquarters": "Peren",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Phek",
+          "code": "PH",
+          "headquarters": "Phek",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shamator",
+          "code": "",
+          "headquarters": "Shamator",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tseminyü",
+          "code": "",
+          "headquarters": "Tseminyü",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tuensang",
+          "code": "TU",
+          "headquarters": "Tuensang",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Wokha",
+          "code": "WO",
+          "headquarters": "Wokha",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Zunheboto",
+          "code": "ZU",
+          "headquarters": "Zunheboto",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "OD": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Angul",
+          "code": "AN",
+          "headquarters": "Angul",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Boudh",
+          "code": "BD",
+          "headquarters": "Boudh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhadrak",
+          "code": "BH",
+          "headquarters": "Bhadrak",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Balangir",
+          "code": "BL",
+          "headquarters": "Balangir",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bargarh",
+          "code": "BR",
+          "headquarters": "Bargarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Balasore",
+          "code": "BW",
+          "headquarters": "Balasore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Cuttack",
+          "code": "CU",
+          "headquarters": "Cuttack",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Debagarh",
+          "code": "DE",
+          "headquarters": "Debagarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dhenkanal",
+          "code": "DH",
+          "headquarters": "Dhenkanal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ganjam",
+          "code": "GN",
+          "headquarters": "Chhatrapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gajapati",
+          "code": "GP",
+          "headquarters": "Paralakhemundi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jharsuguda",
+          "code": "JH",
+          "headquarters": "Jharsuguda",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jajpur",
+          "code": "JP",
+          "headquarters": "Jajpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jagatsinghpur",
+          "code": "JS",
+          "headquarters": "Jagatsinghpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khordha",
+          "code": "KH",
+          "headquarters": "Khordha",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kendujhar",
+          "code": "KJ",
+          "headquarters": "Kendujhar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kalahandi",
+          "code": "KL",
+          "headquarters": "Bhawanipatna",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kandhamal",
+          "code": "KN",
+          "headquarters": "Phulbani",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Koraput",
+          "code": "KO",
+          "headquarters": "Koraput",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kendrapara",
+          "code": "KP",
+          "headquarters": "Kendrapara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Malkangiri",
+          "code": "ML",
+          "headquarters": "Malkangiri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mayurbhanj",
+          "code": "MY",
+          "headquarters": "Baripada",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nabarangpur",
+          "code": "NB",
+          "headquarters": "Nabarangpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nuapada",
+          "code": "NU",
+          "headquarters": "Nuapada",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nayagarh",
+          "code": "NY",
+          "headquarters": "Nayagarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Puri",
+          "code": "PU",
+          "headquarters": "Puri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rayagada",
+          "code": "RA",
+          "headquarters": "Rayagada",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sambalpur",
+          "code": "SA",
+          "headquarters": "Sambalpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Subarnapur",
+          "code": "SO",
+          "headquarters": "Subarnapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sundargarh",
+          "code": "SU",
+          "headquarters": "Sundergarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "PB": {
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/The_Golden_Temple_of_Amrithsar_7.jpg/960px-The_Golden_Temple_of_Amrithsar_7.jpg",
+      "districts": [
+        {
+          "name": "Amritsar",
+          "code": "AM",
+          "headquarters": "Amritsar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Barnala",
+          "code": "BNL",
+          "headquarters": "Barnala",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bathinda",
+          "code": "BA",
+          "headquarters": "Bathinda",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Faridkot",
+          "code": "FR",
+          "headquarters": "Faridkot",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Fatehgarh Sahib",
+          "code": "FT",
+          "headquarters": "Fatehgarh Sahib",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Fazilka",
+          "code": "FA",
+          "headquarters": "Fazilka",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Firozpur",
+          "code": "FI",
+          "headquarters": "Firozpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gurdaspur",
+          "code": "GU",
+          "headquarters": "Gurdaspur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hoshiarpur",
+          "code": "HO",
+          "headquarters": "Hoshiarpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jalandhar",
+          "code": "JA",
+          "headquarters": "Jalandhar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kapurthala",
+          "code": "KA",
+          "headquarters": "Kapurthala",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ludhiana",
+          "code": "LU",
+          "headquarters": "Ludhiana",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Malerkotla",
+          "code": "ML",
+          "headquarters": "Malerkotla",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mansa",
+          "code": "MA",
+          "headquarters": "Mansa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Moga",
+          "code": "MO",
+          "headquarters": "Moga",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pathankot",
+          "code": "PA",
+          "headquarters": "Pathankot",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Patiala",
+          "code": "PA",
+          "headquarters": "Patiala",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rupnagar",
+          "code": "RU",
+          "headquarters": "Rupnagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sahibzada Ajit Singh Nagar",
+          "code": "SAS",
+          "headquarters": "Sahibzada Ajit Singh Nagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sangrur",
+          "code": "SA",
+          "headquarters": "Sangrur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shahid Bhagat Singh Nagar",
+          "code": "PB",
+          "headquarters": "Nawanshahr",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sri Muktsar Sahib",
+          "code": "MU",
+          "headquarters": "Sri Muktsar Sahib",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tarn Taran",
+          "code": "TT",
+          "headquarters": "Tarn Taran Sahib",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "RJ": {
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/20191219_Fort_Amber%2C_Amer%2C_Jaipur_0955_9481.jpg/960px-20191219_Fort_Amber%2C_Amer%2C_Jaipur_0955_9481.jpg",
+      "districts": [
+        {
+          "name": "Ajmer",
+          "code": "AJ",
+          "headquarters": "Ajmer",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Alwar",
+          "code": "AL",
+          "headquarters": "Alwar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Balotra",
+          "code": "BA",
+          "headquarters": "Balotra",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Banswara",
+          "code": "BN",
+          "headquarters": "Banswara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Baran",
+          "code": "BR",
+          "headquarters": "Baran",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Barmer",
+          "code": "BM",
+          "headquarters": "Barmer",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Beawar",
+          "code": "BE",
+          "headquarters": "Beawar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bharatpur",
+          "code": "BP",
+          "headquarters": "Bharatpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhilwara",
+          "code": "BW",
+          "headquarters": "Bhilwara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bikaner",
+          "code": "BI",
+          "headquarters": "Bikaner",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bundi",
+          "code": "BU",
+          "headquarters": "Bundi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chittorgarh",
+          "code": "CT",
+          "headquarters": "Chittorgarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Churu",
+          "code": "CR",
+          "headquarters": "Churu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dausa",
+          "code": "DA",
+          "headquarters": "Dausa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Deeg",
+          "code": "",
+          "headquarters": "Deeg",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dholpur",
+          "code": "DH",
+          "headquarters": "Dholpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Didwana Kuchaman",
+          "code": "DK",
+          "headquarters": "Didwana",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dungarpur",
+          "code": "DU",
+          "headquarters": "Dungarpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hanumangarh",
+          "code": "HA",
+          "headquarters": "Hanumangarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jaipur",
+          "code": "JP",
+          "headquarters": "Jaipur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jaisalmer",
+          "code": "JS",
+          "headquarters": "Jaisalmer",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jalore",
+          "code": "JL",
+          "headquarters": "Jalore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jhalawar",
+          "code": "JW",
+          "headquarters": "Jhalawar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jhunjhunu",
+          "code": "JJ",
+          "headquarters": "Jhunjhunu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jodhpur",
+          "code": "JO",
+          "headquarters": "Jodhpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Karauli",
+          "code": "KA",
+          "headquarters": "Karauli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khairthal-Tijara",
+          "code": "KT",
+          "headquarters": "Khairthal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kota",
+          "code": "KO",
+          "headquarters": "Kota",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kotputli-Behror",
+          "code": "KP",
+          "headquarters": "Kotputli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nagaur",
+          "code": "NA",
+          "headquarters": "Nagaur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pali",
+          "code": "PA",
+          "headquarters": "Pali",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Phalodi",
+          "code": "PH",
+          "headquarters": "Phalodi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pratapgarh",
+          "code": "PG",
+          "headquarters": "Pratapgarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rajsamand",
+          "code": "RA",
+          "headquarters": "Rajsamand",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Salumbar",
+          "code": "",
+          "headquarters": "Salumbar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sawai Madhopur",
+          "code": "SM",
+          "headquarters": "Sawai Madhopur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sikar",
+          "code": "SK",
+          "headquarters": "Sikar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sirohi",
+          "code": "SR",
+          "headquarters": "Sirohi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sri Ganganagar",
+          "code": "GA",
+          "headquarters": "Sri Ganganagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tonk",
+          "code": "TO",
+          "headquarters": "Tonk",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Udaipur",
+          "code": "UD",
+          "headquarters": "Udaipur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "SK": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Gangtok",
+          "code": "ES",
+          "headquarters": "Gangtok",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gyalshing",
+          "code": "WS",
+          "headquarters": "Gyalshing",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mangan",
+          "code": "NS",
+          "headquarters": "Mangan",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Namchi",
+          "code": "SS",
+          "headquarters": "Namchi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pakyong",
+          "code": "PS",
+          "headquarters": "Pakyong",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Soreng",
+          "code": "",
+          "headquarters": "Soreng",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "TN": {
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_%28edit%29.jpg/960px-Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_%28edit%29.jpg",
+      "districts": [
+        {
+          "name": "Ariyalur",
+          "code": "AY",
+          "headquarters": "Ariyalur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chengalpattu",
+          "code": "CGL",
+          "headquarters": "Chengalpattu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chennai",
+          "code": "CH",
+          "headquarters": "Chennai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Coimbatore",
+          "code": "CO",
+          "headquarters": "Coimbatore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Cuddalore",
+          "code": "CU",
+          "headquarters": "Cuddalore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dharmapuri",
+          "code": "DH",
+          "headquarters": "Dharmapuri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dindigul",
+          "code": "DGL",
+          "headquarters": "Dindigul",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Erode",
+          "code": "ER",
+          "headquarters": "Erode",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kallakurichi",
+          "code": "KL",
+          "headquarters": "Kallakurichi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kanchipuram",
+          "code": "KC",
+          "headquarters": "Kanchipuram",
+          "former_names": "Kancheepuram",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kanyakumari",
+          "code": "KK",
+          "headquarters": "Nagercoil",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Karur",
+          "code": "KA",
+          "headquarters": "Karur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Krishnagiri",
+          "code": "KR",
+          "headquarters": "Krishnagiri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Madurai",
+          "code": "MDU",
+          "headquarters": "Madurai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mayiladuthurai",
+          "code": "MLD",
+          "headquarters": "Mayiladuthurai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nagapattinam",
+          "code": "NG",
+          "headquarters": "Nagapattinam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "The Nilgiris",
+          "code": "NI",
+          "headquarters": "Ooty",
+          "former_names": "Nilgiris, Ooty, Udhagamandalam",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Namakkal",
+          "code": "NM",
+          "headquarters": "Namakkal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Perambalur",
+          "code": "PE",
+          "headquarters": "Perambalur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pudukkottai",
+          "code": "PU",
+          "headquarters": "Pudukkottai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ramanathapuram",
+          "code": "RA",
+          "headquarters": "Ramanathapuram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ranipet",
+          "code": "RN",
+          "headquarters": "Ranipettai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Salem",
+          "code": "SA",
+          "headquarters": "Salem",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sivaganga",
+          "code": "SVG",
+          "headquarters": "Sivagangai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tenkasi",
+          "code": "TS",
+          "headquarters": "Tenkasi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tiruppur",
+          "code": "TP",
+          "headquarters": "Tiruppur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tiruchirappalli",
+          "code": "TC",
+          "headquarters": "Tiruchirappalli",
+          "former_names": "Trichy",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Theni",
+          "code": "TH",
+          "headquarters": "Theni",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tirunelveli",
+          "code": "TI",
+          "headquarters": "Tirunelveli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Thanjavur",
+          "code": "TJ",
+          "headquarters": "Thanjavur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Thoothukudi",
+          "code": "TK",
+          "headquarters": "Thoothukudi",
+          "former_names": "Tuticorin",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tirupattur",
+          "code": "TP",
+          "headquarters": "Tirupattur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tiruvallur",
+          "code": "TL",
+          "headquarters": "Tiruvallur",
+          "former_names": "Thiruvallur",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tiruvarur",
+          "code": "TR",
+          "headquarters": "Thiruvarur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tiruvannamalai",
+          "code": "TV",
+          "headquarters": "Tiruvannaamalai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Vellore",
+          "code": "VE",
+          "headquarters": "Vellore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Viluppuram",
+          "code": "VL",
+          "headquarters": "Viluppuram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Virudhunagar",
+          "code": "VNR",
+          "headquarters": "Virudhunagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "TG": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Adilabad",
+          "code": "AD",
+          "headquarters": "Adilabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhadradri Kothagudem",
+          "code": "BK",
+          "headquarters": "Kothagudem",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hanamkonda",
+          "code": "",
+          "headquarters": "Hanamkonda",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hyderabad",
+          "code": "HY",
+          "headquarters": "Hyderabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jagtial",
+          "code": "",
+          "headquarters": "Jagtial",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jangaon",
+          "code": "",
+          "headquarters": "Jangaon",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jayashankar Bhupalpally",
+          "code": "",
+          "headquarters": "Bhupalpally",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jogulamba Gadwal",
+          "code": "",
+          "headquarters": "Gadwal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kamareddy",
+          "code": "",
+          "headquarters": "Kamareddy",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Karimnagar",
+          "code": "KA",
+          "headquarters": "Karimnagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khammam",
+          "code": "KH",
+          "headquarters": "Khammam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kumuram Bheem Asifabad",
+          "code": "",
+          "headquarters": "Asifabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mahabubabad",
+          "code": "",
+          "headquarters": "Mahabubabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mahbubnagar",
+          "code": "MA",
+          "headquarters": "Mahbubnagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mancherial",
+          "code": "",
+          "headquarters": "Mancherial",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Medak",
+          "code": "ME",
+          "headquarters": "Medak",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Medchal–Malkajgiri",
+          "code": "",
+          "headquarters": "Shamirpet",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mulugu",
+          "code": "",
+          "headquarters": "Mulugu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nalgonda",
+          "code": "NA",
+          "headquarters": "Nalgonda",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nagarkurnool",
+          "code": "",
+          "headquarters": "Nagarkurnool",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Narayanpet",
+          "code": "",
+          "headquarters": "Narayanpet",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nirmal",
+          "code": "",
+          "headquarters": "Nirmal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nizamabad",
+          "code": "NI",
+          "headquarters": "Nizamabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Peddapalli",
+          "code": "",
+          "headquarters": "Peddapalli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rajanna Sircilla",
+          "code": "",
+          "headquarters": "Sircilla",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ranga Reddy",
+          "code": "RA",
+          "headquarters": "Hyderabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sangareddy",
+          "code": "",
+          "headquarters": "Sangareddy",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Siddipet",
+          "code": "",
+          "headquarters": "Siddipet",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Suryapet",
+          "code": "",
+          "headquarters": "Suryapet",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Vikarabad",
+          "code": "",
+          "headquarters": "Vikarabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Wanaparthy",
+          "code": "",
+          "headquarters": "Wanaparthy",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Warangal",
+          "code": "WL",
+          "headquarters": "Warangal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Yadadri Bhuvanagiri",
+          "code": "",
+          "headquarters": "Bhongir",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "TR": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Dhalai",
+          "code": "DH",
+          "headquarters": "Ambassa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gomati",
+          "code": "GM",
+          "headquarters": "Udaipur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Khowai",
+          "code": "KH",
+          "headquarters": "Khowai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "North Tripura",
+          "code": "NT",
+          "headquarters": "Dharmanagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sepahijala",
+          "code": "SP",
+          "headquarters": "Bishramganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South Tripura",
+          "code": "ST",
+          "headquarters": "Belonia",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Unakoti",
+          "code": "UK",
+          "headquarters": "Kailashahar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Tripura",
+          "code": "WT",
+          "headquarters": "Agartala",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "UP": {
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal_(Edited).jpeg?width=960",
+      "districts": [
+        {
+          "name": "Agra",
+          "code": "AG",
+          "headquarters": "Agra",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Aligarh",
+          "code": "AL",
+          "headquarters": "Aligarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ambedkar Nagar",
+          "code": "AN",
+          "headquarters": "Akbarpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Amethi",
+          "code": "AM",
+          "headquarters": "Gauriganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Amroha",
+          "code": "JP",
+          "headquarters": "Amroha",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Auraiya",
+          "code": "AU",
+          "headquarters": "Auraiya",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ayodhya",
+          "code": "FZ",
+          "headquarters": "Ayodhya",
+          "former_names": "Faizabad",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Azamgarh",
+          "code": "AZ",
+          "headquarters": "Azamgarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bagpat",
+          "code": "BG",
+          "headquarters": "Baghpat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bahraich",
+          "code": "BH",
+          "headquarters": "Bahraich",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ballia",
+          "code": "BL",
+          "headquarters": "Ballia",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Balrampur",
+          "code": "BP",
+          "headquarters": "Balrampur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Banda",
+          "code": "BN",
+          "headquarters": "Banda",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Barabanki",
+          "code": "BB",
+          "headquarters": "Barabanki",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bareilly",
+          "code": "BR",
+          "headquarters": "Bareilly",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Basti",
+          "code": "BS",
+          "headquarters": "Basti",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bhadohi",
+          "code": "BH",
+          "headquarters": "Gyanpur",
+          "former_names": "Sant Ravidas Nagar",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bijnor",
+          "code": "BI",
+          "headquarters": "Bijnor",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Budaun",
+          "code": "BD",
+          "headquarters": "Budaun",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bulandshahr",
+          "code": "BU",
+          "headquarters": "Bulandshahr",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chandauli",
+          "code": "CD",
+          "headquarters": "Chandauli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chitrakoot",
+          "code": "CT",
+          "headquarters": "Karwi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Deoria",
+          "code": "DE",
+          "headquarters": "Deoria",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Etah",
+          "code": "ET",
+          "headquarters": "Etah",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Etawah",
+          "code": "EW",
+          "headquarters": "Etawah",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Farrukhabad",
+          "code": "FR",
+          "headquarters": "Fatehgarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Fatehpur",
+          "code": "FT",
+          "headquarters": "Fatehpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Firozabad",
+          "code": "FI",
+          "headquarters": "Firozabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gautam Buddha Nagar",
+          "code": "GB",
+          "headquarters": "Noida",
+          "former_names": "Noida",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ghaziabad",
+          "code": "GZ",
+          "headquarters": "Ghaziabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ghazipur",
+          "code": "GP",
+          "headquarters": "Ghazipur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gonda",
+          "code": "GN",
+          "headquarters": "Gonda",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Gorakhpur",
+          "code": "GR",
+          "headquarters": "Gorakhpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hamirpur",
+          "code": "HM",
+          "headquarters": "Hamirpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hapur",
+          "code": "PN",
+          "headquarters": "Hapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hardoi",
+          "code": "HR",
+          "headquarters": "Hardoi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hathras",
+          "code": "HT",
+          "headquarters": "Hathras",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jalaun",
+          "code": "JL",
+          "headquarters": "Orai",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jaunpur",
+          "code": "JU",
+          "headquarters": "Jaunpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jhansi",
+          "code": "JH",
+          "headquarters": "Jhansi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kannauj",
+          "code": "KJ",
+          "headquarters": "Kannauj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kanpur Dehat",
+          "code": "KD",
+          "headquarters": "Akbarpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kanpur Nagar",
+          "code": "KN",
+          "headquarters": "Kanpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kasganj",
+          "code": "KR",
+          "headquarters": "Kasganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kaushambi",
+          "code": "KS",
+          "headquarters": "Manjhanpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kushinagar",
+          "code": "KU",
+          "headquarters": "Padrauna",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lakhimpur Kheri",
+          "code": "LK",
+          "headquarters": "Lakhimpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lalitpur",
+          "code": "LA",
+          "headquarters": "Lalitpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Lucknow",
+          "code": "LU",
+          "headquarters": "Lucknow",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Maharajganj",
+          "code": "MG",
+          "headquarters": "Maharajganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mahoba",
+          "code": "MH",
+          "headquarters": "Mahoba",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mainpuri",
+          "code": "MP",
+          "headquarters": "Mainpuri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mathura",
+          "code": "MT",
+          "headquarters": "Mathura",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mau",
+          "code": "MB",
+          "headquarters": "Mau",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Meerut",
+          "code": "ME",
+          "headquarters": "Meerut",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mirzapur",
+          "code": "MI",
+          "headquarters": "Mirzapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Moradabad",
+          "code": "MO",
+          "headquarters": "Moradabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Muzaffarnagar",
+          "code": "MU",
+          "headquarters": "Muzaffarnagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pilibhit",
+          "code": "PI",
+          "headquarters": "Pilibhit",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pratapgarh",
+          "code": "PR",
+          "headquarters": "Pratapgarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Prayagraj",
+          "code": "AH",
+          "headquarters": "Prayagraj",
+          "former_names": "Allahabad",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Raebareli",
+          "code": "RB",
+          "headquarters": "Raebareli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rampur",
+          "code": "RA",
+          "headquarters": "Rampur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Saharanpur",
+          "code": "SA",
+          "headquarters": "Saharanpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sambhal",
+          "code": "SM",
+          "headquarters": "Sambhal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sant Kabir Nagar",
+          "code": "SK",
+          "headquarters": "Khalilabad",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shahjahanpur",
+          "code": "SJ",
+          "headquarters": "Shahjahanpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shamli",
+          "code": "SH",
+          "headquarters": "Shamli",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shravasti",
+          "code": "SV",
+          "headquarters": "Shravasti",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Siddharthnagar",
+          "code": "SN",
+          "headquarters": "Naugarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sitapur",
+          "code": "SI",
+          "headquarters": "Sitapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sonbhadra",
+          "code": "SO",
+          "headquarters": "Robertsganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sultanpur",
+          "code": "SU",
+          "headquarters": "Sultanpur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Unnao",
+          "code": "UN",
+          "headquarters": "Unnao",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Varanasi",
+          "code": "VA",
+          "headquarters": "Varanasi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "UK": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Almora",
+          "code": "AL",
+          "headquarters": "Almora",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bageshwar",
+          "code": "BA",
+          "headquarters": "Bageshwar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Chamoli",
+          "code": "CL",
+          "headquarters": "Gopeshwar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Champawat",
+          "code": "CP",
+          "headquarters": "Champawat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dehradun",
+          "code": "DD",
+          "headquarters": "Dehradun",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Haridwar",
+          "code": "HA",
+          "headquarters": "Haridwar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nainital",
+          "code": "NA",
+          "headquarters": "Nainital",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pauri Garhwal",
+          "code": "PG",
+          "headquarters": "Pauri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pithoragarh",
+          "code": "PI",
+          "headquarters": "Pithoragarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rudraprayag",
+          "code": "RP",
+          "headquarters": "Rudraprayag",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Tehri Garhwal",
+          "code": "TG",
+          "headquarters": "New Tehri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Udham Singh Nagar",
+          "code": "US",
+          "headquarters": "Rudrapur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Uttarkashi",
+          "code": "UT",
+          "headquarters": "Uttarkashi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "WB": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Alipurduar",
+          "code": "AD",
+          "headquarters": "Alipurduar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bankura",
+          "code": "BN",
+          "headquarters": "Bankura",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Birbhum",
+          "code": "BI",
+          "headquarters": "Suri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Cooch Behar",
+          "code": "KB",
+          "headquarters": "Cooch Behar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Dakshin Dinajpur",
+          "code": "DD",
+          "headquarters": "Balurghat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Darjeeling",
+          "code": "DA",
+          "headquarters": "Darjeeling",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Hooghly",
+          "code": "HG",
+          "headquarters": "Chinsurah",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Howrah",
+          "code": "HR",
+          "headquarters": "Howrah",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jalpaiguri",
+          "code": "JA",
+          "headquarters": "Jalpaiguri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jhargram",
+          "code": "JH",
+          "headquarters": "Jhargram",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kalimpong",
+          "code": "KA",
+          "headquarters": "Kalimpong",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kolkata",
+          "code": "KO",
+          "headquarters": "Kolkata",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Maldah",
+          "code": "MA",
+          "headquarters": "English Bazar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Murshidabad",
+          "code": "MSD",
+          "headquarters": "Baharampur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nadia",
+          "code": "NA",
+          "headquarters": "Krishnanagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "North 24 Parganas",
+          "code": "PN",
+          "headquarters": "Barasat",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Paschim Bardhaman",
+          "code": "BR",
+          "headquarters": "Asansol",
+          "former_names": "West Burdwan",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Paschim Medinipur",
+          "code": "PM",
+          "headquarters": "Midnapore",
+          "former_names": "West Midnapore",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Purba Bardhaman",
+          "code": "BR",
+          "headquarters": "Bardhaman",
+          "former_names": "East Burdwan",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Purba Medinipur",
+          "code": "PR",
+          "headquarters": "Tamluk",
+          "former_names": "East Midnapore",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Purulia",
+          "code": "PU",
+          "headquarters": "Purulia",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South 24 Parganas",
+          "code": "PS",
+          "headquarters": "Alipore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Uttar Dinajpur",
+          "code": "UD",
+          "headquarters": "Raiganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "AN": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Nicobar",
+          "code": "NI",
+          "headquarters": "Car Nicobar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "North and Middle Andaman",
+          "code": "NA",
+          "headquarters": "Mayabunder",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South Andaman",
+          "code": "SA",
+          "headquarters": "Port Blair",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "CH": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Chandigarh",
+          "code": "CH",
+          "headquarters": "Chandigarh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "DH": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Dadra and Nagar Haveli",
+          "code": "DN",
+          "headquarters": "Silvassa",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Daman",
+          "code": "DA",
+          "headquarters": "Daman",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Diu",
+          "code": "DI",
+          "headquarters": "Diu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "JK": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Anantnag",
+          "code": "AN",
+          "headquarters": "Anantnag",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Budgam",
+          "code": "BD",
+          "headquarters": "Budgam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Bandipore",
+          "code": "BPR",
+          "headquarters": "Bandipore",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Baramulla",
+          "code": "BR",
+          "headquarters": "Baramulla",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Doda",
+          "code": "DO",
+          "headquarters": "Doda",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ganderbal",
+          "code": "GB",
+          "headquarters": "Ganderbal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Jammu",
+          "code": "JA",
+          "headquarters": "Jammu",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kathua",
+          "code": "KT",
+          "headquarters": "Kathua",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kishtwar",
+          "code": "KW",
+          "headquarters": "Kishtwar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kulgam",
+          "code": "KG",
+          "headquarters": "Kulgam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Kupwara",
+          "code": "KU",
+          "headquarters": "Kupwara",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Poonch",
+          "code": "PO",
+          "headquarters": "Poonch",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Pulwama",
+          "code": "PU",
+          "headquarters": "Pulwama",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Rajouri",
+          "code": "RA",
+          "headquarters": "Rajouri",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Ramban",
+          "code": "RB",
+          "headquarters": "Ramban",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Reasi",
+          "code": "RS",
+          "headquarters": "Reasi",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Samba",
+          "code": "SB",
+          "headquarters": "Samba",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Shopian",
+          "code": "SH",
+          "headquarters": "Shopian",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Srinagar",
+          "code": "SR",
+          "headquarters": "Srinagar",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Udhampur",
+          "code": "UD",
+          "headquarters": "Udhampur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "LA": {
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pangong_lake.jpg?width=960",
+      "districts": [
+        {
+          "name": "Kargil",
+          "code": "KR",
+          "headquarters": "Kargil",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Leh",
+          "code": "LE",
+          "headquarters": "Leh",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Drass",
+          "code": "DR",
+          "headquarters": "Drass",
+          "former_names": "",
+          "status": "PENDING",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Zanskar",
+          "code": "ZA",
+          "headquarters": "Padum",
+          "former_names": "",
+          "status": "PENDING",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Nubra",
+          "code": "NB",
+          "headquarters": "Diskit",
+          "former_names": "",
+          "status": "PENDING",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Changthang",
+          "code": "CH",
+          "headquarters": "Nyoma",
+          "former_names": "",
+          "status": "PENDING",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sham",
+          "code": "SH",
+          "headquarters": "Khalatse",
+          "former_names": "",
+          "status": "PENDING",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Sankoo",
+          "code": "SK",
+          "headquarters": "Sankoo",
+          "former_names": "",
+          "status": "PENDING",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "LD": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Lakshadweep",
+          "code": "LD",
+          "headquarters": "Kavaratti",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "DL": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Central Delhi",
+          "code": "CD",
+          "headquarters": "Daryaganj",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Central North Delhi",
+          "code": "CND",
+          "headquarters": "Model Town",
+          "former_names": "Notified Dec 2025 (effective Jan 2026)",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "East Delhi",
+          "code": "ED",
+          "headquarters": "Preet Vihar",
+          "former_names": "Shahdara",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "New Delhi",
+          "code": "ND",
+          "headquarters": "Connaught Place",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "North Delhi",
+          "code": "NO",
+          "headquarters": "Alipur",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "North East Delhi",
+          "code": "NE",
+          "headquarters": "Nand Nagri",
+          "former_names": "Shahdara",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "North West Delhi",
+          "code": "NW",
+          "headquarters": "Kanjhawala",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Old Delhi",
+          "code": "ODL",
+          "headquarters": "Civil Lines",
+          "former_names": "Notified Dec 2025 (effective Jan 2026)",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Outer North Delhi",
+          "code": "OND",
+          "headquarters": "Narela",
+          "former_names": "Notified Dec 2025 (effective Jan 2026)",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South Delhi",
+          "code": "SD",
+          "headquarters": "Saket",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South East Delhi",
+          "code": "SE",
+          "headquarters": "Defence Colony",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "South West Delhi",
+          "code": "SW",
+          "headquarters": "Dwarka",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "West Delhi",
+          "code": "WD",
+          "headquarters": "Rajouri Garden",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    },
+    "PY": {
+      "image_url": "",
+      "districts": [
+        {
+          "name": "Karaikal",
+          "code": "KA",
+          "headquarters": "Karaikal",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Mahé",
+          "code": "MA",
+          "headquarters": "Mahé",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Puducherry",
+          "code": "PO",
+          "headquarters": "Pondicherry",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        },
+        {
+          "name": "Yanam",
+          "code": "YA",
+          "headquarters": "Yanam",
+          "former_names": "",
+          "status": "VERIFIED",
+          "source_url": "https://lgdirectory.gov.in/"
+        }
+      ]
+    }
+  }
+}

@@ -93,6 +93,7 @@
                                 {% if user.is_staff %}
                                     <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item text-warning" href="{% url 'analytics:dashboard' %}"><i class="bi bi-graph-up-arrow me-2"></i>Admin Analytics</a></li>
+                                    <li><a class="dropdown-item text-warning" href="{% url 'analytics:geography_coverage' %}"><i class="bi bi-globe-asia-australia me-2"></i>All-India Coverage</a></li>
                                     <li><a class="dropdown-item text-warning" href="/admin/"><i class="bi bi-sliders me-2"></i>Django Admin</a></li>
                                 {% endif %}
                                 <li><hr class="dropdown-divider"></li>
