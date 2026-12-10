@@ -18,9 +18,18 @@
                     <p class="small text-white-50 mb-0">
                         Capital: <strong class="text-white">{{ state_obj.capital|default:"—" }}</strong> &bull;
                         Verified Districts: <strong class="text-white">{{ all_districts_count }}</strong> &bull;
-                        Destinations Covered: <strong class="text-white">{{ total_destinations }}</strong> &bull;
+                        Destinations Covered: <strong class="text-white">{{ total_destinations }}</strong>
+                        (<strong class="text-success">{{ verified_count }} Verified</strong>{% if pending_count %}, <strong class="text-warning">{{ pending_count }} Pending</strong>{% endif %}) &bull;
                         Helpline: <strong class="text-info">{{ state_obj.tourism_helpline|default:"1800-11-1363" }}</strong>
                     </p>
+                    {% if state_obj.description %}
+                    <p class="small text-light opacity-75 mt-2 mb-0" style="max-width: 780px;">{{ state_obj.description }}</p>
+                    {% endif %}
+                    {% if research_districts_count > 0 %}
+                    <div class="mt-2">
+                        <span class="badge bg-warning text-dark">Research Progress: {{ research_districts_count }} district(s) require additional destination research toward the 50+ catalog goal</span>
+                    </div>
+                    {% endif %}
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{% url 'destinations:india_map' %}?state={{ state_obj.slug }}" class="btn btn-info btn-sm fw-semibold text-dark rounded-pill px-3"><i class="bi bi-map me-1"></i>Interactive Map</a>
@@ -97,10 +106,43 @@
             {% endfor %}
         </div>
 
+        <!-- Tourism Category Explorer & State Search -->
+        {% if state_categories %}
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="row g-3 align-items-center mb-3">
+                <div class="col-md-6">
+                    <h2 class="h5 fw-bold mb-1">Tourism Category Explorer in {{ state_obj.name }}</h2>
+                    <small class="text-muted">Filter documented destinations by tourism theme or keyword</small>
+                </div>
+                <div class="col-md-6">
+                    <form method="get" class="d-flex gap-2">
+                        {% if selected_cat %}<input type="hidden" name="cat" value="{{ selected_cat }}">{% endif %}
+                        {% if dq %}<input type="hidden" name="dq" value="{{ dq }}">{% endif %}
+                        <input type="search" name="q" value="{{ dest_q }}" class="form-control form-control-sm" placeholder="Search places in {{ state_obj.name }}...">
+                        <button type="submit" class="btn btn-portal-primary btn-sm px-3">Search</button>
+                        {% if dest_q or selected_cat %}
+                        <a href="{% url 'destinations:state_detail' state_obj.slug %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'destinations:state_detail' state_obj.slug %}{% if dest_q %}?q={{ dest_q|urlencode }}{% endif %}" class="btn btn-sm rounded-pill {% if not selected_cat %}btn-portal-primary{% else %}btn-outline-secondary{% endif %}">
+                    All Categories ({{ total_destinations }})
+                </a>
+                {% for cat in state_categories %}
+                <a href="?cat={{ cat.category__slug|urlencode }}{% if dest_q %}&q={{ dest_q|urlencode }}{% endif %}" class="btn btn-sm rounded-pill {% if selected_cat == cat.category__slug %}btn-portal-primary{% else %}btn-outline-secondary{% endif %}">
+                    {{ cat.category__name }} ({{ cat.cat_count }})
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
         <!-- State Map -->
         <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="h5 fw-bold mb-0">{{ state_obj.name }} Interactive Map</h2>
+                <h2 class="h5 fw-bold mb-0">{{ state_obj.name }} Interactive Map ({{ state_map_markers|length }} GPS-Verified Pins)</h2>
                 <a href="{% url 'destinations:india_map' %}?state={{ state_obj.slug }}" class="small fw-semibold text-primary text-decoration-none">Open Full National Map &rarr;</a>
             </div>
             <div id="stateDistrictsMap" class="rounded-4 border" style="height: 310px; width: 100%; background: #eef2f7;"></div>
@@ -108,7 +150,10 @@
 
         <!-- Destinations Showcase in State -->
         {% if destinations %}
-        <h2 class="h5 fw-bold mb-3">Curated Destinations in {{ state_obj.name }}</h2>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold mb-0">Documented Destinations in {{ state_obj.name }} ({{ filtered_destinations_count }})</h2>
+            <a href="{% url 'destinations:india_search' %}?state={{ state_obj.slug }}{% if selected_cat %}&category={{ selected_cat|urlencode }}{% endif %}{% if dest_q %}&q={{ dest_q|urlencode }}{% endif %}" class="small fw-semibold text-primary text-decoration-none">View Full Search Results &rarr;</a>
+        </div>
         <div class="row g-3 mb-4">
             {% for dest in destinations %}
             <div class="col-lg-3 col-md-4 col-sm-6">

@@ -118,8 +118,8 @@ def serialize_destination(d, user_lat=None, user_lng=None, hubs_cache=None, favo
         'category': d.category.name,
         'category_slug': d.category.slug,
         'category_icon': d.category.icon or 'bi-geo-alt',
-        'lat': float(d.latitude),
-        'lng': float(d.longitude),
+        'lat': float(d.latitude) if d.latitude is not None else None,
+        'lng': float(d.longitude) if d.longitude is not None else None,
         
         # Descriptions & Locality
         'short_description': d.short_description,
@@ -169,14 +169,18 @@ def serialize_destination(d, user_lat=None, user_lng=None, hubs_cache=None, favo
         'is_schedule_verified': bool(getattr(d, 'operating_schedule', None) and d.operating_schedule.is_verified),
         'weekly_closed_days': d.operating_schedule.weekly_closed_days if getattr(d, 'operating_schedule', None) else '',
         'is_temporarily_closed': bool(getattr(d, 'operating_schedule', None) and d.operating_schedule.is_temporarily_closed),
-        'nearest_hub': _nearest_hub_summary(float(d.latitude), float(d.longitude), hubs_cache=hubs_cache),
+        'nearest_hub': (
+            _nearest_hub_summary(float(d.latitude), float(d.longitude), hubs_cache=hubs_cache)
+            if d.latitude is not None and d.longitude is not None
+            else None
+        ),
         'is_favorite': bool(favorite_ids and d.id in favorite_ids),
 
         # Rating metrics
         'average_rating': d.average_rating,
         'reviews_count': d.approved_reviews_count,
     }
-    if user_lat is not None and user_lng is not None:
+    if user_lat is not None and user_lng is not None and d.latitude is not None and d.longitude is not None:
         dist = calculate_haversine_distance(user_lat, user_lng, float(d.latitude), float(d.longitude))
         data['distance_km'] = round(dist, 1)
     return data
@@ -264,8 +268,8 @@ def district_destinations_view(request, district_slug='thiruvananthapuram'):
     map_markers = [
         {
             'name': d.name,
-            'lat': float(d.latitude),
-            'lng': float(d.longitude),
+            'lat': float(d.latitude) if d.latitude is not None else None,
+            'lng': float(d.longitude) if d.longitude is not None else None,
             'category': d.category.name,
             'locality': d.village_locality,
             'image_url': d.display_image_url,
@@ -336,42 +340,61 @@ def destination_detail_view(request, district_slug, slug):
         pass
     gallery_images = destination.gallery_images.all()
 
-    # Calculate real nearest destinations across database using Haversine distance
-    dest_lat = float(destination.latitude)
-    dest_lng = float(destination.longitude)
-    other_destinations = Destination.objects.exclude(id=destination.id).select_related('district', 'category')
-    
-    nearby_with_dist = []
-    for od in other_destinations:
-        dist = calculate_haversine_distance(dest_lat, dest_lng, float(od.latitude), float(od.longitude))
-        nearby_with_dist.append((od, round(dist, 1)))
+    has_gps = destination.latitude is not None and destination.longitude is not None
+    if has_gps:
+        dest_lat = float(destination.latitude)
+        dest_lng = float(destination.longitude)
+        other_destinations = Destination.objects.exclude(id=destination.id).exclude(
+            latitude__isnull=True
+        ).exclude(longitude__isnull=True).select_related('district', 'category')
 
-    nearby_with_dist.sort(key=lambda x: x[1])
-    nearby_destinations = [item[0] for item in nearby_with_dist[:4]]
+        nearby_with_dist = []
+        for od in other_destinations:
+            dist = calculate_haversine_distance(dest_lat, dest_lng, float(od.latitude), float(od.longitude))
+            nearby_with_dist.append((od, round(dist, 1)))
+
+        nearby_with_dist.sort(key=lambda x: x[1])
+        nearby_destinations = [item[0] for item in nearby_with_dist[:4]]
+    else:
+        nearby_destinations = list(
+            Destination.objects.filter(district=destination.district)
+            .exclude(id=destination.id)
+            .select_related('district', 'category')[:4]
+        )
 
     # Reviews
     approved_reviews = destination.reviews.filter(is_approved=True).select_related('user')
 
-    # Phase 4: Structured "How to Reach This Destination" connectivity bundle (fast DB + straight-line; OSRM lazy-loaded)
-    from transport.services.connectivity import get_destination_connectivity
-    connectivity = get_destination_connectivity(destination, include_road=False)
-
-    # Phase 5: Nearby Verified Accommodations ("Places to Stay Near This Destination")
-    from accommodations.services.search import find_nearby_accommodations
-    nearby_stays = find_nearby_accommodations(
-        float(destination.latitude), float(destination.longitude), limit=4, max_km=50.0, include_road=False
+    ref_lat = float(destination.latitude) if has_gps else (
+        float(destination.district.latitude) if destination.district.latitude is not None else None
+    )
+    ref_lng = float(destination.longitude) if has_gps else (
+        float(destination.district.longitude) if destination.district.longitude is not None else None
     )
 
-    # Phase 6: Live Open-Meteo Weather & Destination Safety Bundle
+    from transport.services.connectivity import get_destination_connectivity
+    connectivity = get_destination_connectivity(destination, include_road=False) if has_gps else {'hubs': [], 'routes': [], 'available': False}
+
+    from accommodations.services.search import find_nearby_accommodations
+    nearby_stays = (
+        find_nearby_accommodations(ref_lat, ref_lng, limit=4, max_km=50.0, include_road=False)
+        if ref_lat is not None and ref_lng is not None
+        else []
+    )
+
     from safety.services.safety_engine import get_destination_safety_bundle
     from safety.services.weather import get_weather_for_location
     safety_bundle = get_destination_safety_bundle(destination)
-    dest_weather = get_weather_for_location(
-        float(destination.latitude),
-        float(destination.longitude),
-        location_name=destination.name,
-        district=destination.district,
-        destination=destination,
+    dest_weather = (
+        get_weather_for_location(
+            ref_lat,
+            ref_lng,
+            location_name=destination.name,
+            district=destination.district,
+            destination=destination,
+        )
+        if ref_lat is not None and ref_lng is not None
+        else {'status': 'unavailable', 'message': 'Coordinates pending verification for live forecast lookup.'}
     )
 
     return render(request, 'destinations/destination_detail.html', {
@@ -531,15 +554,34 @@ def state_detail_view(request, state_slug):
         )
     districts = list(districts_qs)
     cities = state_obj.cities.select_related('district').order_by('name')
-    dests = (
+    selected_cat = request.GET.get('cat', '').strip()
+    dest_q = request.GET.get('q', '').strip()
+    dests_base = (
         Destination.objects.filter(Q(state=state_obj) | Q(district__state=state_obj))
         .select_related('district', 'category')
         .distinct()
-        .order_by('-is_featured', 'name')
     )
+    verified_count = dests_base.filter(verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]).count()
+    pending_count = dests_base.filter(verification_status=VerificationStatus.PENDING).count()
+    state_categories = list(
+        dests_base.values('category__slug', 'category__name')
+        .annotate(cat_count=Count('id', distinct=True))
+        .order_by('-cat_count', 'category__name')
+    )
+    dests = dests_base
+    if selected_cat:
+        dests = dests.filter(category__slug=selected_cat)
+    if dest_q:
+        dests = dests.filter(
+            Q(name__icontains=dest_q)
+            | Q(alternative_name__icontains=dest_q)
+            | Q(district__name__icontains=dest_q)
+            | Q(short_description__icontains=dest_q)
+        )
+    dests = dests.order_by('-is_featured', 'name')
     dests_list = list(dests[:36])
     dist_categories = {}
-    for d_row in dests.values('district_id', 'category__name').distinct():
+    for d_row in dests_base.values('district_id', 'category__name').distinct():
         dist_categories.setdefault(d_row['district_id'], []).append(d_row['category__name'])
     for d_obj in districts:
         d_obj.top_categories = dist_categories.get(d_obj.id, [])[:3]
@@ -552,8 +594,7 @@ def state_detail_view(request, state_slug):
             'district': d.district.name,
             'url': d.get_absolute_url(),
         }
-        for d in dests_list
-        if d.latitude is not None and d.longitude is not None
+        for d in dests.filter(latitude__isnull=False, longitude__isnull=False)[:300]
     ]
 
     hubs = TransportHub.objects.filter(Q(state=state_obj) | Q(district__state=state_obj)).select_related('district')[:12]
@@ -564,10 +605,17 @@ def state_detail_view(request, state_slug):
         'districts': districts,
         'all_districts_count': all_districts_count,
         'dq': dq,
+        'selected_cat': selected_cat,
+        'dest_q': dest_q,
+        'state_categories': state_categories,
+        'verified_count': verified_count,
+        'pending_count': pending_count,
+        'research_districts_count': sum(1 for d in districts if getattr(d, 'requires_additional_research', False)),
         'districts_with_dests_count': sum(1 for d in districts if d.dest_count > 0),
         'cities': cities,
         'destinations': dests_list,
-        'total_destinations': dests.count(),
+        'total_destinations': dests_base.count(),
+        'filtered_destinations_count': dests.count(),
         'state_map_markers': state_map_markers,
         'hubs': hubs,
         'stays': stays,
@@ -630,6 +678,8 @@ def india_search_view(request):
             rad_km = float(rad_raw) if rad_raw else 150.0
             filtered = []
             for d in results:
+                if d.latitude is None or d.longitude is None:
+                    continue
                 dkm = calculate_haversine_distance(u_lat, u_lng, float(d.latitude), float(d.longitude))
                 if dkm <= rad_km:
                     dist_by_id[d.id] = round(dkm, 1)
@@ -777,6 +827,8 @@ def api_nearby_destinations(request):
     hubs_cache = list(TransportHub.objects.filter(verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]).select_related('district'))
     nearby_list = []
     for d in destinations:
+        if d.latitude is None or d.longitude is None:
+            continue
         dist = calculate_haversine_distance(lat, lng, float(d.latitude), float(d.longitude))
         if dist <= radius:
             item = serialize_destination(d, lat, lng, hubs_cache=hubs_cache)
@@ -897,8 +949,8 @@ def api_smart_search(request):
             'category': d.category.name,
             'image_url': d.display_image_url,
             'fallback_image_url': d.fallback_image_url,
-            'lat': float(d.latitude),
-            'lng': float(d.longitude),
+            'lat': float(d.latitude) if d.latitude is not None else None,
+            'lng': float(d.longitude) if d.longitude is not None else None,
             'url': d.get_absolute_url(),
             'kind': 'destination',
         }
@@ -1011,8 +1063,8 @@ def api_list_trips(request):
             {
                 'id': s.destination.id,
                 'name': s.destination.name,
-                'lat': float(s.destination.latitude),
-                'lng': float(s.destination.longitude),
+                'lat': float(s.destination.latitude) if s.destination.latitude is not None else None,
+                'lng': float(s.destination.longitude) if s.destination.longitude is not None else None,
                 'locality': s.destination.village_locality,
                 'stop_order': s.stop_order,
                 'image_url': s.destination.display_image_url,
@@ -1058,8 +1110,8 @@ def api_offline_bundle(request):
                     'day_number': s.day_number,
                     'name': s.destination.name,
                     'district': s.destination.district.name,
-                    'lat': float(s.destination.latitude),
-                    'lng': float(s.destination.longitude),
+                    'lat': float(s.destination.latitude) if s.destination.latitude is not None else None,
+                    'lng': float(s.destination.longitude) if s.destination.longitude is not None else None,
                 }
                 for s in t.stops.order_by('day_number', 'day_stop_order')
             ],
@@ -1075,8 +1127,8 @@ def api_offline_bundle(request):
             'opening_hours': d.opening_hours or 'Not available',
             'entry_fee': d.entry_fee or 'Not available',
             'safety_instructions': d.safety_instructions or 'Follow official authority signs.',
-            'lat': float(d.latitude),
-            'lng': float(d.longitude),
+            'lat': float(d.latitude) if d.latitude is not None else None,
+            'lng': float(d.longitude) if d.longitude is not None else None,
         }
     for t in trips_data:
         for s in t['stops']:
@@ -1090,8 +1142,8 @@ def api_offline_bundle(request):
                         'opening_hours': d.opening_hours or 'Not available',
                         'entry_fee': d.entry_fee or 'Not available',
                         'safety_instructions': d.safety_instructions or 'Follow official authority signs.',
-                        'lat': float(d.latitude),
-                        'lng': float(d.longitude),
+                        'lat': float(d.latitude) if d.latitude is not None else None,
+                        'lng': float(d.longitude) if d.longitude is not None else None,
                     }
 
     return JsonResponse({
@@ -1258,8 +1310,8 @@ def api_autocomplete(request):
             'category_icon': d.category.icon or 'bi-geo-alt',
             'image_url': d.display_image_url,
             'fallback_image_url': d.fallback_image_url,
-            'lat': float(d.latitude),
-            'lng': float(d.longitude),
+            'lat': float(d.latitude) if d.latitude is not None else None,
+            'lng': float(d.longitude) if d.longitude is not None else None,
             'url': d.get_absolute_url()
         }
         for d in matches

@@ -175,7 +175,10 @@ class RecommendationService:
         reasons = []
         breakdown = {}
 
-        dist_km = round(calculate_haversine_km(origin_lat, origin_lng, float(dest.latitude), float(dest.longitude)), 1)
+        if dest.latitude is not None and dest.longitude is not None:
+            dist_km = round(calculate_haversine_km(origin_lat, origin_lng, float(dest.latitude), float(dest.longitude)), 1)
+        else:
+            dist_km = 999.0
         max_km = params.get('max_distance_km')
 
         # 1. Interest & Category Fit

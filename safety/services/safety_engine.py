@@ -72,8 +72,14 @@ def get_destination_safety_bundle(destination):
     alerts = get_active_alerts(destination=destination)
     sched = getattr(destination, 'operating_schedule', None)
     permit = getattr(destination, 'permit_detail', None)
-    nearest_emerg = get_nearby_emergency_services(
-        float(destination.latitude), float(destination.longitude), limit=4, max_km=60.0, include_road=False
+    emerg_lat = destination.latitude if destination.latitude is not None else getattr(destination.district, 'latitude', None)
+    emerg_lng = destination.longitude if destination.longitude is not None else getattr(destination.district, 'longitude', None)
+    nearest_emerg = (
+        get_nearby_emergency_services(
+            float(emerg_lat), float(emerg_lng), limit=4, max_km=60.0, include_road=False
+        )
+        if emerg_lat is not None and emerg_lng is not None
+        else []
     )
 
     return {
@@ -274,9 +280,15 @@ def evaluate_trip_weather_and_safety(trip):
     for stop in stops:
         dest = stop.destination
         planned_date = stop.trip_day.planned_date if stop.trip_day_id else None
-        weather = get_weather_for_location(
-            float(dest.latitude), float(dest.longitude),
-            location_name=dest.name, district=dest.district, destination=dest,
+        w_lat = dest.latitude if dest.latitude is not None else getattr(dest.district, 'latitude', None)
+        w_lng = dest.longitude if dest.longitude is not None else getattr(dest.district, 'longitude', None)
+        weather = (
+            get_weather_for_location(
+                float(w_lat), float(w_lng),
+                location_name=dest.name, district=dest.district, destination=dest,
+            )
+            if w_lat is not None and w_lng is not None
+            else {'available': False, 'message': 'Weather unavailable: destination GPS coordinates are pending verification.'}
         )
 
         day_forecast = None
@@ -317,8 +329,10 @@ def evaluate_trip_weather_and_safety(trip):
                 if cs and cs.is_temporarily_closed:
                     continue
                 is_indoor = cand.category.slug in ('historical-places-and-museums', 'temples-and-religious', 'parks-culture-and-entertainment')
+                if cand.latitude is None or cand.longitude is None or w_lat is None or w_lng is None:
+                    continue
                 dist_km = round(
-                    calculate_haversine_km(float(dest.latitude), float(dest.longitude), float(cand.latitude), float(cand.longitude)), 1
+                    calculate_haversine_km(float(w_lat), float(w_lng), float(cand.latitude), float(cand.longitude)), 1
                 )
                 if dist_km <= 45.0:
                     scored_alts.append((0 if (is_heavy_rain and is_indoor) else 1, dist_km, cand, is_indoor))

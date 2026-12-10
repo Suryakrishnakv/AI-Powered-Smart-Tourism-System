@@ -331,3 +331,83 @@ def geography_coverage_view(request):
         'filtered_districts': districts_detail[:120],
         'total_filtered_districts': len(districts_detail),
     })
+
+
+@admin_page_required
+def andhra_pradesh_admin_dashboard_view(request):
+    """
+    Dedicated Admin Management & Coverage Dashboard for Andhra Pradesh (28 official districts).
+    Displays real PostgreSQL metrics, districts below 50 target, duplicate detection,
+    and safe JSON/CSV dataset sync + export controls.
+    """
+    from destinations.services.andhra_pradesh import (
+        get_andhra_pradesh_coverage_report,
+        import_andhra_pradesh_destinations,
+    )
+
+    if request.method == 'POST':
+        action = request.POST.get('action', '').strip()
+        if action == 'sync_ap_dataset':
+            summary = import_andhra_pradesh_destinations(source_format='json')
+            AdminAuditLog.objects.create(
+                actor=request.user,
+                action_type=AdminAuditLog.ActionType.QUALITY_FIX,
+                target_model='Destination',
+                summary=(
+                    f"Synced Andhra Pradesh dataset: created={summary['created']}, "
+                    f"reused={summary['matched_existing']}, total={summary['total_ap_destinations_now']}."
+                ),
+                ip_address=_client_ip(request),
+            )
+            messages.success(
+                request,
+                f"Andhra Pradesh dataset sync completed: Created {summary['created']} new, reused {summary['matched_existing']} existing, total {summary['total_ap_destinations_now']} AP destinations.",
+            )
+            return redirect('analytics:ap_dashboard')
+
+    report = get_andhra_pradesh_coverage_report()
+    filter_status = request.GET.get('status', 'all').strip().lower()
+    district_filter = request.GET.get('district', '').strip()
+
+    ap_destinations_qs = Destination.objects.filter(
+        state__code='AP'
+    ).select_related('district', 'category').order_by('district__name', 'name')
+
+    if district_filter:
+        ap_destinations_qs = ap_destinations_qs.filter(district__slug=district_filter)
+    if filter_status == 'verified':
+        ap_destinations_qs = ap_destinations_qs.filter(
+            verification_status__in=[VerificationStatus.VERIFIED, VerificationStatus.LIVE]
+        )
+    elif filter_status == 'pending':
+        ap_destinations_qs = ap_destinations_qs.filter(verification_status=VerificationStatus.PENDING)
+    elif filter_status == 'missing_gps':
+        ap_destinations_qs = ap_destinations_qs.filter(latitude__isnull=True)
+    elif filter_status == 'missing_image':
+        ap_destinations_qs = ap_destinations_qs.filter(main_image='', main_image_url='')
+
+    return render(request, 'analytics/andhra_pradesh_dashboard.html', {
+        'report': report,
+        'filter_status': filter_status,
+        'district_filter': district_filter,
+        'ap_destinations': list(ap_destinations_qs[:100]),
+        'filtered_total': ap_destinations_qs.count(),
+    })
+
+
+@admin_page_required
+def export_ap_inventory_csv_view(request):
+    """Exports the live PostgreSQL district-wise Andhra Pradesh destination inventory CSV."""
+    from destinations.services.andhra_pradesh import export_ap_inventory_csv
+
+    csv_content = export_ap_inventory_csv()
+    AdminAuditLog.objects.create(
+        actor=request.user,
+        action_type=AdminAuditLog.ActionType.REPORT_EXPORT,
+        target_model='AndhraPradeshInventory',
+        summary='Exported Andhra Pradesh district-wise destination inventory CSV.',
+        ip_address=_client_ip(request),
+    )
+    response = HttpResponse(csv_content, content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="andhra_pradesh_district_inventory.csv"'
+    return response

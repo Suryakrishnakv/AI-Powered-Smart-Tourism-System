@@ -25,6 +25,8 @@ def admin_map_management_view(request):
     dests = Destination.objects.select_related('district', 'category').all().order_by('district__name', 'name')
     markers = []
     for d in dests:
+        if d.latitude is None or d.longitude is None:
+            continue
         info = audit_by_id.get(d.id, {})
         markers.append({
             'id': d.id,

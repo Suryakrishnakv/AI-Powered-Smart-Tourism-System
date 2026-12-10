@@ -144,8 +144,8 @@
                         opening_hours: "{{ destination.opening_hours|default:'Not available'|escapejs }}",
                         entry_fee: "{{ destination.entry_fee|default:'Not available'|escapejs }}",
                         safety_instructions: "{{ destination.safety_instructions|default:'Follow official authority signage.'|escapejs }}",
-                        lat: {{ destination.latitude }},
-                        lng: {{ destination.longitude }}
+                        lat: {{ destination.latitude|default:"null" }},
+                        lng: {{ destination.longitude|default:"null" }}
                     });
                     this.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Saved Offline';
                 }
@@ -228,6 +228,33 @@
                     <div class="p-3 bg-light rounded-3 border">
                         <h6 class="fw-bold mb-1 text-dark"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Official Address</h6>
                         <p class="text-muted small mb-0">{{ destination.full_address }}</p>
+                    </div>
+                    {% endif %}
+                    {% if destination.alternative_name or destination.how_to_reach or destination.nearest_railway_station or destination.nearest_airport %}
+                    <div class="row g-3 mt-3">
+                        {% if destination.alternative_name %}
+                        <div class="col-12">
+                            <span class="badge bg-light text-dark border">Also known as: {{ destination.alternative_name }}</span>
+                        </div>
+                        {% endif %}
+                        {% if destination.nearest_railway_station or destination.nearest_airport %}
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border h-100 small">
+                                <strong class="d-block text-dark mb-1"><i class="bi bi-train-front me-1 text-primary"></i>Transit Gateways</strong>
+                                {% if destination.nearest_railway_station %}<div>Nearest Railway: {{ destination.nearest_railway_station }}</div>{% endif %}
+                                {% if destination.nearest_airport %}<div>Nearest Airport: {{ destination.nearest_airport }}</div>{% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if destination.how_to_reach or destination.nearby_places_text %}
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border h-100 small">
+                                <strong class="d-block text-dark mb-1"><i class="bi bi-signpost-2 me-1 text-success"></i>How to Reach &amp; Nearby</strong>
+                                {% if destination.how_to_reach %}<div>{{ destination.how_to_reach }}</div>{% endif %}
+                                {% if destination.nearby_places_text %}<div class="text-muted mt-1">Nearby: {{ destination.nearby_places_text }}</div>{% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
                     </div>
                     {% endif %}
                 </div>
@@ -763,21 +790,34 @@
                     </h5>
 
                     <!-- Leaflet Destination Map -->
+                    {% if destination.latitude and destination.longitude %}
                     <div id="destinationMap" class="detail-map mb-3"></div>
 
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <span class="small text-muted">
                             GPS: <strong>{{ destination.latitude|floatformat:5 }}, {{ destination.longitude|floatformat:5 }}</strong>
                         </span>
-                        <a href="{% url 'destinations:kerala_map' %}?place={{ destination.slug }}" class="btn btn-outline-success btn-sm">
-                            <i class="bi bi-compass me-1"></i>Open in Kerala Map
-                        </a>
+                        <div class="d-flex gap-2">
+                            <a href="https://www.openstreetmap.org/directions?to={{ destination.latitude }}%2C{{ destination.longitude }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-sign-turn-right me-1"></i>Directions
+                            </a>
+                            <a href="{% if destination.state and destination.state.code != 'KL' %}{% url 'destinations:india_map' %}?state={{ destination.state.slug }}{% else %}{% url 'destinations:kerala_map' %}?place={{ destination.slug }}{% endif %}" class="btn btn-outline-success btn-sm">
+                                <i class="bi bi-compass me-1"></i>View on Map
+                            </a>
+                        </div>
                     </div>
+                    {% else %}
+                    <div class="alert alert-light border small text-center py-4 mb-3">
+                        <i class="bi bi-geo-alt text-warning fs-4 d-block mb-1"></i>
+                        <strong>GPS Coordinates Pending Verification</strong><br>
+                        <span class="text-muted">Location coordinates for {{ destination.name }} have not yet been field-verified.</span>
+                    </div>
+                    {% endif %}
 
                     <!-- Contact & Web Channels -->
                     <div class="p-3 bg-light rounded-3 border mb-3">
                         <h6 class="fw-bold small text-dark mb-2"><i class="bi bi-telephone-fill text-success me-1"></i>Official Tourism Helpdesk</h6>
-                        <p class="small text-muted mb-1">{{ destination.contact_info|default:"+91 471 2321132 / 1800-425-4747" }}</p>
+                        <p class="small text-muted mb-1">{% if destination.contact_info %}{{ destination.contact_info }}{% elif destination.state and destination.state.tourism_helpline %}{{ destination.state.tourism_helpline }}{% else %}1800-11-1363 (India Tourism Helpline){% endif %}</p>
                         {% if destination.official_email %}
                         <p class="small text-muted mb-1"><i class="bi bi-envelope me-1"></i>{{ destination.official_email }}</p>
                         {% endif %}
@@ -865,42 +905,44 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const lat = {{ destination.latitude }};
-    const lng = {{ destination.longitude }};
+    const lat = {{ destination.latitude|default:"null" }};
+    const lng = {{ destination.longitude|default:"null" }};
+    const mapContainer = document.getElementById('destinationMap');
+    if (lat !== null && lng !== null && mapContainer) {
+        const map = L.map('destinationMap', {
+            center: [lat, lng],
+            zoom: 14,
+            scrollWheelZoom: false
+        });
 
-    const map = L.map('destinationMap', {
-        center: [lat, lng],
-        zoom: 14,
-        scrollWheelZoom: false
-    });
+        const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors'
+        }).addTo(map);
 
-    const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19,
-        attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors'
-    }).addTo(map);
+        const openTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+            maxZoom: 17,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors | OpenTopoMap'
+        });
 
-    const openTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        maxZoom: 17,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors | OpenTopoMap'
-    });
+        const esriImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri'
+        });
 
-    const esriImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19,
-        attribution: 'Tiles &copy; Esri'
-    });
+        L.control.layers({
+            "Street Map": esriStreet,
+            "Topographic": openTopo,
+            "Satellite": esriImagery
+        }).addTo(map);
 
-    L.control.layers({
-        "Street Map": esriStreet,
-        "Topographic": openTopo,
-        "Satellite": esriImagery
-    }).addTo(map);
+        const marker = L.marker([lat, lng]).addTo(map);
+        marker.bindPopup("<strong>{{ destination.name|escapejs }}</strong><br>{{ destination.village_locality|escapejs }}").openPopup();
 
-    const marker = L.marker([lat, lng]).addTo(map);
-    marker.bindPopup("<strong>{{ destination.name|escapejs }}</strong><br>{{ destination.village_locality|escapejs }}").openPopup();
-
-    setTimeout(function() {
-        map.invalidateSize();
-    }, 250);
+        setTimeout(function() {
+            map.invalidateSize();
+        }, 250);
+    }
 
     // Review Submission
     const submitBtn = document.getElementById('submitReviewBtn');

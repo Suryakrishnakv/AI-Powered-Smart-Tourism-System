@@ -86,6 +86,11 @@ class District(VerifiableDataModel):
     official_dtpc_website = models.URLField(max_length=500, blank=True, verbose_name="Official DTPC / District Portal")
     dtpc_contact = models.CharField(max_length=200, blank=True, verbose_name="District Helpline / Contact")
     is_active = models.BooleanField(default=True, db_index=True)
+    requires_additional_research = models.BooleanField(
+        default=False,
+        help_text="True when verified attractions in PostgreSQL remain below target coverage threshold",
+    )
+    research_notes = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering = ['name']
@@ -177,6 +182,7 @@ class Destination(VerifiableDataModel):
     Inherits VerifiableDataModel for strict source provenance & verification status.
     """
     name = models.CharField(max_length=200, verbose_name="Destination Name")
+    alternative_name = models.CharField(max_length=200, blank=True, verbose_name="Alternative / Local Name")
     slug = models.SlugField(max_length=200, unique=True)
     country = models.ForeignKey(Country, on_delete=models.PROTECT, null=True, blank=True, related_name='destinations')
     state = models.ForeignKey(StateOrUT, on_delete=models.PROTECT, null=True, blank=True, related_name='destinations')
@@ -196,8 +202,8 @@ class Destination(VerifiableDataModel):
     village_locality = models.CharField(max_length=150, blank=True, verbose_name="Village / Locality / Taluk")
     full_address = models.TextField(blank=True, verbose_name="Full Official Address")
     
-    latitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="GPS Latitude")
-    longitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="GPS Longitude")
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name="GPS Latitude")
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name="GPS Longitude")
     
     main_image = models.ImageField(upload_to='destinations/', blank=True, null=True, verbose_name="Uploaded Cover Image")
     main_image_url = models.URLField(max_length=500, blank=True, help_text="Verified high-res URL (Kerala Tourism / Wikimedia Commons)")
@@ -208,6 +214,10 @@ class Destination(VerifiableDataModel):
     entry_fee = models.CharField(max_length=150, blank=True, help_text="Official entry ticket fee structure or 'Free / No Entry Fee'")
     opening_hours = models.CharField(max_length=150, blank=True, help_text="Official visiting hours (e.g. 9:00 AM - 5:00 PM)")
     best_time_to_visit = models.CharField(max_length=100, blank=True, default="October to March")
+    nearest_railway_station = models.CharField(max_length=150, blank=True)
+    nearest_airport = models.CharField(max_length=150, blank=True)
+    how_to_reach = models.TextField(blank=True)
+    nearby_places_text = models.TextField(blank=True)
     contact_info = models.CharField(max_length=200, blank=True, verbose_name="Official Contact / Help Desk")
     official_website = models.URLField(max_length=500, blank=True, verbose_name="Official Webpage")
     official_email = models.EmailField(blank=True, verbose_name="Official Contact Email")

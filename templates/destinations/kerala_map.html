@@ -1643,20 +1643,30 @@ document.addEventListener('DOMContentLoaded', function () {
         // Recalculate distances if user location exists
         if (userLocation) {
             visibleDestinations.forEach(dest => {
-                dest.distance_km = parseFloat(calculateHaversine(userLocation.lat, userLocation.lng, dest.lat, dest.lng).toFixed(1));
+                if (dest.lat != null && dest.lng != null) {
+                    dest.distance_km = parseFloat(calculateHaversine(userLocation.lat, userLocation.lng, dest.lat, dest.lng).toFixed(1));
+                }
             });
             const nearbyActive = document.getElementById('pane-nearby').classList.contains('active');
             if (nearbyActive) {
-                visibleDestinations.sort((a, b) => a.distance_km - b.distance_km);
+                visibleDestinations.sort((a, b) => (a.distance_km ?? 999999) - (b.distance_km ?? 999999));
             }
         }
 
         populateMarkers(visibleDestinations);
         renderDestinationsList(visibleDestinations);
 
-        if (shouldFitBounds && visibleDestinations.length > 0) {
-            const bounds = L.latLngBounds(visibleDestinations.map(d => [d.lat, d.lng]));
-            map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+        if (shouldFitBounds) {
+            const coordDestinations = visibleDestinations.filter(d => d.lat != null && d.lng != null);
+            if (coordDestinations.length > 0) {
+                const bounds = L.latLngBounds(coordDestinations.map(d => [d.lat, d.lng]));
+                map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+            } else if (stateSlug) {
+                const stMeta = (typeof statesData !== 'undefined' ? statesData : []).find(s => s.slug === stateSlug);
+                if (stMeta && stMeta.lat != null && stMeta.lng != null) {
+                    map.setView([stMeta.lat, stMeta.lng], 7);
+                }
+            }
         }
     }
 
@@ -2524,10 +2534,18 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Check deep-link filters (?category=...&district=...) before initial render
+    // Check deep-link filters (?state=...&category=...&district=...) before initial render
     const urlParams = new URLSearchParams(window.location.search);
+    const stateParam = urlParams.get('state') || document.getElementById('stateFilter')?.value || '';
     const catParam = urlParams.get('category');
     const distParam = urlParams.get('district');
+    if (stateParam) {
+        const stateSel = document.getElementById('stateFilter');
+        if (stateSel && Array.from(stateSel.options).some(o => o.value === stateParam)) {
+            stateSel.value = stateParam;
+            syncDistrictOptionsForState(stateParam);
+        }
+    }
     if (catParam) {
         const catSel = document.getElementById('categoryFilter');
         if (catSel && Array.from(catSel.options).some(o => o.value === catParam)) {
@@ -2542,7 +2560,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Initial Render (Strictly filtered by default to VERIFIED destinations!)
-    applyFilters(Boolean(catParam || distParam));
+    applyFilters(Boolean(stateParam || catParam || distParam));
 
     // Initial check for query param (e.g. ?place=kovalam-beach&add_to_trip=1 or ?recommended=1)
     const placeParam = urlParams.get('place');
@@ -2555,8 +2573,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (recList.length > 0) {
             populateMarkers(recList);
             renderDestinationsList(recList);
-            const bounds = L.latLngBounds(recList.map(d => [d.lat, d.lng]));
-            map.fitBounds(bounds, { padding: [45, 45], maxZoom: 12 });
+            const recCoords = recList.filter(d => d.lat != null && d.lng != null);
+            if (recCoords.length > 0) {
+                const bounds = L.latLngBounds(recCoords.map(d => [d.lat, d.lng]));
+                map.fitBounds(bounds, { padding: [45, 45], maxZoom: 12 });
+            }
             document.getElementById('visibleCountBadge').textContent = `${recList.length} AI Picks`;
         }
     }

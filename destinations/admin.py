@@ -112,10 +112,10 @@ class DistrictTourismCoverageFilter(admin.SimpleListFilter):
 class DistrictAdmin(admin.ModelAdmin):
     list_display = (
         'name', 'state', 'district_code', 'headquarters',
-        'destination_count', 'verification_status', 'last_verified_date', 'is_active',
+        'destination_count', 'verification_status', 'requires_additional_research', 'last_verified_date', 'is_active',
     )
-    search_fields = ('name', 'former_names', 'headquarters', 'district_code', 'state__name', 'source_name')
-    list_filter = ('state', 'verification_status', DistrictTourismCoverageFilter, 'is_active')
+    search_fields = ('name', 'former_names', 'headquarters', 'district_code', 'state__name', 'source_name', 'research_notes')
+    list_filter = ('state', 'verification_status', 'requires_additional_research', DistrictTourismCoverageFilter, 'is_active')
     list_select_related = ('state',)
     prepopulated_fields = {'slug': ('name',)}
     actions = ['mark_districts_verified', 'mark_districts_pending']
@@ -158,11 +158,14 @@ class DestinationAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Basic Destination Information", {
-            'fields': ('name', 'slug', 'district', 'category', 'short_description', 'detailed_description', 'is_featured')
+            'fields': ('name', 'alternative_name', 'slug', 'state', 'district', 'city', 'tourism_region', 'category', 'short_description', 'detailed_description', 'is_featured')
         }),
         ("Location & Verified GPS Coordinates", {
             'fields': ('village_locality', 'full_address', 'latitude', 'longitude'),
-            'description': "Coordinates must be strictly verified within official Kerala district boundaries."
+            'description': "Coordinates must be strictly verified within official state and district boundaries."
+        }),
+        ("Transport & Nearby Connectivity", {
+            'fields': ('nearest_railway_station', 'nearest_airport', 'how_to_reach', 'nearby_places_text')
         }),
         ("Photography & Media", {
             'fields': ('main_image', 'main_image_url', 'image_caption', 'image_attribution')
