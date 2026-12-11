@@ -11,6 +11,8 @@ from .models import (
     Destination,
     DestinationEntryFee,
     DestinationImage,
+    ImportBatch,
+    StateProgress,
     DestinationOperatingSchedule,
     DestinationPermit,
     DestinationReview,
@@ -392,4 +394,18 @@ class AttractionSiteAdmin(admin.ModelAdmin):
     list_filter = ('verification_status', 'is_active')
     search_fields = ('name', 'destination__name', 'site_type')
     prepopulated_fields = {'slug': ('name',)}
+
+
+@admin.register(StateProgress)
+class StateProgressAdmin(admin.ModelAdmin):
+    list_display = ('state', 'status', 'target_per_district', 'git_commit_hash', 'git_pushed', 'last_imported_at')
+    list_filter = ('status', 'git_pushed')
+    search_fields = ('state__name', 'state__code', 'git_commit_hash')
+
+
+@admin.register(ImportBatch)
+class ImportBatchAdmin(admin.ModelAdmin):
+    list_display = ('state', 'source_file', 'created_count', 'reused_count', 'updated_count', 'skipped_bad_coords', 'status', 'created_at')
+    list_filter = ('status', 'source_format', 'state')
+    search_fields = ('state__name', 'source_file', 'summary_notes')
 

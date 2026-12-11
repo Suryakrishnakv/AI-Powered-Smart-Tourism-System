@@ -11,6 +11,7 @@ urlpatterns = [
     path('data-quality/', views.data_quality_center_view, name='data_quality'),
     path('reports/', views.reports_hub_view, name='reports'),
     path('geography/', views.geography_coverage_view, name='geography_coverage'),
+    path('national-progress/', views.national_progress_dashboard_view, name='national_progress'),
     path('andhra-pradesh/', views.andhra_pradesh_admin_dashboard_view, name='ap_dashboard'),
     path('andhra-pradesh/export/', views.export_ap_inventory_csv_view, name='ap_export_csv'),
     path('export/', views.export_report_download_view, name='export_report'),

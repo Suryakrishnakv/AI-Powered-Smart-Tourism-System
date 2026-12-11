@@ -908,3 +908,68 @@ class AttractionSite(VerifiableDataModel):
 
     def __str__(self):
         return f'{self.name} ({self.destination.name})'
+
+
+class StateProgress(models.Model):
+    """
+    Phase 8 Master Progress Tracking for each State & Union Territory across All-India expansion.
+    Honesty rule: NEVER mark COMPLETED while verified district depth or GPS/source verification remains incomplete.
+    """
+    class ProgressStatus(models.TextChoices):
+        NOT_STARTED = 'NOT_STARTED', 'Not Started'
+        RESEARCHING = 'RESEARCHING', 'Researching'
+        DATA_COLLECTION = 'DATA_COLLECTION', 'Data Collection In Progress'
+        IMPORT_IN_PROGRESS = 'IMPORT_IN_PROGRESS', 'Import In Progress'
+        VALIDATION_IN_PROGRESS = 'VALIDATION_IN_PROGRESS', 'Validation In Progress'
+        COMPLETED = 'COMPLETED', 'Completed'
+        COMPLETED_WITH_PENDING = 'COMPLETED_WITH_PENDING', 'Completed With Pending Verification'
+        FAILED = 'FAILED', 'Failed / Requires Attention'
+
+    state = models.OneToOneField(
+        StateOrUT, on_delete=models.CASCADE, related_name='progress_tracker'
+    )
+    status = models.CharField(
+        max_length=32, choices=ProgressStatus.choices, default=ProgressStatus.NOT_STARTED, db_index=True
+    )
+    target_per_district = models.PositiveSmallIntegerField(default=50)
+    git_commit_hash = models.CharField(max_length=40, blank=True)
+    git_commit_message = models.CharField(max_length=255, blank=True)
+    git_pushed = models.BooleanField(default=False)
+    notes = models.TextField(blank=True)
+    last_imported_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['state__region_type', 'state__name']
+        verbose_name = 'State / UT Progress Tracker'
+        verbose_name_plural = 'State / UT Progress Trackers'
+
+    def __str__(self):
+        return f"{self.state.name} [{self.get_status_display()}]"
+
+
+class ImportBatch(models.Model):
+    """
+    Auditable import execution record supporting resumable state-wise and district-wise imports.
+    """
+    state = models.ForeignKey(StateOrUT, on_delete=models.CASCADE, related_name='import_batches')
+    source_file = models.CharField(max_length=255)
+    source_format = models.CharField(max_length=16, default='json')
+    created_count = models.PositiveIntegerField(default=0)
+    reused_count = models.PositiveIntegerField(default=0)
+    updated_count = models.PositiveIntegerField(default=0)
+    skipped_bad_coords = models.PositiveIntegerField(default=0)
+    unknown_districts_count = models.PositiveIntegerField(default=0)
+    verified_after_import = models.PositiveIntegerField(default=0)
+    pending_after_import = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=32, default='COMPLETED')
+    summary_notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Destination Import Batch'
+        verbose_name_plural = 'Destination Import Batches'
+
+    def __str__(self):
+        return f"{self.state.code} Import ({self.created_at:%Y-%m-%d %H:%M}) +{self.created_count}"

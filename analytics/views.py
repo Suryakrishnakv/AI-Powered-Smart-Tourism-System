@@ -411,3 +411,17 @@ def export_ap_inventory_csv_view(request):
     response = HttpResponse(csv_content, content_type='text/csv; charset=utf-8')
     response['Content-Disposition'] = 'attachment; filename="andhra_pradesh_district_inventory.csv"'
     return response
+
+
+@admin_page_required
+def national_progress_dashboard_view(request):
+    """
+    Master Progress Tracking Dashboard across all 28 Indian States & 8 Union Territories.
+    Displays live PostgreSQL counts, district 50+ target completion, ImportBatch logs, and Git commit status.
+    """
+    from destinations.services.state_importer import get_national_progress_report
+
+    report = get_national_progress_report()
+    return render(request, 'analytics/national_progress_dashboard.html', {
+        'report': report,
+    })
