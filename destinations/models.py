@@ -4,7 +4,7 @@ from django.db import models
 from django.db.models import Q, F
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.urls import reverse
 from django.utils import timezone
 from core.models import VerifiableDataModel, validate_india_lat_lng
@@ -318,9 +318,14 @@ class Destination(VerifiableDataModel):
 
     @property
     def display_image_url(self):
-        """Returns uploaded image URL if available, else external verified URL, else category fallback."""
+        """Returns primary uploaded/URL image cleanly without extra N+1 gallery queries on listing pages."""
         if self.main_image:
             return self.main_image.url
+        cache = getattr(self, '_prefetched_objects_cache', {})
+        if 'gallery_images' in cache:
+            for g in cache['gallery_images']:
+                if g.is_primary and g.display_image_url:
+                    return g.display_image_url
         if self.main_image_url:
             return self.main_image_url
         return self.fallback_image_url
@@ -378,27 +383,80 @@ class DestinationReview(models.Model):
         return f"{self.user.username} - {self.destination.name} ({self.rating}★)"
 
 
+def validate_image_file_size(file_obj):
+    """Enforce <= 5 MB maximum upload size for destination gallery uploads."""
+    if file_obj and getattr(file_obj, 'size', 0) > 5 * 1024 * 1024:
+        raise ValidationError('Uploaded image file size must not exceed 5 MB.')
+
+
 class DestinationImage(models.Model):
     """
-    Multiple gallery images for a destination with full license and credit tracking.
+    Multiple verified gallery images for a single destination with primary thumbnail,
+    ordering, alt text, source provenance, and Creative Commons attribution tracking.
     """
     destination = models.ForeignKey(Destination, on_delete=models.CASCADE, related_name='gallery_images')
-    image = models.ImageField(upload_to='destinations/gallery/', blank=True, null=True)
-    image_url = models.URLField(max_length=500, blank=True, help_text="Verified Wikimedia Commons image URL")
+    image = models.ImageField(
+        upload_to='destinations/gallery/',
+        blank=True,
+        null=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif']),
+            validate_image_file_size,
+        ],
+    )
+    image_url = models.URLField(max_length=500, blank=True, help_text="Verified Wikimedia Commons or official tourism image URL")
+    title = models.CharField(max_length=200, blank=True, verbose_name="Image Title")
     caption = models.CharField(max_length=255, blank=True)
+    alt_text = models.CharField(max_length=255, blank=True, verbose_name="Accessible Alt Text")
     source_name = models.CharField(max_length=200, blank=True, default="Wikimedia Commons")
     source_url = models.URLField(max_length=500, blank=True)
     license_info = models.CharField(max_length=150, blank=True, default="Creative Commons Attribution-Share Alike")
     photographer_attribution = models.CharField(max_length=200, blank=True)
+    display_order = models.PositiveSmallIntegerField(default=0, db_index=True, verbose_name="Display Order")
+    is_primary = models.BooleanField(default=False, db_index=True, verbose_name="Primary Thumbnail")
+    is_verified = models.BooleanField(default=False, db_index=True, verbose_name="Verified Relevance")
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ['id']
+        ordering = ['-is_primary', 'display_order', 'id']
         verbose_name = "Destination Gallery Image"
         verbose_name_plural = "Destination Gallery Images"
+        indexes = [
+            models.Index(fields=['destination', 'is_primary']),
+            models.Index(fields=['destination', 'display_order']),
+        ]
 
     def __str__(self):
-        return f"Gallery image for {self.destination.name}"
+        return f"{self.title or 'Gallery image'} for {self.destination.name}"
+
+    def clean(self):
+        super().clean()
+        if not self.image and not (self.image_url or '').strip():
+            raise ValidationError('Provide either an uploaded image file or a verified image URL.')
+        if self.image_url:
+            clean_url = self.image_url.strip()
+            dup_qs = DestinationImage.objects.filter(destination_id=self.destination_id, image_url=clean_url)
+            if self.pk:
+                dup_qs = dup_qs.exclude(pk=self.pk)
+            if dup_qs.exists():
+                raise ValidationError({'image_url': 'This image URL is already attached to this destination.'})
+
+    def save(self, *args, **kwargs):
+        if self.destination_id and not self.alt_text:
+            self.alt_text = (self.caption or self.title or f"{self.destination.name} view")[:255]
+        if self.destination_id and not self.title:
+            self.title = (self.caption or self.destination.name)[:200]
+        super().save(*args, **kwargs)
+        if self.is_primary and self.destination_id:
+            DestinationImage.objects.filter(
+                destination_id=self.destination_id, is_primary=True
+            ).exclude(pk=self.pk).update(is_primary=False)
+            # Keep parent Destination primary thumbnail aligned cleanly for fast card rendering
+            if self.image and self.destination.main_image != self.image:
+                Destination.objects.filter(pk=self.destination_id).update(main_image=self.image.name)
+            elif self.image_url and self.destination.main_image_url != self.image_url:
+                Destination.objects.filter(pk=self.destination_id).update(main_image_url=self.image_url)
 
     @property
     def display_image_url(self):
