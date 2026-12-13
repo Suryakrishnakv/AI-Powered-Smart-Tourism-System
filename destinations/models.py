@@ -181,8 +181,16 @@ class Destination(VerifiableDataModel):
     Real tourist destination belonging strictly to an Indian State/UT and District.
     Inherits VerifiableDataModel for strict source provenance & verification status.
     """
+    class AttractionType(models.TextChoices):
+        MAJOR = 'MAJOR', 'Major Attraction'
+        POPULAR = 'POPULAR', 'Popular Attraction'
+        LESSER_KNOWN = 'LESSER_KNOWN', 'Lesser-Known Place'
+        LOCAL = 'LOCAL', 'Local Sightseeing'
+        HIDDEN_GEM = 'HIDDEN_GEM', 'Hidden Gem'
+
     name = models.CharField(max_length=200, verbose_name="Destination Name")
     alternative_name = models.CharField(max_length=200, blank=True, verbose_name="Alternative / Local Name")
+    local_language_name = models.CharField(max_length=200, blank=True, verbose_name="Local Language Name")
     slug = models.SlugField(max_length=200, unique=True)
     country = models.ForeignKey(Country, on_delete=models.PROTECT, null=True, blank=True, related_name='destinations')
     state = models.ForeignKey(StateOrUT, on_delete=models.PROTECT, null=True, blank=True, related_name='destinations')
@@ -196,9 +204,23 @@ class Destination(VerifiableDataModel):
         related_name='destinations',
     )
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='destinations', verbose_name="Category")
-    
+    subcategory = models.CharField(max_length=120, blank=True, verbose_name="Subcategory")
+    attraction_type = models.CharField(
+        max_length=24,
+        choices=AttractionType.choices,
+        default=AttractionType.POPULAR,
+        db_index=True,
+        verbose_name="Attraction Tier",
+    )
+
     short_description = models.TextField(max_length=500, verbose_name="Brief Summary")
     detailed_description = models.TextField(verbose_name="Detailed Description")
+    tourist_significance = models.TextField(blank=True, verbose_name="Tourist & Cultural Significance")
+    research_source_urls = models.TextField(
+        blank=True,
+        verbose_name="Research & Reference Source URLs",
+        help_text="Newline or comma-separated multi-source verification URLs",
+    )
     village_locality = models.CharField(max_length=150, blank=True, verbose_name="Village / Locality / Taluk")
     full_address = models.TextField(blank=True, verbose_name="Full Official Address")
     
@@ -973,3 +995,57 @@ class ImportBatch(models.Model):
 
     def __str__(self):
         return f"{self.state.code} Import ({self.created_at:%Y-%m-%d %H:%M}) +{self.created_count}"
+
+
+class DistrictDiscoveryAudit(models.Model):
+    """
+    Section 6 Missing Tourist Places Audit System tracking district-by-district coverage
+    across Famous, Lesser-Known, and Local attractions without capping at 50 places.
+    """
+    class CoverageStatus(models.TextChoices):
+        NOT_STARTED = 'NOT_STARTED', 'Research Not Started'
+        IN_PROGRESS = 'IN_PROGRESS', 'Research In Progress'
+        INITIAL_COMPLETE = 'INITIAL_COMPLETE', 'Initial Collection Complete'
+        MISSING_AUDIT_COMPLETE = 'MISSING_AUDIT_COMPLETE', 'Missing Places Audit Complete'
+        VERIFICATION_PENDING = 'VERIFICATION_PENDING', 'Verification Pending'
+        VERIFIED = 'VERIFIED', 'Verified'
+        NEEDS_MORE_RESEARCH = 'NEEDS_MORE_RESEARCH', 'Needs More Research'
+
+    district = models.OneToOneField(
+        District, on_delete=models.CASCADE, related_name='discovery_audit'
+    )
+    state = models.ForeignKey(
+        StateOrUT, on_delete=models.CASCADE, related_name='district_audits'
+    )
+    existing_count = models.PositiveIntegerField(default=0)
+    famous_discovered = models.PositiveIntegerField(default=0)
+    famous_present = models.PositiveIntegerField(default=0)
+    famous_missing = models.PositiveIntegerField(default=0)
+    lesser_known_discovered = models.PositiveIntegerField(default=0)
+    lesser_known_present = models.PositiveIntegerField(default=0)
+    lesser_known_missing = models.PositiveIntegerField(default=0)
+    local_discovered = models.PositiveIntegerField(default=0)
+    local_present = models.PositiveIntegerField(default=0)
+    local_missing = models.PositiveIntegerField(default=0)
+    new_added = models.PositiveIntegerField(default=0)
+    pending_verification_count = models.PositiveIntegerField(default=0)
+    missing_gps_count = models.PositiveIntegerField(default=0)
+    missing_image_count = models.PositiveIntegerField(default=0)
+    research_sources = models.TextField(blank=True)
+    audit_notes = models.TextField(blank=True)
+    last_research_date = models.DateField(null=True, blank=True)
+    coverage_status = models.CharField(
+        max_length=32,
+        choices=CoverageStatus.choices,
+        default=CoverageStatus.NEEDS_MORE_RESEARCH,
+        db_index=True,
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['state__name', 'district__name']
+        verbose_name = 'District Discovery & Missing-Places Audit'
+        verbose_name_plural = 'District Discovery & Missing-Places Audits'
+
+    def __str__(self):
+        return f"{self.district.name} ({self.state.code}) — {self.get_coverage_status_display()}"

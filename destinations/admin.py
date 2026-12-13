@@ -13,6 +13,7 @@ from .models import (
     DestinationImage,
     ImportBatch,
     StateProgress,
+    DistrictDiscoveryAudit,
     DestinationOperatingSchedule,
     DestinationPermit,
     DestinationReview,
@@ -149,18 +150,18 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Destination)
 class DestinationAdmin(admin.ModelAdmin):
     list_display = (
-        'name', 'district', 'category', 'village_locality',
+        'name', 'district', 'category', 'attraction_type', 'village_locality',
         'latitude', 'longitude', 'verification_status', 'last_verified_date', 'is_featured'
     )
-    search_fields = ('name', 'village_locality', 'full_address', 'source_name', 'permit_requirements')
-    list_filter = ('district', 'category', 'verification_status', MissingCoordinatesFilter, DuplicateRecordsFilter, 'is_featured')
+    search_fields = ('name', 'alternative_name', 'local_language_name', 'village_locality', 'full_address', 'source_name', 'permit_requirements')
+    list_filter = ('district', 'category', 'attraction_type', 'verification_status', MissingCoordinatesFilter, DuplicateRecordsFilter, 'is_featured')
     prepopulated_fields = {'slug': ('name',)}
     inlines = [DestinationImageInline, DestinationReviewInline]
     actions = ['mark_as_verified', 'mark_as_pending', 'mark_as_expired', 'update_verification_date_today']
 
     fieldsets = (
         ("Basic Destination Information", {
-            'fields': ('name', 'alternative_name', 'slug', 'state', 'district', 'city', 'tourism_region', 'category', 'short_description', 'detailed_description', 'is_featured')
+            'fields': ('name', 'alternative_name', 'local_language_name', 'slug', 'state', 'district', 'city', 'tourism_region', 'category', 'subcategory', 'attraction_type', 'short_description', 'detailed_description', 'tourist_significance', 'is_featured')
         }),
         ("Location & Verified GPS Coordinates", {
             'fields': ('village_locality', 'full_address', 'latitude', 'longitude'),
@@ -183,7 +184,7 @@ class DestinationAdmin(admin.ModelAdmin):
             'fields': ('contact_info', 'official_website', 'official_email')
         }),
         ("Data Verification Provenance", {
-            'fields': ('source_name', 'source_url', 'verification_status', 'last_verified_date', 'valid_until', 'verified_by')
+            'fields': ('source_name', 'source_url', 'research_source_urls', 'verification_status', 'last_verified_date', 'valid_until', 'verified_by')
         }),
     )
 
@@ -408,4 +409,15 @@ class ImportBatchAdmin(admin.ModelAdmin):
     list_display = ('state', 'source_file', 'created_count', 'reused_count', 'updated_count', 'skipped_bad_coords', 'status', 'created_at')
     list_filter = ('status', 'source_format', 'state')
     search_fields = ('state__name', 'source_file', 'summary_notes')
+
+
+@admin.register(DistrictDiscoveryAudit)
+class DistrictDiscoveryAuditAdmin(admin.ModelAdmin):
+    list_display = (
+        'district', 'state', 'existing_count', 'famous_missing',
+        'lesser_known_missing', 'local_missing', 'new_added',
+        'pending_verification_count', 'coverage_status', 'last_research_date'
+    )
+    list_filter = ('coverage_status', 'state')
+    search_fields = ('district__name', 'state__name', 'research_sources', 'audit_notes')
 

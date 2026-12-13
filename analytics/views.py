@@ -417,11 +417,39 @@ def export_ap_inventory_csv_view(request):
 def national_progress_dashboard_view(request):
     """
     Master Progress Tracking Dashboard across all 28 Indian States & 8 Union Territories.
-    Displays live PostgreSQL counts, district 50+ target completion, ImportBatch logs, and Git commit status.
+    Displays live PostgreSQL counts, district 50+ target completion, Missing Destination Audits, ImportBatch logs, and Git commit status.
     """
+    from destinations.models import DistrictDiscoveryAudit, StateOrUT
+    from destinations.services.discovery_audit import sync_district_discovery_audits
     from destinations.services.state_importer import get_national_progress_report
 
     report = get_national_progress_report()
+    if not DistrictDiscoveryAudit.objects.exists():
+        sync_district_discovery_audits()
+
+    audit_state_slug = request.GET.get('audit_state', '').strip()
+    audit_status = request.GET.get('audit_status', '').strip()
+    audit_qs = DistrictDiscoveryAudit.objects.select_related('state', 'district').order_by('state__name', 'district__name')
+    if audit_state_slug:
+        audit_qs = audit_qs.filter(state__slug=audit_state_slug)
+    if audit_status:
+        audit_qs = audit_qs.filter(coverage_status=audit_status)
+
+    audit_summary = {
+        'total_audited': DistrictDiscoveryAudit.objects.count(),
+        'needs_more': DistrictDiscoveryAudit.objects.filter(coverage_status=DistrictDiscoveryAudit.CoverageStatus.NEEDS_MORE_RESEARCH).count(),
+        'audit_complete': DistrictDiscoveryAudit.objects.filter(coverage_status__in=[
+            DistrictDiscoveryAudit.CoverageStatus.MISSING_AUDIT_COMPLETE,
+            DistrictDiscoveryAudit.CoverageStatus.VERIFIED,
+            DistrictDiscoveryAudit.CoverageStatus.VERIFICATION_PENDING,
+        ]).count(),
+    }
     return render(request, 'analytics/national_progress_dashboard.html', {
         'report': report,
+        'district_audits': list(audit_qs[:150]),
+        'audit_summary': audit_summary,
+        'audit_states': StateOrUT.objects.all().order_by('name'),
+        'audit_statuses': DistrictDiscoveryAudit.CoverageStatus.choices,
+        'audit_state_slug': audit_state_slug,
+        'audit_status': audit_status,
     })

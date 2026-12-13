@@ -13,10 +13,10 @@
             <a href="{% url 'destinations:india_map' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-map me-1"></i>Open National Map</a>
         </div>
 
-        <form method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4 row g-2 align-items-end">
+        <form method="get" id="indiaSearchForm" class="card border-0 shadow-sm rounded-4 p-3 mb-4 row g-2 align-items-end">
             <div class="col-md-3">
-                <label class="form-label small fw-bold mb-1">Keyword / City / Attraction</label>
-                <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="e.g. Munnar, Taj Mahal, Ooty...">
+                <label class="form-label small fw-bold mb-1">Keyword / Attraction / Local Name</label>
+                <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="e.g. Munnar, waterfall, fort, village...">
             </div>
             <div class="col-md-2">
                 <label class="form-label small fw-bold mb-1">State / UT</label>
@@ -45,15 +45,81 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-1">
-                <label class="form-label small fw-bold mb-1">Season</label>
-                <input type="text" name="season" value="{{ filters.season }}" class="form-control form-control-sm" placeholder="Oct/Winter">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Town / Village / Locality</label>
+                <input type="text" name="locality" value="{{ filters.locality }}" class="form-control form-control-sm" placeholder="e.g. Ziro, Majuli, Hampi...">
             </div>
-            <div class="col-md-2 d-flex gap-1">
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Attraction Tier</label>
+                <select name="attraction_type" class="form-select form-select-sm">
+                    <option value="">All Tiers</option>
+                    {% for val, label in attraction_types %}
+                    <option value="{{ val }}" {% if filters.attraction_type == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Experience Theme</label>
+                <select name="theme" class="form-select form-select-sm">
+                    <option value="">All Themes</option>
+                    <option value="nature" {% if filters.theme == 'nature' %}selected{% endif %}>Nature &amp; Wildlife</option>
+                    <option value="historical" {% if filters.theme == 'historical' %}selected{% endif %}>Historical &amp; Forts</option>
+                    <option value="religious" {% if filters.theme == 'religious' %}selected{% endif %}>Religious &amp; Spiritual</option>
+                    <option value="adventure" {% if filters.theme == 'adventure' %}selected{% endif %}>Adventure &amp; Trekking</option>
+                    <option value="cultural" {% if filters.theme == 'cultural' %}selected{% endif %}>Cultural &amp; Villages</option>
+                    <option value="family" {% if filters.theme == 'family' %}selected{% endif %}>Family &amp; Gardens</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Verification / Freshness</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="all" {% if filters.status == 'all' or not filters.status %}selected{% endif %}>All Places</option>
+                    <option value="verified" {% if filters.status == 'verified' %}selected{% endif %}>Verified Only</option>
+                    <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending Verification</option>
+                    <option value="new" {% if filters.status == 'new' %}selected{% endif %}>Newly Added (14d)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Season</label>
+                <input type="text" name="season" value="{{ filters.season }}" class="form-control form-control-sm" placeholder="Oct / Winter">
+            </div>
+            <input type="hidden" name="lat" id="searchLat" value="{{ filters.lat }}">
+            <input type="hidden" name="lng" id="searchLng" value="{{ filters.lng }}">
+            <input type="hidden" name="radius" id="searchRad" value="{{ filters.radius|default:'100' }}">
+            <div class="col-md-4 d-flex gap-1 flex-wrap">
                 <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Search</button>
+                <button type="button" id="nearMeSearchBtn" class="btn btn-outline-primary btn-sm" title="Find nearby attractions using GPS"><i class="bi bi-geo-alt me-1"></i>Nearby</button>
                 <a href="{% url 'destinations:india_search' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
             </div>
         </form>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+            <span class="small text-muted me-1 align-self-center">Quick Discover:</span>
+            <a href="?attraction_type=MAJOR" class="badge text-decoration-none {% if filters.attraction_type == 'MAJOR' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Major Attractions</a>
+            <a href="?attraction_type=LESSER_KNOWN" class="badge text-decoration-none {% if filters.attraction_type == 'LESSER_KNOWN' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Lesser-Known Places</a>
+            <a href="?attraction_type=HIDDEN_GEM" class="badge text-decoration-none {% if filters.attraction_type == 'HIDDEN_GEM' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Hidden Gems</a>
+            <a href="?attraction_type=LOCAL" class="badge text-decoration-none {% if filters.attraction_type == 'LOCAL' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Local Sightseeing</a>
+            <a href="?status=new" class="badge text-decoration-none {% if filters.status == 'new' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Newly Added</a>
+            <a href="?theme=nature" class="badge text-decoration-none {% if filters.theme == 'nature' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Nature</a>
+            <a href="?theme=historical" class="badge text-decoration-none {% if filters.theme == 'historical' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Historical</a>
+            <a href="?theme=religious" class="badge text-decoration-none {% if filters.theme == 'religious' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Religious</a>
+            <a href="?theme=adventure" class="badge text-decoration-none {% if filters.theme == 'adventure' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Adventure</a>
+        </div>
+        <script>
+        document.getElementById('nearMeSearchBtn')?.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                document.getElementById('searchLat').value = pos.coords.latitude.toFixed(5);
+                document.getElementById('searchLng').value = pos.coords.longitude.toFixed(5);
+                document.getElementById('searchRad').value = document.getElementById('searchRad').value || '100';
+                document.getElementById('indiaSearchForm').submit();
+            }, function () {
+                alert('Unable to retrieve GPS location. Please select a State or District instead.');
+            });
+        });
+        </script>
 
         {% if matching_states or matching_districts %}
         <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
@@ -81,10 +147,10 @@
                     <div class="p-3 d-flex flex-column flex-grow-1">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="badge bg-success-subtle text-success">{% if dest.state %}{{ dest.state.name }}{% else %}Kerala{% endif %}</span>
-                            <span class="badge bg-primary-subtle text-primary">{{ dest.verification_status }}</span>
+                            <span class="badge bg-primary-subtle text-primary">{{ dest.get_attraction_type_display }}</span>
                         </div>
                         <h6 class="fw-bold mb-1">{{ dest.name }}</h6>
-                        <small class="text-muted mb-1">{{ dest.district.name }} &bull; {{ dest.category.name }}</small>
+                        <small class="text-muted mb-1">{{ dest.district.name }}{% if dest.village_locality %} &bull; {{ dest.village_locality }}{% endif %} &bull; {{ dest.category.name }} &bull; {{ dest.verification_status }}</small>
                         <p class="small text-secondary mb-2">{{ dest.short_description|truncatechars:85 }}</p>
                         <a href="{{ dest.get_absolute_url }}" class="btn btn-kerala-primary btn-sm mt-auto">Details</a>
                     </div>
@@ -99,11 +165,11 @@
         <nav aria-label="Search pagination">
             <ul class="pagination pagination-sm justify-content-center">
                 {% if page_obj.has_previous %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&state={{ filters.state }}&district={{ filters.district }}&category={{ filters.category }}&season={{ filters.season }}">Previous</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&state={{ filters.state }}&district={{ filters.district }}&locality={{ filters.locality }}&category={{ filters.category }}&attraction_type={{ filters.attraction_type }}&theme={{ filters.theme }}&status={{ filters.status }}&season={{ filters.season }}&lat={{ filters.lat }}&lng={{ filters.lng }}&radius={{ filters.radius }}">Previous</a></li>
                 {% endif %}
                 <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
                 {% if page_obj.has_next %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&state={{ filters.state }}&district={{ filters.district }}&category={{ filters.category }}&season={{ filters.season }}">Next</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&state={{ filters.state }}&district={{ filters.district }}&locality={{ filters.locality }}&category={{ filters.category }}&attraction_type={{ filters.attraction_type }}&theme={{ filters.theme }}&status={{ filters.status }}&season={{ filters.season }}&lat={{ filters.lat }}&lng={{ filters.lng }}&radius={{ filters.radius }}">Next</a></li>
                 {% endif %}
             </ul>
         </nav>

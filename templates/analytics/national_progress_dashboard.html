@@ -125,6 +125,63 @@
             </div>
         </div>
 
+        <!-- District Missing Places Audit Table -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h6 fw-bold mb-0">District-Wise Missing Places Audit ({{ audit_summary.total_audited }} Districts)</h2>
+                    <small class="text-muted">Audited Complete/Pending Verif: {{ audit_summary.audit_complete }} &bull; Needs More Research: {{ audit_summary.needs_more }}</small>
+                </div>
+                <form method="get" class="d-flex gap-2">
+                    <select name="audit_state" class="form-select form-select-sm" style="min-width:170px;">
+                        <option value="">All States / UTs</option>
+                        {% for s in audit_states %}
+                        <option value="{{ s.slug }}" {% if audit_state_slug == s.slug %}selected{% endif %}>{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <select name="audit_status" class="form-select form-select-sm" style="min-width:170px;">
+                        <option value="">All Audit Statuses</option>
+                        {% for val, label in audit_statuses %}
+                        <option value="{{ val }}" {% if audit_status == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Filter</button>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>District</th>
+                            <th>State / UT</th>
+                            <th class="text-center">Existing</th>
+                            <th class="text-center">Major/Pop</th>
+                            <th class="text-center">Lesser/Hidden</th>
+                            <th class="text-center">Local</th>
+                            <th class="text-center">Pending</th>
+                            <th>Coverage Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in district_audits %}
+                        <tr>
+                            <td class="fw-semibold">{{ a.district.name }}</td>
+                            <td>{{ a.state.name }} ({{ a.state.code }})</td>
+                            <td class="text-center fw-bold">{{ a.existing_count }}</td>
+                            <td class="text-center">{{ a.famous_present }}</td>
+                            <td class="text-center">{{ a.lesser_known_present }}</td>
+                            <td class="text-center">{{ a.local_present }}</td>
+                            <td class="text-center text-warning-emphasis">{{ a.pending_verification_count }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ a.get_coverage_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center text-muted py-3">No district audits matched filters.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- Recent Import Batches Log -->
         <div class="card border-0 shadow-sm rounded-4 p-4">
             <h2 class="h6 fw-bold mb-3">Recent Idempotent Import Batches</h2>

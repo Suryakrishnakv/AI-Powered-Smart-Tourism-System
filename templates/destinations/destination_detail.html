@@ -230,11 +230,20 @@
                         <p class="text-muted small mb-0">{{ destination.full_address }}</p>
                     </div>
                     {% endif %}
-                    {% if destination.alternative_name or destination.how_to_reach or destination.nearest_railway_station or destination.nearest_airport %}
+                    {% if destination.alternative_name or destination.local_language_name or destination.subcategory or destination.tourist_significance or destination.how_to_reach or destination.nearest_railway_station or destination.nearest_airport %}
                     <div class="row g-3 mt-3">
-                        {% if destination.alternative_name %}
+                        <div class="col-12 d-flex flex-wrap gap-2">
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ destination.get_attraction_type_display }}</span>
+                            {% if destination.subcategory %}<span class="badge bg-info-subtle text-dark border">{{ destination.subcategory }}</span>{% endif %}
+                            {% if destination.alternative_name %}<span class="badge bg-light text-dark border">Also known as: {{ destination.alternative_name }}</span>{% endif %}
+                            {% if destination.local_language_name %}<span class="badge bg-light text-dark border">Local Name: {{ destination.local_language_name }}</span>{% endif %}
+                        </div>
+                        {% if destination.tourist_significance %}
                         <div class="col-12">
-                            <span class="badge bg-light text-dark border">Also known as: {{ destination.alternative_name }}</span>
+                            <div class="p-3 bg-light rounded-3 border small">
+                                <strong class="d-block text-dark mb-1"><i class="bi bi-compass me-1 text-primary"></i>Tourist &amp; Cultural Significance</strong>
+                                <div class="text-secondary">{{ destination.tourist_significance }}</div>
+                            </div>
                         </div>
                         {% endif %}
                         {% if destination.nearest_railway_station or destination.nearest_airport %}
@@ -829,15 +838,32 @@
                     </div>
 
                     <!-- Nearby Attractions in Database -->
-                    {% if nearby_destinations %}
-                    <h6 class="fw-bold font-heading mb-2 text-dark">Nearby Verified Attractions</h6>
+                    {% if nearby_with_dist %}
+                    <h6 class="fw-bold font-heading mb-2 text-dark">Nearby Places</h6>
                     <div class="d-flex flex-column gap-2 mb-3">
-                        {% for near in nearby_destinations %}
+                        {% for near, km in nearby_with_dist %}
                         <a href="{{ near.get_absolute_url }}" class="p-2 rounded-3 border bg-white d-flex align-items-center gap-2 text-decoration-none text-dark hover-shadow">
-                            <img src="{{ near.display_image_url }}" alt="{{ near.name }}" class="rounded-2 object-fit-cover" style="width: 44px; height: 44px;">
+                            <img src="{{ near.display_image_url }}" alt="{{ near.name }}" class="rounded-2 object-fit-cover" style="width: 44px; height: 44px;" onerror="this.onerror=null;this.src='{{ near.fallback_image_url }}';">
                             <div class="flex-grow-1 overflow-hidden">
                                 <strong class="small d-block text-truncate">{{ near.name }}</strong>
-                                <span class="text-muted" style="font-size: 0.75rem;">{{ near.category.name }} &bull; {{ near.village_locality|default:near.district.name }}</span>
+                                <span class="text-muted" style="font-size: 0.75rem;">{{ near.category.name }} &bull; {{ near.village_locality|default:near.district.name }}{% if km %} &bull; {{ km }} km{% endif %}</span>
+                            </div>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Related Destinations -->
+                    {% if related_destinations %}
+                    <h6 class="fw-bold font-heading mb-2 text-dark">Related {{ destination.category.name }} Destinations</h6>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        {% for rel in related_destinations %}
+                        <a href="{{ rel.get_absolute_url }}" class="p-2 rounded-3 border bg-white d-flex align-items-center gap-2 text-decoration-none text-dark hover-shadow">
+                            <img src="{{ rel.display_image_url }}" alt="{{ rel.name }}" class="rounded-2 object-fit-cover" style="width: 44px; height: 44px;" onerror="this.onerror=null;this.src='{{ rel.fallback_image_url }}';">
+                            <div class="flex-grow-1 overflow-hidden">
+                                <strong class="small d-block text-truncate">{{ rel.name }}</strong>
+                                <span class="text-muted" style="font-size: 0.75rem;">{{ rel.district.name }} &bull; {{ rel.get_attraction_type_display }}</span>
                             </div>
                             <i class="bi bi-chevron-right text-muted small"></i>
                         </a>

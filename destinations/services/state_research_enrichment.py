@@ -65,7 +65,7 @@ def resolve_wiki_page(wtitle, by_title, alias_maps):
     return None
 
 
-def enrich_curated_places(state_slug, state_code, state_name, curated_places):
+def enrich_curated_places(state_slug, state_code, state_name, curated_places, write_json=True):
     """
     Takes a list of verified place dicts:
       {name, district, locality, category, wiki_title, official_website, permit_requirements, short_description, [latitude, longitude]}
@@ -127,11 +127,18 @@ def enrich_curated_places(state_slug, state_code, state_name, curated_places):
                     desc = ext[:290]
 
         has_gps = lat is not None and lng is not None and validate_state_coordinate(state_code, lat, lng)
+        urls_list = [u for u in (official, pg.get('fullurl') if pg else '', item.get('research_source_urls') or '') if u]
+        merged_sources = '\n'.join(dict.fromkeys(urls_list))
         out_rows.append({
             'name': name,
+            'alternative_name': item.get('alternative_name') or '',
+            'local_language_name': item.get('local_language_name') or '',
             'district': dist,
             'locality': item.get('locality') or dist,
             'category': item.get('category') or 'Nature',
+            'subcategory': item.get('subcategory') or '',
+            'attraction_type': item.get('attraction_type') or 'POPULAR',
+            'tourist_significance': item.get('tourist_significance') or '',
             'latitude': round(float(lat), 6) if has_gps else None,
             'longitude': round(float(lng), 6) if has_gps else None,
             'image_url': img_url,
@@ -139,6 +146,7 @@ def enrich_curated_places(state_slug, state_code, state_name, curated_places):
             'image_source': 'Wikimedia Commons' if img_url else '',
             'source_url': src_url,
             'source_name': src_name,
+            'research_source_urls': merged_sources,
             'official_website': official,
             'permit_requirements': item.get('permit_requirements') or '',
             'short_description': desc[:290],
@@ -147,8 +155,9 @@ def enrich_curated_places(state_slug, state_code, state_name, curated_places):
             'verification_status': 'VERIFIED' if (has_gps and src_url) else 'PENDING',
         })
 
-    os.makedirs(STATES_DATA_DIR, exist_ok=True)
     out_path = os.path.join(STATES_DATA_DIR, f"{state_slug}.json")
-    with open(out_path, 'w', encoding='utf-8') as f:
-        json.dump(out_rows, f, indent=2, ensure_ascii=False)
+    if write_json:
+        os.makedirs(STATES_DATA_DIR, exist_ok=True)
+        with open(out_path, 'w', encoding='utf-8') as f:
+            json.dump(out_rows, f, indent=2, ensure_ascii=False)
     return out_path, out_rows

@@ -3,6 +3,7 @@ import math
 import urllib.request
 import urllib.error
 import os
+from datetime import timedelta
 from django.shortcuts import render, get_object_or_404
 from django.conf import settings
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponse
@@ -341,26 +342,38 @@ def destination_detail_view(request, district_slug, slug):
     gallery_images = destination.gallery_images.all()
 
     has_gps = destination.latitude is not None and destination.longitude is not None
+    nearby_with_dist = []
     if has_gps:
         dest_lat = float(destination.latitude)
         dest_lng = float(destination.longitude)
         other_destinations = Destination.objects.exclude(id=destination.id).exclude(
             latitude__isnull=True
-        ).exclude(longitude__isnull=True).select_related('district', 'category')
+        ).exclude(longitude__isnull=True).select_related('district', 'category', 'state')
 
-        nearby_with_dist = []
         for od in other_destinations:
             dist = calculate_haversine_distance(dest_lat, dest_lng, float(od.latitude), float(od.longitude))
             nearby_with_dist.append((od, round(dist, 1)))
 
         nearby_with_dist.sort(key=lambda x: x[1])
-        nearby_destinations = [item[0] for item in nearby_with_dist[:4]]
+        nearby_with_dist = nearby_with_dist[:6]
+        nearby_destinations = [item[0] for item in nearby_with_dist]
     else:
         nearby_destinations = list(
             Destination.objects.filter(district=destination.district)
             .exclude(id=destination.id)
-            .select_related('district', 'category')[:4]
+            .select_related('district', 'category', 'state')[:6]
         )
+        nearby_with_dist = [(od, None) for od in nearby_destinations]
+
+    nearby_ids = {od.id for od in nearby_destinations}
+    related_destinations = list(
+        Destination.objects.filter(category=destination.category)
+        .filter(Q(state=destination.state) | Q(district=destination.district))
+        .exclude(id=destination.id)
+        .exclude(id__in=nearby_ids)
+        .select_related('district', 'category', 'state')
+        .order_by('-is_featured', 'name')[:6]
+    )
 
     # Reviews
     approved_reviews = destination.reviews.filter(is_approved=True).select_related('user')
@@ -397,10 +410,16 @@ def destination_detail_view(request, district_slug, slug):
         else {'status': 'unavailable', 'message': 'Coordinates pending verification for live forecast lookup.'}
     )
 
+    research_links = [
+        u.strip() for u in (destination.research_source_urls or '').splitlines() if u.strip()
+    ]
     return render(request, 'destinations/destination_detail.html', {
         'destination': destination,
         'gallery_images': gallery_images,
         'nearby_destinations': nearby_destinations,
+        'nearby_with_dist': nearby_with_dist,
+        'related_destinations': related_destinations,
+        'research_links': research_links,
         'approved_reviews': approved_reviews,
         'average_rating': destination.average_rating,
         'reviews_count': destination.approved_reviews_count,
@@ -631,24 +650,45 @@ def india_search_view(request):
     state_slug = request.GET.get('state', '').strip()
     district_slug = request.GET.get('district', '').strip()
     city_slug = request.GET.get('city', '').strip()
+    locality_q = request.GET.get('locality', '').strip()
     cat_slug = request.GET.get('category', '').strip()
+    attraction_type = request.GET.get('attraction_type', '').strip().upper()
+    theme = request.GET.get('theme', '').strip().lower()
     season = request.GET.get('season', '').strip()
     budget_max = request.GET.get('max_fee', '').strip()
     status_param = request.GET.get('status', 'all').strip()
 
-    qs = _filter_by_verification_status(
-        Destination.objects.select_related('state', 'district__state', 'city', 'category', 'fee_detail'),
-        status_param,
-        default_mode='all',
-    )
+    base_qs = Destination.objects.select_related('state', 'district__state', 'city', 'category', 'fee_detail')
+    if status_param.lower() == 'new':
+        qs = base_qs.filter(created_at__gte=timezone.now() - timedelta(days=14))
+    else:
+        qs = _filter_by_verification_status(
+            base_qs,
+            status_param,
+            default_mode='all',
+        )
     if state_slug:
         qs = qs.filter(Q(state__slug=state_slug) | Q(district__state__slug=state_slug))
     if district_slug:
         qs = qs.filter(district__slug=district_slug)
     if city_slug:
         qs = qs.filter(city__slug=city_slug)
+    if locality_q:
+        qs = qs.filter(Q(village_locality__icontains=locality_q) | Q(city__name__icontains=locality_q))
     if cat_slug:
         qs = qs.filter(category__slug=cat_slug)
+    if attraction_type in dict(Destination.AttractionType.choices):
+        qs = qs.filter(attraction_type=attraction_type)
+    THEME_CATEGORIES = {
+        'nature': ['Hill Stations', 'Mountains & Valleys', 'Waterfalls', 'Lakes', 'Rivers', 'Forests', 'Wildlife Sanctuaries', 'National Parks', 'Nature Reserves', 'Beaches', 'Islands', 'Eco Tourism', 'Scenic Viewpoints', 'Nature'],
+        'historical': ['Historical Monuments', 'Forts', 'Palaces', 'Archaeological Sites', 'Museums', 'Heritage Sites', 'Monuments'],
+        'religious': ['Temples', 'Churches', 'Mosques', 'Gurudwaras', 'Religious Destinations', 'Pilgrimage'],
+        'adventure': ['Adventure Tourism', 'Trekking Locations', 'Camping Destinations', 'Waterfalls', 'Mountains & Valleys'],
+        'family': ['Family Attractions', 'Gardens', 'Museums', 'Beaches', 'Lakes'],
+        'cultural': ['Cultural Attractions', 'Traditional Villages', 'Local Festivals & Cultural Sites'],
+    }
+    if theme in THEME_CATEGORIES:
+        qs = qs.filter(category__name__in=THEME_CATEGORIES[theme])
     if season:
         qs = qs.filter(best_time_to_visit__icontains=season)
     if budget_max.isdigit():
@@ -657,6 +697,10 @@ def india_search_view(request):
     if q:
         qs = qs.filter(
             Q(name__icontains=q)
+            | Q(alternative_name__icontains=q)
+            | Q(local_language_name__icontains=q)
+            | Q(subcategory__icontains=q)
+            | Q(tourist_significance__icontains=q)
             | Q(short_description__icontains=q)
             | Q(village_locality__icontains=q)
             | Q(district__name__icontains=q)
@@ -670,7 +714,8 @@ def india_search_view(request):
     lat_raw = request.GET.get('lat', '').strip()
     lng_raw = request.GET.get('lng', '').strip()
     rad_raw = request.GET.get('radius', '').strip()
-    results = list(qs.distinct().order_by('-is_featured', 'name'))
+    order_fields = ('-created_at', 'name') if status_param.lower() == 'new' else ('-is_featured', 'name')
+    results = list(qs.distinct().order_by(*order_fields))
     dist_by_id = {}
     if lat_raw and lng_raw:
         try:
@@ -722,9 +767,11 @@ def india_search_view(request):
         'districts': District.objects.select_related('state').filter(state__slug=state_slug) if state_slug else District.objects.select_related('state').order_by('name'),
         'cities': City.objects.select_related('state').filter(state__slug=state_slug) if state_slug else City.objects.select_related('state').order_by('name')[:60],
         'categories': Category.objects.all().order_by('name'),
+        'attraction_types': Destination.AttractionType.choices,
         'filters': {
             'q': q, 'state': state_slug, 'district': district_slug, 'city': city_slug,
-            'category': cat_slug, 'season': season, 'max_fee': budget_max,
+            'locality': locality_q, 'category': cat_slug, 'attraction_type': attraction_type,
+            'theme': theme, 'season': season, 'max_fee': budget_max,
             'lat': lat_raw, 'lng': lng_raw, 'radius': rad_raw, 'status': status_param,
         },
     })

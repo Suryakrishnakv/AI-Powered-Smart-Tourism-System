@@ -275,10 +275,20 @@ def import_state_destinations(
         norm_title = norm_geo_key(name)
         cat_obj = _resolve_category(cat_map, row.get('category'))
 
-        # Duplicate check within district (normalized title OR <= 80m proximity)
+        # Duplicate check within district (exact, normalized, alternate/local names, OR <= 80m proximity)
         dup_match = None
+        alt_name = (row.get('alternative_name') or '').strip()
+        local_name = (row.get('local_language_name') or '').strip()
+        candidate_keys = {k for k in (norm_title, norm_geo_key(alt_name), norm_geo_key(local_name)) if k}
         for existing in existing_dests_by_dist.get(dist_obj.id, []):
-            if norm_geo_key(existing.name) == norm_title:
+            ex_keys = {
+                k for k in (
+                    norm_geo_key(existing.name),
+                    norm_geo_key(existing.alternative_name),
+                    norm_geo_key(getattr(existing, 'local_language_name', '')),
+                ) if k
+            }
+            if candidate_keys & ex_keys:
                 dup_match = existing
                 break
             if (
@@ -325,6 +335,24 @@ def import_state_destinations(
                     dup_match.source_url = source_url
                     dup_match.source_name = source_name
                     changed = True
+                if alt_name and not dup_match.alternative_name:
+                    dup_match.alternative_name = alt_name[:200]
+                    changed = True
+                if local_name and not dup_match.local_language_name:
+                    dup_match.local_language_name = local_name[:200]
+                    changed = True
+                if row.get('subcategory') and not dup_match.subcategory:
+                    dup_match.subcategory = (row.get('subcategory') or '')[:120]
+                    changed = True
+                if row.get('attraction_type') and dup_match.attraction_type == Destination.AttractionType.POPULAR:
+                    dup_match.attraction_type = row.get('attraction_type')[:24]
+                    changed = True
+                if row.get('tourist_significance') and not dup_match.tourist_significance:
+                    dup_match.tourist_significance = row.get('tourist_significance')
+                    changed = True
+                if row.get('research_source_urls') and not dup_match.research_source_urls:
+                    dup_match.research_source_urls = row.get('research_source_urls')
+                    changed = True
                 if changed:
                     dup_match.save()
                     updated += 1
@@ -341,16 +369,25 @@ def import_state_destinations(
         short_desc = (row.get('short_description') or f"{name} is a documented {cat_obj.name.lower()} destination in {dist_obj.name} district, {state_obj.name}.")[:300]
         detailed_desc = (row.get('detailed_description') or short_desc).strip()
 
+        attr_type = (row.get('attraction_type') or Destination.AttractionType.POPULAR).strip().upper()
+        if attr_type not in dict(Destination.AttractionType.choices):
+            attr_type = Destination.AttractionType.POPULAR
+
         dest = Destination.objects.create(
             name=name[:200],
-            alternative_name=(row.get('alternative_name') or '')[:200],
+            alternative_name=alt_name[:200],
+            local_language_name=local_name[:200],
             slug=slug,
             country=state_obj.country,
             state=state_obj,
             district=dist_obj,
             category=cat_obj,
+            subcategory=(row.get('subcategory') or '')[:120],
+            attraction_type=attr_type,
             short_description=short_desc,
             detailed_description=detailed_desc,
+            tourist_significance=(row.get('tourist_significance') or ''),
+            research_source_urls=(row.get('research_source_urls') or source_url or ''),
             village_locality=(row.get('locality') or dist_obj.headquarters or dist_obj.name)[:150],
             full_address=(row.get('address') or f"{name}, {dist_obj.name}, {state_obj.name}")[:300],
             latitude=round(lat, 6) if lat is not None else None,
