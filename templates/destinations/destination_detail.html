@@ -59,17 +59,109 @@
         align-items: center;
         gap: 6px;
     }
+    .gallery-card {
+        background: #071e2b;
+        color: #f8fafc;
+        border: 1px solid rgba(45, 212, 191, 0.25);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+    .gallery-thumb-btn {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #0f2d3e;
+        cursor: pointer;
+        position: relative;
+        text-align: left;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .gallery-thumb-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+        border-color: #2dd4bf;
+    }
     .gallery-thumb {
-        height: 140px;
+        height: 170px;
         width: 100%;
         object-fit: cover;
-        border-radius: 10px;
-        border: 1px solid #e2e8f0;
-        transition: transform 0.25s ease;
+        display: block;
+        transition: transform 0.35s ease;
+    }
+    .gallery-thumb-btn:hover .gallery-thumb {
+        transform: scale(1.04);
+    }
+    .gallery-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 1080;
+        background: rgba(5, 16, 26, 0.94);
+        backdrop-filter: blur(8px);
+        display: none;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 16px;
+    }
+    .gallery-lightbox.active {
+        display: flex;
+    }
+    .lightbox-stage {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        min-height: 0;
+    }
+    .lightbox-main-img {
+        max-width: 90vw;
+        max-height: 68vh;
+        object-fit: contain;
+        border-radius: 12px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        transition: opacity 0.2s ease;
+    }
+    .lightbox-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(15, 23, 42, 0.72);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
     }
-    .gallery-thumb:hover {
-        transform: scale(1.03);
+    .lightbox-nav-btn:hover {
+        background: #0d9488;
+        border-color: #2dd4bf;
+    }
+    .lightbox-thumb-strip {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        overflow-x: auto;
+        padding: 8px 0;
+    }
+    .lightbox-thumb-mini {
+        width: 58px;
+        height: 42px;
+        object-fit: cover;
+        border-radius: 6px;
+        opacity: 0.55;
+        cursor: pointer;
+        border: 2px solid transparent;
+    }
+    .lightbox-thumb-mini.active {
+        opacity: 1;
+        border-color: #2dd4bf;
     }
     .star-rating {
         color: #eab308;
@@ -192,6 +284,74 @@
                     <h6 class="fw-bold mb-0 text-dark">{{ destination.expected_visit_duration|default:"1 - 2 hours" }}</h6>
                 </div>
             </div>
+        </div>
+
+        <!-- Multi-Image Destination Gallery (Displayed only on Individual Details Page) -->
+        <div class="gallery-card p-4 shadow-sm mb-4" id="destination-gallery">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h5 class="font-heading fw-bold mb-1 text-white">
+                        <i class="bi bi-images text-info me-2"></i>Destination Photo Gallery ({{ gallery_images|length }})
+                    </h5>
+                    <small class="text-light opacity-75">Authentic photographs specific to {{ destination.name }} &bull; Click any image to open full-screen viewer</small>
+                </div>
+                <div>
+                    {% if gallery_status == 'COMPLETE' %}
+                    <span class="badge bg-success-subtle text-success border border-success">Verified Multi-Image Gallery ({{ gallery_verified_count }} verified)</span>
+                    {% elif gallery_status == 'INCOMPLETE' %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Incomplete Gallery ({{ gallery_images|length }} verified image{{ gallery_images|length|pluralize }})</span>
+                    {% else %}
+                    <span class="badge bg-secondary-subtle text-dark">Photos Pending Verification</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if gallery_images %}
+            <div class="row g-3" id="galleryGrid">
+                {% for img in gallery_images %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <button type="button"
+                            class="gallery-thumb-btn"
+                            data-gallery-idx="{{ forloop.counter0 }}"
+                            data-src="{{ img.display_image_url }}"
+                            data-title="{{ img.title|default:destination.name }}"
+                            data-caption="{{ img.caption|default:destination.name }}"
+                            data-credit="{% if img.photographer_attribution %}{{ img.photographer_attribution }}{% endif %}{% if img.license_info %} ({{ img.license_info }}){% endif %}"
+                            data-source-name="{{ img.source_name|default:'Wikimedia Commons' }}"
+                            data-source-url="{{ img.source_url }}"
+                            aria-label="Open full-screen photo {{ forloop.counter }} of {{ gallery_images|length }}">
+                        <img src="{{ img.display_image_url }}"
+                             alt="{{ img.alt_text|default:destination.name }}"
+                             class="gallery-thumb"
+                             loading="lazy"
+                             decoding="async"
+                             referrerpolicy="no-referrer"
+                             onerror="this.onerror=null;this.src='{{ destination.fallback_image_url }}';">
+                        {% if img.is_primary %}
+                        <span class="badge bg-info text-dark position-absolute top-0 start-0 m-2" style="font-size:0.68rem;">Primary</span>
+                        {% endif %}
+                        <div class="p-2">
+                            <div class="small fw-semibold text-white text-truncate">{{ img.title|default:destination.name }}</div>
+                            {% if img.caption and img.caption != img.title %}
+                            <div class="text-light opacity-75 text-truncate" style="font-size:0.74rem;">{{ img.caption }}</div>
+                            {% endif %}
+                            {% if img.photographer_attribution %}
+                            <div class="text-info text-truncate mt-1" style="font-size:0.70rem;">
+                                <i class="bi bi-camera me-1"></i>{{ img.photographer_attribution }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="rounded-3 p-4 text-center" style="background: rgba(255,255,255,0.06); border: 1px dashed rgba(255,255,255,0.2);">
+                <img src="{{ destination.fallback_image_url }}" alt="{{ destination.name }} placeholder" style="height: 84px; width: auto;" class="mb-2 opacity-75">
+                <p class="small text-light mb-1 fw-semibold">No verified gallery photographs are currently linked for {{ destination.name }}.</p>
+                <p class="small text-light opacity-75 mb-0">Placeholder shown honestly while authentic destination photography awaits verification.</p>
+            </div>
+            {% endif %}
         </div>
 
         <div class="row g-4">
@@ -881,6 +1041,139 @@
         </div>
     </div>
 </section>
+
+<!-- Full-Screen Interactive Photo Lightbox -->
+<div class="gallery-lightbox" id="destGalleryLightbox" role="dialog" aria-modal="true" aria-label="{{ destination.name }} Photo Lightbox">
+    <div class="d-flex justify-content-between align-items-center text-white px-2">
+        <div class="small">
+            <span class="badge bg-info text-dark me-2" id="lightboxCounter">1 / 1</span>
+            <strong id="lightboxTitle">{{ destination.name }}</strong>
+        </div>
+        <button type="button" class="btn btn-outline-light btn-sm rounded-pill" id="lightboxCloseBtn" aria-label="Close gallery viewer">
+            <i class="bi bi-x-lg me-1"></i>Close
+        </button>
+    </div>
+    <div class="lightbox-stage" id="lightboxSwipeArea">
+        <button type="button" class="lightbox-nav-btn" style="left:12px;" id="lightboxPrevBtn" aria-label="Previous image">
+            <i class="bi bi-chevron-left fs-5"></i>
+        </button>
+        <img id="lightboxMainImg" src="" alt="" class="lightbox-main-img" referrerpolicy="no-referrer">
+        <button type="button" class="lightbox-nav-btn" style="right:12px;" id="lightboxNextBtn" aria-label="Next image">
+            <i class="bi bi-chevron-right fs-5"></i>
+        </button>
+    </div>
+    <div class="text-center text-white px-3">
+        <div class="small fw-semibold mb-1" id="lightboxCaption"></div>
+        <div class="small text-info mb-2" id="lightboxAttribution"></div>
+        <div class="lightbox-thumb-strip" id="lightboxThumbStrip"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const buttons = Array.from(document.querySelectorAll('#galleryGrid .gallery-thumb-btn'));
+    const modal = document.getElementById('destGalleryLightbox');
+    if (!buttons.length || !modal) return;
+
+    const mainImg = document.getElementById('lightboxMainImg');
+    const counter = document.getElementById('lightboxCounter');
+    const titleEl = document.getElementById('lightboxTitle');
+    const captionEl = document.getElementById('lightboxCaption');
+    const attrEl = document.getElementById('lightboxAttribution');
+    const strip = document.getElementById('lightboxThumbStrip');
+    const prevBtn = document.getElementById('lightboxPrevBtn');
+    const nextBtn = document.getElementById('lightboxNextBtn');
+    const closeBtn = document.getElementById('lightboxCloseBtn');
+    const swipeArea = document.getElementById('lightboxSwipeArea');
+
+    const items = buttons.map((b) => ({
+        src: b.dataset.src,
+        title: b.dataset.title,
+        caption: b.dataset.caption,
+        credit: b.dataset.credit,
+        sourceName: b.dataset.sourceName,
+        sourceUrl: b.dataset.sourceUrl,
+    }));
+
+    let currentIdx = 0;
+
+    strip.innerHTML = '';
+    items.forEach((it, idx) => {
+        const t = document.createElement('img');
+        t.src = it.src;
+        t.alt = it.title;
+        t.className = 'lightbox-thumb-mini';
+        t.loading = 'lazy';
+        t.addEventListener('click', () => showSlide(idx));
+        strip.appendChild(t);
+    });
+
+    function showSlide(idx) {
+        currentIdx = (idx + items.length) % items.length;
+        const item = items[currentIdx];
+        mainImg.style.opacity = '0.35';
+        mainImg.src = item.src;
+        mainImg.alt = item.title;
+        mainImg.onload = () => { mainImg.style.opacity = '1'; };
+        mainImg.onerror = () => { mainImg.src = '{{ destination.fallback_image_url }}'; mainImg.style.opacity = '1'; };
+
+        counter.textContent = (currentIdx + 1) + ' / ' + items.length;
+        titleEl.textContent = item.title;
+        captionEl.textContent = item.caption || '';
+        attrEl.innerHTML = '';
+        if (item.credit) {
+            attrEl.appendChild(document.createTextNode(item.credit + ' '));
+        }
+        if (item.sourceUrl) {
+            const link = document.createElement('a');
+            link.href = item.sourceUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.className = 'text-warning text-decoration-underline ms-1';
+            link.textContent = item.sourceName || 'Source';
+            attrEl.appendChild(link);
+        } else if (item.sourceName) {
+            attrEl.appendChild(document.createTextNode('• ' + item.sourceName));
+        }
+        Array.from(strip.children).forEach((el, i) => {
+            el.classList.toggle('active', i === currentIdx);
+        });
+    }
+
+    function openModal(idx) {
+        showSlide(idx);
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    buttons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => openModal(idx));
+    });
+    prevBtn.addEventListener('click', (e) => { e.stopPropagation(); showSlide(currentIdx - 1); });
+    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); showSlide(currentIdx + 1); });
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    document.addEventListener('keydown', (e) => {
+        if (!modal.classList.contains('active')) return;
+        if (e.key === 'Escape') closeModal();
+        else if (e.key === 'ArrowLeft') showSlide(currentIdx - 1);
+        else if (e.key === 'ArrowRight') showSlide(currentIdx + 1);
+    });
+
+    let touchStartX = 0;
+    swipeArea.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    swipeArea.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 45) showSlide(diff > 0 ? currentIdx - 1 : currentIdx + 1);
+    }, { passive: true });
+})();
+</script>
 
 <!-- Review Modal -->
 {% if user.is_authenticated %}

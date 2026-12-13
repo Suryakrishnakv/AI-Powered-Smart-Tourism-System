@@ -453,3 +453,99 @@ def national_progress_dashboard_view(request):
         'audit_state_slug': audit_state_slug,
         'audit_status': audit_status,
     })
+
+
+@admin_page_required
+def gallery_coverage_dashboard_view(request):
+    """
+    Section 6 & 9 Gallery Coverage & Admin Image Management Dashboard.
+    Strictly protected for authorized admins; tourists cannot access or upload gallery media.
+    """
+    from django.core.exceptions import ValidationError
+    from django.db.models import Count, Q
+    from destinations.models import DestinationImage
+    from destinations.services.gallery_importer import get_gallery_coverage_report
+
+    if request.method == 'POST':
+        action = request.POST.get('action', '').strip()
+        if action == 'add_image':
+            dest_id = request.POST.get('destination_id')
+            dest = Destination.objects.filter(pk=dest_id).first() if dest_id else None
+            if not dest:
+                messages.error(request, 'Selected destination could not be found.')
+            else:
+                img_obj = DestinationImage(
+                    destination=dest,
+                    image=request.FILES.get('image_file'),
+                    image_url=request.POST.get('image_url', '').strip(),
+                    title=request.POST.get('title', '').strip(),
+                    caption=request.POST.get('caption', '').strip(),
+                    alt_text=request.POST.get('alt_text', '').strip(),
+                    source_name=request.POST.get('source_name', 'Official / Admin Verified').strip(),
+                    source_url=request.POST.get('source_url', '').strip(),
+                    license_info=request.POST.get('license_info', 'Creative Commons').strip(),
+                    photographer_attribution=request.POST.get('photographer_attribution', '').strip(),
+                    display_order=int(request.POST.get('display_order') or 1),
+                    is_primary=bool(request.POST.get('is_primary')),
+                    is_verified=bool(request.POST.get('is_verified')),
+                )
+                try:
+                    img_obj.full_clean()
+                    img_obj.save()
+                    messages.success(request, f'Added gallery image for {dest.name}.')
+                except ValidationError as exc:
+                    messages.error(request, f'Validation error: {"; ".join(exc.messages)}')
+        elif action in ('verify_image', 'unverify_image', 'set_primary', 'delete_image'):
+            img_id = request.POST.get('image_id')
+            img = DestinationImage.objects.filter(pk=img_id).first()
+            if img:
+                if action == 'verify_image':
+                    img.is_verified = True
+                    img.save(update_fields=['is_verified', 'updated_at'])
+                    messages.success(request, 'Image marked verified.')
+                elif action == 'unverify_image':
+                    img.is_verified = False
+                    img.save(update_fields=['is_verified', 'updated_at'])
+                    messages.info(request, 'Image marked pending verification.')
+                elif action == 'set_primary':
+                    img.is_primary = True
+                    img.save()
+                    messages.success(request, f'Updated primary thumbnail for {img.destination.name}.')
+                elif action == 'delete_image':
+                    dname = img.destination.name
+                    img.delete()
+                    messages.warning(request, f'Removed gallery image from {dname}.')
+        return redirect('analytics:gallery_coverage')
+
+    coverage = get_gallery_coverage_report()
+    filter_status = request.GET.get('status', '').strip()
+    filter_state = request.GET.get('state', '').strip()
+
+    dest_qs = Destination.objects.select_related('state', 'district', 'category').annotate(
+        gal_cnt=Count('gallery_images', distinct=True),
+        ver_cnt=Count('gallery_images', filter=Q(gallery_images__is_verified=True), distinct=True),
+    )
+    if filter_state:
+        dest_qs = dest_qs.filter(Q(state__slug=filter_state) | Q(district__state__slug=filter_state))
+    if filter_status == 'missing':
+        dest_qs = dest_qs.filter(gal_cnt=0, main_image='', main_image_url='')
+    elif filter_status == 'single':
+        dest_qs = dest_qs.filter(gal_cnt=1)
+    elif filter_status == 'incomplete':
+        dest_qs = dest_qs.filter(ver_cnt__lt=3)
+    elif filter_status == 'complete':
+        dest_qs = dest_qs.filter(ver_cnt__gte=3)
+
+    filtered_dests = list(dest_qs.order_by('-is_featured', 'gal_cnt', 'name')[:100])
+    recent_images = list(DestinationImage.objects.select_related('destination', 'destination__district').order_by('-updated_at')[:30])
+    dest_choices = list(Destination.objects.select_related('district').order_by('-is_featured', 'name')[:250])
+
+    return render(request, 'analytics/gallery_coverage.html', {
+        'coverage': coverage,
+        'filtered_dests': filtered_dests,
+        'recent_images': recent_images,
+        'dest_choices': dest_choices,
+        'states': StateOrUT.objects.all().order_by('name'),
+        'filter_status': filter_status,
+        'filter_state': filter_state,
+    })

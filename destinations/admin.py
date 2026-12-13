@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django import forms
 from django.utils import timezone
+from django.utils.html import format_html
 from django.db.models import Count
 from .models import (
     AttractionSite,
@@ -33,7 +34,43 @@ from core.models import VerificationStatus
 class DestinationImageInline(admin.TabularInline):
     model = DestinationImage
     extra = 1
-    fields = ('image', 'image_url', 'caption', 'source_name', 'license_info', 'photographer_attribution')
+    readonly_fields = ('preview_thumb',)
+    fields = (
+        'preview_thumb', 'image', 'image_url', 'title', 'caption', 'alt_text',
+        'display_order', 'is_primary', 'is_verified', 'source_name', 'source_url',
+        'license_info', 'photographer_attribution',
+    )
+
+    def preview_thumb(self, obj):
+        if obj and obj.pk and obj.display_image_url:
+            return format_html('<img src="{}" style="height:48px;width:72px;object-fit:cover;border-radius:6px;" />', obj.display_image_url)
+        return '—'
+    preview_thumb.short_description = 'Preview'
+
+
+class GalleryStatusFilter(admin.SimpleListFilter):
+    title = 'Gallery Coverage Status'
+    parameter_name = 'gallery_status'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('missing', 'Missing Images (0)'),
+            ('single', 'Single Image Only (1)'),
+            ('incomplete', 'Incomplete Gallery (< 3 verified)'),
+            ('complete', 'Complete Gallery (3+ verified)'),
+        )
+
+    def queryset(self, request, queryset):
+        qs = queryset.annotate(_gal_cnt=Count('gallery_images', distinct=True))
+        if self.value() == 'missing':
+            return qs.filter(_gal_cnt=0, main_image='', main_image_url='')
+        if self.value() == 'single':
+            return qs.filter(_gal_cnt=1)
+        if self.value() == 'incomplete':
+            return qs.filter(_gal_cnt__lt=3)
+        if self.value() == 'complete':
+            return qs.filter(_gal_cnt__gte=3)
+        return queryset
 
 
 class DestinationReviewInline(admin.TabularInline):
@@ -150,11 +187,19 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Destination)
 class DestinationAdmin(admin.ModelAdmin):
     list_display = (
-        'name', 'district', 'category', 'attraction_type', 'village_locality',
+        'name', 'district', 'category', 'attraction_type', 'gallery_image_count', 'village_locality',
         'latitude', 'longitude', 'verification_status', 'last_verified_date', 'is_featured'
     )
     search_fields = ('name', 'alternative_name', 'local_language_name', 'village_locality', 'full_address', 'source_name', 'permit_requirements')
-    list_filter = ('district', 'category', 'attraction_type', 'verification_status', MissingCoordinatesFilter, DuplicateRecordsFilter, 'is_featured')
+    list_filter = ('district', 'category', 'attraction_type', GalleryStatusFilter, 'verification_status', MissingCoordinatesFilter, DuplicateRecordsFilter, 'is_featured')
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_gallery_cnt=Count('gallery_images', distinct=True))
+
+    def gallery_image_count(self, obj):
+        return getattr(obj, '_gallery_cnt', obj.gallery_images.count())
+    gallery_image_count.short_description = 'Gallery Photos'
+    gallery_image_count.admin_order_field = '_gallery_cnt'
     prepopulated_fields = {'slug': ('name',)}
     inlines = [DestinationImageInline, DestinationReviewInline]
     actions = ['mark_as_verified', 'mark_as_pending', 'mark_as_expired', 'update_verification_date_today']
@@ -283,8 +328,36 @@ class SavedTripAdmin(admin.ModelAdmin):
 
 @admin.register(DestinationImage)
 class DestinationImageAdmin(admin.ModelAdmin):
-    list_display = ('destination', 'caption', 'source_name', 'license_info', 'created_at')
-    search_fields = ('destination__name', 'caption', 'photographer_attribution')
+    list_display = (
+        'preview_thumb', 'destination', 'title', 'display_order',
+        'is_primary', 'is_verified', 'source_name', 'photographer_attribution', 'updated_at',
+    )
+    list_editable = ('display_order', 'is_primary', 'is_verified')
+    list_filter = ('is_primary', 'is_verified', 'source_name', 'destination__state')
+    search_fields = ('destination__name', 'title', 'caption', 'photographer_attribution', 'image_url')
+    autocomplete_fields = ('destination',)
+    readonly_fields = ('preview_thumb', 'created_at', 'updated_at')
+    actions = ['verify_selected_images', 'mark_selected_pending', 'promote_to_primary']
+
+    def preview_thumb(self, obj):
+        if obj and obj.display_image_url:
+            return format_html('<img src="{}" style="height:44px;width:68px;object-fit:cover;border-radius:6px;" />', obj.display_image_url)
+        return '—'
+    preview_thumb.short_description = 'Preview'
+
+    @admin.action(description='Verify selected gallery images')
+    def verify_selected_images(self, request, queryset):
+        queryset.update(is_verified=True)
+
+    @admin.action(description='Mark selected images as pending verification')
+    def mark_selected_pending(self, request, queryset):
+        queryset.update(is_verified=False)
+
+    @admin.action(description='Set selected image as Primary Thumbnail')
+    def promote_to_primary(self, request, queryset):
+        for img in queryset:
+            img.is_primary = True
+            img.save()
 
 
 @admin.register(DestinationOperatingSchedule)

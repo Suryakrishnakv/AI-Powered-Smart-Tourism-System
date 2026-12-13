@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Destination Gallery Coverage &amp; Image Manager | Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include 'analytics/_admin_nav.html' with active_tab='gallery_coverage' page_heading='Destination Multi-Image Gallery Coverage &amp; Image Manager' %}
+
+        <!-- Section 9 Live PostgreSQL Coverage KPIs -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Destinations</small>
+                    <div class="fs-3 fw-bold text-primary">{{ coverage.total_destinations }}</div>
+                    <div class="small text-muted">With Images: {{ coverage.with_any_image }}</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Multi-Image (&gt;=2)</small>
+                    <div class="fs-3 fw-bold text-success">{{ coverage.with_multiple_images }}</div>
+                    <div class="small text-muted">Complete (3+): {{ coverage.complete_galleries }}</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Incomplete</small>
+                    <div class="fs-3 fw-bold text-warning-emphasis">{{ coverage.incomplete_galleries }}</div>
+                    <div class="small text-muted">Single-photo only: {{ coverage.single_image_only }}</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Missing Images</small>
+                    <div class="fs-3 fw-bold text-danger">{{ coverage.without_images }}</div>
+                    <div class="small text-muted">Broken refs: {{ coverage.broken_image_refs }}</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Gallery Records</small>
+                    <div class="fs-3 fw-bold text-dark">{{ coverage.total_gallery_images }}</div>
+                    <div class="small text-success fw-semibold">Verified: {{ coverage.verified_images }}</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <small class="text-muted fw-semibold">Image Audit</small>
+                    <div class="fs-5 fw-bold text-warning-emphasis">{{ coverage.pending_images }} Pending</div>
+                    <div class="small text-muted">No Credit: {{ coverage.missing_attribution }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- Admin Add / Upload Gallery Image Form -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-cloud-upload me-2 text-primary"></i>Add / Upload Destination Gallery Image</h2>
+                    <form method="post" enctype="multipart/form-data" class="row g-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_image">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold mb-1">Select Destination</label>
+                            <select name="destination_id" class="form-select form-select-sm" required>
+                                <option value="">-- Choose Destination --</option>
+                                {% for d in dest_choices %}
+                                <option value="{{ d.id }}">{{ d.name }} ({{ d.district.name }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">Upload File (&lt;= 5 MB)</label>
+                            <input type="file" name="image_file" accept=".jpg,.jpeg,.png,.webp,.gif,.avif" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">Or Verified Image URL</label>
+                            <input type="url" name="image_url" class="form-control form-control-sm" placeholder="https://upload.wikimedia.org/...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">Title</label>
+                            <input type="text" name="title" class="form-control form-control-sm" placeholder="Viewpoint / Interior / Sunrise">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">Display Order</label>
+                            <input type="number" name="display_order" value="1" min="0" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold mb-1">Caption</label>
+                            <input type="text" name="caption" class="form-control form-control-sm" placeholder="Descriptive caption for lightbox">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">Source Name</label>
+                            <input type="text" name="source_name" value="Wikimedia Commons" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">Photographer Credit</label>
+                            <input type="text" name="photographer_attribution" class="form-control form-control-sm" placeholder="Author / License holder">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">Source URL</label>
+                            <input type="url" name="source_url" class="form-control form-control-sm" placeholder="https://commons.wikimedia.org/wiki/File:...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">License</label>
+                            <input type="text" name="license_info" value="Creative Commons CC BY-SA" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12 d-flex gap-3 pt-1">
+                            <div class="form-check">
+                                <input type="checkbox" name="is_primary" id="chkPrimary" class="form-check-input">
+                                <label for="chkPrimary" class="form-check-label small">Set as Primary Thumbnail</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" name="is_verified" id="chkVerified" class="form-check-input" checked>
+                                <label for="chkVerified" class="form-check-label small">Mark Verified</label>
+                            </div>
+                        </div>
+                        <div class="col-12 pt-2">
+                            <button type="submit" class="btn btn-kerala-primary btn-sm w-100">Save Gallery Photo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Destinations Needing Gallery Images -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h6 fw-bold mb-0">Filter Destination Galleries</h2>
+                        <form method="get" class="d-flex gap-2 flex-wrap">
+                            <select name="state" class="form-select form-select-sm" style="min-width:150px;">
+                                <option value="">All States / UTs</option>
+                                {% for s in states %}
+                                <option value="{{ s.slug }}" {% if filter_state == s.slug %}selected{% endif %}>{{ s.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <select name="status" class="form-select form-select-sm" style="min-width:150px;">
+                                <option value="">All Statuses</option>
+                                <option value="missing" {% if filter_status == 'missing' %}selected{% endif %}>Missing Images (0)</option>
+                                <option value="single" {% if filter_status == 'single' %}selected{% endif %}>Single Image Only (1)</option>
+                                <option value="incomplete" {% if filter_status == 'incomplete' %}selected{% endif %}>Incomplete (&lt; 3 verified)</option>
+                                <option value="complete" {% if filter_status == 'complete' %}selected{% endif %}>Complete (3+ verified)</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Apply</button>
+                        </form>
+                    </div>
+                    <div class="table-responsive" style="max-height:420px;overflow-y:auto;">
+                        <table class="table table-sm table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Thumb</th>
+                                    <th>Destination</th>
+                                    <th>Location</th>
+                                    <th class="text-center">Photos</th>
+                                    <th class="text-center">Verified</th>
+                                    <th>Manage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in filtered_dests %}
+                                <tr>
+                                    <td><img src="{{ d.display_image_url }}" alt="{{ d.name }}" style="height:34px;width:52px;object-fit:cover;border-radius:6px;" loading="lazy"></td>
+                                    <td class="fw-semibold"><a href="{{ d.get_absolute_url }}" class="text-decoration-none text-dark">{{ d.name }}</a></td>
+                                    <td class="text-muted">{{ d.district.name }}{% if d.state %}, {{ d.state.code }}{% endif %}</td>
+                                    <td class="text-center fw-bold">{{ d.gal_cnt }}</td>
+                                    <td class="text-center text-success">{{ d.ver_cnt }}</td>
+                                    <td><a href="/admin/destinations/destination/{{ d.id }}/change/#gallery_images-group" class="btn btn-outline-dark btn-sm py-0 px-2">Edit Gallery</a></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="6" class="text-center text-muted py-3">No destinations matched filter.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Gallery Records Management Table -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h2 class="h6 fw-bold mb-3">Recently Added / Updated Gallery Photographs</h2>
+            <div class="table-responsive">
+                <table class="table table-sm table-striped align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Preview</th>
+                            <th>Destination</th>
+                            <th>Title &amp; Credit</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for img in recent_images %}
+                        <tr>
+                            <td><img src="{{ img.display_image_url }}" alt="{{ img.alt_text }}" style="height:42px;width:64px;object-fit:cover;border-radius:6px;" loading="lazy"></td>
+                            <td class="fw-semibold">{{ img.destination.name }}<br><small class="text-muted">{{ img.destination.district.name }}</small></td>
+                            <td>
+                                <div>{{ img.title|default:img.caption }}</div>
+                                <small class="text-muted">{{ img.source_name }}{% if img.photographer_attribution %} &bull; {{ img.photographer_attribution }}{% endif %}</small>
+                            </td>
+                            <td>
+                                {% if img.is_primary %}<span class="badge bg-info text-dark">Primary</span>{% endif %}
+                                {% if img.is_verified %}<span class="badge bg-success-subtle text-success">Verified</span>{% else %}<span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>{% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="image_id" value="{{ img.id }}"><input type="hidden" name="action" value="{% if img.is_verified %}unverify_image{% else %}verify_image{% endif %}"><button class="btn btn-outline-success btn-sm py-0 px-2">{% if img.is_verified %}Unverify{% else %}Verify{% endif %}</button></form>
+                                    {% if not img.is_primary %}<form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="image_id" value="{{ img.id }}"><input type="hidden" name="action" value="set_primary"><button class="btn btn-outline-primary btn-sm py-0 px-2">Make Primary</button></form>{% endif %}
+                                    <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="image_id" value="{{ img.id }}"><input type="hidden" name="action" value="delete_image"><button class="btn btn-outline-danger btn-sm py-0 px-2">Delete</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No gallery records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

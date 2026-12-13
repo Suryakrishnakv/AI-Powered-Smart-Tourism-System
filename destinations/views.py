@@ -325,7 +325,7 @@ def destination_detail_view(request, district_slug, slug):
     reviews, and interactive Leaflet map for a destination.
     """
     destination = get_object_or_404(
-        Destination.objects.select_related('district', 'category'),
+        Destination.objects.select_related('district', 'state', 'category').prefetch_related('gallery_images'),
         district__slug=district_slug,
         slug=slug
     )
@@ -339,7 +339,14 @@ def destination_detail_view(request, district_slug, slug):
         )
     except Exception:
         pass
-    gallery_images = destination.gallery_images.all()
+    gallery_images = list(destination.gallery_images.all())
+    gallery_verified_count = sum(1 for g in gallery_images if g.is_verified)
+    if gallery_verified_count >= 3:
+        gallery_status = 'COMPLETE'
+    elif len(gallery_images) >= 1 or destination.main_image or destination.main_image_url:
+        gallery_status = 'INCOMPLETE'
+    else:
+        gallery_status = 'MISSING'
 
     has_gps = destination.latitude is not None and destination.longitude is not None
     nearby_with_dist = []
@@ -416,6 +423,8 @@ def destination_detail_view(request, district_slug, slug):
     return render(request, 'destinations/destination_detail.html', {
         'destination': destination,
         'gallery_images': gallery_images,
+        'gallery_status': gallery_status,
+        'gallery_verified_count': gallery_verified_count,
         'nearby_destinations': nearby_destinations,
         'nearby_with_dist': nearby_with_dist,
         'related_destinations': related_destinations,
