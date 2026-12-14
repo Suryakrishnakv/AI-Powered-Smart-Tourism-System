@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Tourist Dashboard | Kerala Smart Tourism{% endblock %}
+{% block title %}Tourist Dashboard | India Smart Tourism{% endblock %}
 
 {% block extra_css %}
 <!-- Leaflet CSS for Mini Preview -->
@@ -30,7 +30,7 @@
                         Welcome, {{ user.get_full_name|default:user.username }}!
                     </h1>
                     <p class="mb-0 text-white-50">
-                        Ready to experience Kerala? Discover handpicked hill stations, pristine backwaters, and cultural landmarks across all 14 districts.
+                        Ready to explore Incredible India? Discover verified hill stations, heritage monuments, beaches, and cultural landmarks across all 28 States &amp; 8 Union Territories.
                     </p>
                 </div>
                 <div class="col-lg-4 text-lg-end d-flex justify-content-lg-end gap-2">
@@ -52,13 +52,13 @@
                         <div class="d-inline-flex p-3 rounded-3 fs-3 mb-3 portal-icon-box" style="width:auto;height:auto;">
                             <i class="bi bi-compass"></i>
                         </div>
-                        <h5 class="fw-bold mb-2">Explore Kerala</h5>
+                        <h5 class="fw-bold mb-2">Explore India</h5>
                         <p class="text-muted small mb-3">
-                            Browse curated destinations across Hill Stations, Beaches, Backwaters, and Wildlife Sanctuaries.
+                            Browse curated destinations across Hill Stations, Heritage Sites, Beaches, Backwaters, and Wildlife Sanctuaries.
                         </p>
                     </div>
                     <div class="d-grid gap-1">
-                        <a href="{% url 'core:home' %}#districts" class="btn btn-portal-outline btn-sm w-100">
+                        <a href="{% url 'destinations:india_search' %}" class="btn btn-portal-outline btn-sm w-100">
                             <i class="bi bi-map me-1"></i>Explore Destinations
                         </a>
                         <a href="{% url 'accommodations:favourites' %}" class="btn btn-outline-danger btn-sm w-100">
@@ -157,7 +157,7 @@
                         </li>
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <span class="text-secondary"><i class="bi bi-geo me-2 text-primary"></i>Preferred District</span>
-                            <span class="fw-semibold text-dark">{{ profile.district|default:"All 14 Districts" }}</span>
+                            <span class="fw-semibold text-dark">{{ profile.district|default:"All India" }}</span>
                         </li>
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <span class="text-secondary"><i class="bi bi-compass me-2 text-primary"></i>GPS Location</span>

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Edit Profile & GPS Location | Kerala Smart Tourism{% endblock %}
+{% block title %}Edit Profile & GPS Location | India Smart Tourism{% endblock %}
 
 {% block extra_css %}
 <!-- Leaflet CSS -->
@@ -43,7 +43,7 @@
                     <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
                 </a>
                 <h2 class="font-heading fw-bold mt-1 mb-0">Edit Profile & GPS Location</h2>
-                <p class="text-muted small mb-0">Update your contact details and set your travel base on the interactive Kerala map.</p>
+                <p class="text-muted small mb-0">Update your contact details and set your travel base on the interactive map.</p>
             </div>
             <div class="mt-3 mt-md-0">
                 <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary btn-sm">
@@ -120,7 +120,7 @@
                             <!-- Preferred District -->
                             <div class="mb-3">
                                 <label for="profile_district" class="form-label fw-semibold text-secondary small">
-                                    <i class="bi bi-pin-map me-1"></i>Preferred Kerala District
+                                    <i class="bi bi-pin-map me-1"></i>Preferred District
                                 </label>
                                 {{ form.district }}
                                 {% if form.district.errors %}
@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (hasExistingCoords) {
         marker.bindPopup(`<strong>Your Saved Location</strong><br>Lat: ${initialLat.toFixed(5)}, Lng: ${initialLng.toFixed(5)}`).openPopup();
     } else {
-        marker.bindPopup('<strong>Drag or click</strong> anywhere in Kerala to set your location').openPopup();
+        marker.bindPopup('<strong>Drag or click</strong> anywhere on the map to set your location').openPopup();
     }
 
     // Function to update coordinates on UI and inputs
