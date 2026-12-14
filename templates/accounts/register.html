@@ -3,15 +3,15 @@
 {% block title %}Tourist Registration | Kerala Smart Tourism{% endblock %}
 
 {% block content %}
-<section class="py-5" style="background: linear-gradient(180deg, #f0fdf4 0%, #f7faf8 100%); min-height: 85vh;">
+<section class="py-5" style="background: linear-gradient(180deg, #eef3fa 0%, #f4f7fb 100%); min-height: 85vh;">
     <div class="container py-4">
         <div class="row justify-content-center">
             <div class="col-lg-6 col-md-8">
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                    <div class="p-4 p-md-5 text-white" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%);">
+                    <div class="p-4 p-md-5 text-white" style="background: linear-gradient(135deg, #061523 0%, #0f4c5c 100%); border-bottom: 1px solid rgba(45, 212, 191, 0.25);">
                         <div class="d-flex align-items-center gap-2 mb-2">
-                            <i class="bi bi-person-plus-fill fs-3 text-warning"></i>
-                            <span class="text-uppercase small tracking-wide fw-bold text-warning">Tourist Portal</span>
+                            <i class="bi bi-person-plus-fill fs-3" style="color: #2dd4bf;"></i>
+                            <span class="text-uppercase small tracking-wide fw-bold" style="color: #2dd4bf;">Tourist Portal</span>
                         </div>
                         <h2 class="font-heading fw-bold mb-1">Create Your Account</h2>
                         <p class="mb-0 text-white-50 small">
@@ -103,7 +103,7 @@
 
                             <!-- Submit Button -->
                             <div class="d-grid mb-4">
-                                <button type="submit" class="btn btn-kerala-primary py-2 fw-semibold fs-6">
+                                <button type="submit" class="btn btn-portal-primary py-2 fw-semibold fs-6">
                                     <i class="bi bi-check-circle me-1"></i>Register as Tourist
                                 </button>
                             </div>
@@ -111,7 +111,7 @@
                             <!-- Login Link -->
                             <div class="text-center text-muted small">
                                 Already have a tourist account? 
-                                <a href="{% url 'accounts:login' %}" class="text-success fw-bold text-decoration-none">
+                                <a href="{% url 'accounts:login' %}" class="portal-link fw-bold text-decoration-none">
                                     Log In Here
                                 </a>
                             </div>

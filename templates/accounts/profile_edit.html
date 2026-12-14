@@ -15,12 +15,12 @@
         transition: border-color 0.2s ease;
     }
     .map-container:hover {
-        border-color: var(--primary-emerald);
+        border-color: var(--portal-navy);
     }
     .coord-badge {
-        background-color: #eafaf1;
-        border: 1px solid #c2ebd5;
-        color: var(--primary-dark);
+        background-color: #e9eff8;
+        border: 1px solid #bfdbfe;
+        color: var(--portal-navy);
         border-radius: 8px;
         padding: 6px 12px;
         font-family: monospace;
@@ -34,12 +34,12 @@
 {% endblock %}
 
 {% block content %}
-<section class="py-5" style="background: linear-gradient(180deg, #f0fdf4 0%, #f7faf8 100%); min-height: 85vh;">
+<section class="py-5" style="background: linear-gradient(180deg, #eef3fa 0%, #f4f7fb 100%); min-height: 85vh;">
     <div class="container py-2">
         <!-- Header Breadcrumb / Title -->
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
             <div>
-                <a href="{% url 'accounts:dashboard' %}" class="text-success text-decoration-none small fw-semibold">
+                <a href="{% url 'accounts:dashboard' %}" class="portal-link text-decoration-none small fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
                 </a>
                 <h2 class="font-heading fw-bold mt-1 mb-0">Edit Profile & GPS Location</h2>
@@ -61,7 +61,7 @@
                     <div class="card border-0 shadow-sm rounded-4 h-100">
                         <div class="card-header bg-white border-bottom py-3 px-4">
                             <h5 class="font-heading fw-bold mb-0 text-dark">
-                                <i class="bi bi-person-lines-fill me-2 text-success"></i>Personal Details
+                                <i class="bi bi-person-lines-fill me-2 text-primary"></i>Personal Details
                             </h5>
                         </div>
                         <div class="card-body p-4">
@@ -70,7 +70,7 @@
                                 {% if profile.profile_image %}
                                     <img src="{{ profile.profile_image.url }}" alt="{{ user.username }}" class="rounded-circle object-fit-cover shadow-sm" style="width: 64px; height: 64px;">
                                 {% else %}
-                                    <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fs-3 fw-bold shadow-sm" style="width: 64px; height: 64px;">
+                                    <div class="rounded-circle text-white d-flex align-items-center justify-content-center fs-3 fw-bold shadow-sm" style="width: 64px; height: 64px; background: linear-gradient(135deg, #061523 0%, #0f4c5c 100%);">
                                         {{ user.first_name|default:user.username|make_list|first|upper }}
                                     </div>
                                 {% endif %}
@@ -140,7 +140,7 @@
                             </div>
 
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-kerala-primary py-2 fw-semibold">
+                                <button type="submit" class="btn btn-portal-primary py-2 fw-semibold">
                                     <i class="bi bi-check2-circle me-1"></i>Save All Changes
                                 </button>
                             </div>
@@ -159,7 +159,7 @@
                                 <span class="text-muted small">Click on the map or drag the marker to choose coordinates.</span>
                             </div>
                             <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-success" id="btnUseGps">
+                                <button type="button" class="btn btn-sm btn-portal-outline" id="btnUseGps">
                                     <i class="bi bi-crosshair me-1"></i>Use My Current Location
                                 </button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearLocation" title="Clear coordinates">
@@ -219,7 +219,7 @@
                             {% endif %}
 
                             <div class="text-muted small mt-2">
-                                <i class="bi bi-shield-check text-success me-1"></i>
+                                <i class="bi bi-shield-check text-primary me-1"></i>
                                 <em>GPS coordinates are stored privately and used only for nearby attraction discovery and distance calculations.</em>
                             </div>
                         </div>

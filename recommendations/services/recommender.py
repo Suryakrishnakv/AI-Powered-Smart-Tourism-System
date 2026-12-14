@@ -136,7 +136,7 @@ def parse_season_months(best_time_text):
     return set()
 
 
-def resolve_preference_origin(pref=None, override_lat=None, override_lng=None, override_name=None):
+def resolve_preference_origin(pref=None, override_lat=None, override_lng=None, override_name=None, user=None):
     """Resolve tourist origin coordinates safely from override, preference, profile, or Kochi default."""
     if override_lat is not None and override_lng is not None:
         return float(override_lat), float(override_lng), override_name or 'Current Location'
@@ -151,7 +151,10 @@ def resolve_preference_origin(pref=None, override_lat=None, override_lng=None, o
         for label, coords in INDIA_CITY_COORDS.items():
             if label in name_key:
                 return coords[0], coords[1], pref.starting_location_name
-        profile = getattr(pref.user, 'tourist_profile', None)
+
+    target_user = pref.user if pref is not None else user
+    if target_user is not None and getattr(target_user, 'is_authenticated', False):
+        profile = getattr(target_user, 'tourist_profile', None)
         if profile and profile.latitude is not None and profile.longitude is not None:
             return float(profile.latitude), float(profile.longitude), profile.location_address or profile.district or 'Saved Profile GPS'
         if profile and profile.district:
@@ -416,6 +419,7 @@ class RecommendationService:
             override_lat=override.get('lat'),
             override_lng=override.get('lng'),
             override_name=override.get('starting_location_name'),
+            user=user,
         )
 
         feedback_map = {}
@@ -527,7 +531,7 @@ class RecommendationService:
 
         # Build the 7 tailored sections
         pool = scored_within_radius if scored_within_radius else scored_all
-        near_location = sorted(scored_all, key=lambda x: (x['distance_km'], -x['score']))[:8]
+        near_location = sorted(scored_all, key=lambda x: (x['distance_km'], -x['score']))[:10]
         by_interests = [x for x in pool if x['interest_hits']][:8] or pool[:8]
         by_budget = sorted(
             [x for x in pool if (x['adult_fee'] is not None and x['adult_fee'] <= max(50.0, float(params['budget_inr']) * 0.05))],

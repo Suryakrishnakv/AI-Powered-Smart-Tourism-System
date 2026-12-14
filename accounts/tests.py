@@ -306,3 +306,54 @@ class TouristAuthTests(TestCase):
         profile = TouristProfile.objects.get(user__username='anandhu')
         self.assertTrue(bool(profile.profile_image))
         self.assertIn('avatar', profile.profile_image.name)
+
+    def test_18_dashboard_shows_up_to_10_nearest_places_by_user_gps(self):
+        """18. Test dashboard displays up to 10 verified places sorted by nearest user GPS location."""
+        from core.models import VerificationStatus
+        from destinations.models import Category, Country, District, Destination, StateOrUT
+
+        country, _ = Country.objects.get_or_create(iso_code='IN', defaults={'name': 'India', 'slug': 'india'})
+        state, _ = StateOrUT.objects.get_or_create(
+            code='KL',
+            defaults={'country': country, 'name': 'Kerala', 'slug': 'kerala', 'region_type': StateOrUT.RegionType.STATE},
+        )
+        district, _ = District.objects.get_or_create(
+            slug='ernakulam',
+            defaults={'state': state, 'name': 'Ernakulam'},
+        )
+        cat, _ = Category.objects.get_or_create(slug='test-cat', defaults={'name': 'Landmarks'})
+
+        # Create 12 verified destinations at increasing distances from South Kalamassery (10.053, 76.327)
+        for i in range(1, 13):
+            Destination.objects.create(
+                district=district,
+                state=state,
+                category=cat,
+                name=f'Spot {i:02d}',
+                slug=f'spot-{i:02d}',
+                latitude=10.053 + (i * 0.01),
+                longitude=76.327,
+                verification_status=VerificationStatus.VERIFIED,
+            )
+
+        self.client.post(self.register_url, self.valid_payload)
+        self.client.login(username='anandhu', password='Kerala@Travel2026')
+        user = User.objects.get(username='anandhu')
+        profile = user.tourist_profile
+        profile.latitude = 10.053
+        profile.longitude = 76.327
+        profile.district = 'Ernakulam'
+        profile.location_address = 'South Kalamassery, Ernakulam'
+        profile.save()
+
+        response = self.client.get(self.dashboard_url)
+        self.assertEqual(response.status_code, 200)
+        nearby = response.context['nearby_places']
+        self.assertEqual(len(nearby), 10)
+        distances = [item['distance_km'] for item in nearby]
+        self.assertEqual(distances, sorted(distances))
+        self.assertEqual(nearby[0]['name'], 'Spot 01')
+        self.assertEqual(nearby[9]['name'], 'Spot 10')
+        self.assertNotIn('Spot 11', [item['name'] for item in nearby])
+        self.assertContains(response, 'Nearby Places for You (Top 10)')
+        self.assertContains(response, 'South Kalamassery, Ernakulam')

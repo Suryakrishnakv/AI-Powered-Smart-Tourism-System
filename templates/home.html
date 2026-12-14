@@ -321,9 +321,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var mapEl = document.getElementById('homepageIndiaMapPreview');
     if (!mapEl || typeof L === 'undefined') return;
     var map = L.map(mapEl, { scrollWheelZoom: false }).setView([22.5, 79.0], 4);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 17
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+        maxZoom: 18
     }).addTo(map);
 
     fetch("{% url 'destinations:api_destinations_list' %}?status=verified")

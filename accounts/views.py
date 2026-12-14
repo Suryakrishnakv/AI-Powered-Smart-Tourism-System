@@ -73,20 +73,36 @@ def logout_view(request):
 
 @login_required(login_url='accounts:login')
 def dashboard_view(request):
-    """Protected Tourist Dashboard with live SavedTrips, Favourites, and Recommended for You."""
+    """Protected Tourist Dashboard with live SavedTrips, Favourites, and 10 nearby destinations from user's GPS."""
     from destinations.models import FavoriteDestination, SavedTrip
     from recommendations.services.recommender import RecommendationService
     profile, _ = TouristProfile.objects.get_or_create(user=request.user)
     saved_trips = SavedTrip.objects.filter(user=request.user).prefetch_related('stops').order_by('-updated_at')[:5]
     trips_count = SavedTrip.objects.filter(user=request.user).count()
     favorites_count = FavoriteDestination.objects.filter(user=request.user).count()
-    reco_data = RecommendationService.get_recommendations(user=request.user)
+
+    has_user_gps = profile.latitude is not None and profile.longitude is not None
+    override_params = None
+    if has_user_gps:
+        override_params = {
+            'lat': float(profile.latitude),
+            'lng': float(profile.longitude),
+            'starting_location_name': profile.location_address or profile.district or 'Your Saved GPS Location',
+        }
+    reco_data = RecommendationService.get_recommendations(
+        user=request.user,
+        override_params=override_params,
+    )
+    nearby_places = reco_data['sections']['near_location'][:10]
     return render(request, 'accounts/dashboard.html', {
         'profile': profile,
         'saved_trips': saved_trips,
         'trips_count': trips_count,
         'favorites_count': favorites_count,
-        'recommended_preview': reco_data['top_recommendations'][:4],
+        'has_user_gps': has_user_gps,
+        'origin_info': reco_data['origin'],
+        'nearby_places': nearby_places,
+        'recommended_preview': nearby_places,
     })
 
 

@@ -229,9 +229,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var cLat = {{ state_obj.latitude|default:22.5 }};
     var cLng = {{ state_obj.longitude|default:79.0 }};
     var map = L.map(mapEl, { scrollWheelZoom: false }).setView([cLat, cLng], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 17
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+        maxZoom: 18
     }).addTo(map);
 
     var dataEl = document.getElementById('stateMapMarkersData');
