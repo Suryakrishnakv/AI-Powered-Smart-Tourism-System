@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function() {
             data: {
                 labels: raw.district_analytics.map(d => d.district),
                 datasets: [
-                    { label: 'Verified Destinations', data: raw.district_analytics.map(d => d.destinations_verified), backgroundColor: '#0b6e4f' },
+                    { label: 'Verified Destinations', data: raw.district_analytics.map(d => d.destinations_verified), backgroundColor: '#0f4c5c' },
                     { label: 'Pending / Review', data: raw.district_analytics.map(d => d.destinations_pending), backgroundColor: '#eab308' }
                 ]
             },
@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 labels: raw.verification_distribution.map(v => v.status),
                 datasets: [{
                     data: raw.verification_distribution.map(v => v.count),
-                    backgroundColor: ['#0ea5e9', '#0b6e4f', '#64748b', '#eab308', '#dc2626']
+                    backgroundColor: ['#0b2a5b', '#0f4c5c', '#64748b', '#eab308', '#dc2626']
                 }]
             }
         });

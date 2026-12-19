@@ -7,12 +7,12 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
-                <span class="text-success fw-bold text-uppercase small">Transparent Multi-Modal Costing</span>
+                <span class="fw-bold text-uppercase small" style="color: var(--portal-navy);">Transparent Multi-Modal Costing</span>
                 <h1 class="font-heading fw-bold mt-1 mb-0">Transport Expense Calculator</h1>
                 <p class="text-muted small mb-0">Calculate per-person and total group travel costs across bus, rail, taxi, ferry, and Water Metro without guessing unavailable fares.</p>
             </div>
             <div class="d-flex gap-2">
-                <a href="{% url 'transport:multimodal_planner' %}" class="btn btn-outline-success btn-sm">
+                <a href="{% url 'transport:multimodal_planner' %}" class="btn btn-portal-outline btn-sm">
                     <i class="bi bi-signpost-split me-1"></i>Multi-Modal Planner
                 </a>
                 <a href="{% url 'transport:search' %}" class="btn btn-kerala-primary btn-sm">
@@ -26,7 +26,7 @@
             <div class="col-lg-5">
                 {% if user.is_authenticated and user_trips %}
                 <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-luggage text-success me-2"></i>Load Saved Trip Segments</h6>
+                    <h6 class="fw-bold mb-2"><i class="bi bi-luggage text-primary me-2"></i>Load Saved Trip Segments</h6>
                     <form method="get" class="d-flex gap-2">
                         <select name="trip_id" class="form-select form-select-sm">
                             <option value="">-- Select Saved Trip --</option>
@@ -34,7 +34,7 @@
                             <option value="{{ t.id }}" {% if trip and trip.id == t.id %}selected{% endif %}>{{ t.title }} ({{ t.starting_location_name }} - {{ t.number_of_travellers }} pax)</option>
                             {% endfor %}
                         </select>
-                        <button type="submit" class="btn btn-outline-success btn-sm text-nowrap">Load Trip</button>
+                        <button type="submit" class="btn btn-portal-outline btn-sm text-nowrap">Load Trip</button>
                     </form>
                 </div>
                 {% endif %}
@@ -86,10 +86,10 @@
                     {% if calc_result %}
                     <hr class="my-4">
                     {% if calc_result.has_fare %}
-                    <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle">
+                    <div class="p-3 rounded-3 bg-info-subtle border border-info-subtle">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="small fw-semibold text-success">{{ calc_result.mode }} ({{ calc_result.basis }})</span>
-                            <span class="badge bg-success">{{ calc_result.travellers }} traveller(s)</span>
+                            <span class="small fw-semibold text-primary">{{ calc_result.mode }} ({{ calc_result.basis }})</span>
+                            <span class="badge portal-badge-navy">{{ calc_result.travellers }} traveller(s)</span>
                         </div>
                         <div class="row text-center mt-2">
                             <div class="col-6 border-end">

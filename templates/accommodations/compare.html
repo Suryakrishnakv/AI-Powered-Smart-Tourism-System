@@ -7,11 +7,11 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
-                <span class="text-success fw-bold text-uppercase small">Objective Fact-Based Matrix</span>
+                <span class="fw-bold text-uppercase small" style="color: var(--portal-navy);">Objective Fact-Based Matrix</span>
                 <h1 class="font-heading fw-bold mt-1 mb-0">Compare Accommodations (Up to 4)</h1>
                 <p class="text-muted small mb-0">Compare verified categories, rooms, facilities, pricing basis, and booking sources without invented ratings.</p>
             </div>
-            <a href="{% url 'accommodations:search' %}" class="btn btn-outline-success btn-sm">Back to Stay Search</a>
+            <a href="{% url 'accommodations:search' %}" class="btn btn-portal-outline btn-sm">Back to Stay Search</a>
         </div>
 
         <form method="get" class="card border-0 shadow-sm rounded-4 p-4 mb-4">
@@ -52,7 +52,7 @@
                     </tr>
                     <tr>
                         <th>Category</th>
-                        {% for s in compared %}<td><span class="badge bg-success-subtle text-success">{{ s.category }}</span></td>{% endfor %}
+                        {% for s in compared %}<td><span class="badge portal-badge-subtle">{{ s.category }}</span></td>{% endfor %}
                     </tr>
                     <tr>
                         <th>Room Types</th>
@@ -96,7 +96,7 @@
                         <td>
                             <div class="mb-1">Tel: {{ s.contact_number }}</div>
                             {% if s.booking_url %}
-                            <a href="{{ s.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2">Official Portal</a>
+                            <a href="{{ s.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm py-0 px-2">Official Portal</a>
                             {% endif %}
                         </td>
                         {% endfor %}

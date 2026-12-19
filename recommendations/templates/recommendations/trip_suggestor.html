@@ -7,7 +7,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <span class="badge bg-success bg-opacity-10 text-success px-3 py-1 rounded-pill mb-2"><i class="bi bi-stars me-1"></i>AI + OSRM Route Suggestor</span>
+                <span class="badge portal-badge-subtle px-3 py-1 rounded-pill mb-2"><i class="bi bi-stars me-1"></i>AI + OSRM Route Suggestor</span>
                 <h1 class="font-heading fw-bold mb-1">AI Multi-Destination Trip Suggestor</h1>
                 <p class="text-muted small mb-0">Describe your starting point, budget, days, and interests to get a practical verified Kerala itinerary you can save to My Trips.</p>
             </div>
@@ -60,7 +60,7 @@
                         <label class="form-label small fw-bold d-block">Interests</label>
                         <div class="d-flex flex-wrap gap-1">
                             {% for slug, label in category_choices %}
-                            <label class="btn btn-outline-success btn-sm py-0 px-2">
+                            <label class="btn btn-portal-outline btn-sm py-0 px-2">
                                 <input type="checkbox" name="preferred_categories" value="{{ slug }}" class="form-check-input me-1" {% if slug in pref.preferred_categories %}checked{% endif %}>{{ label }}
                             </label>
                             {% endfor %}
@@ -89,7 +89,7 @@
                     {% for day in suggestion.days %}
                     <div class="border rounded-3 p-3 mb-3">
                         <div class="d-flex justify-content-between mb-2">
-                            <strong class="text-success">Day {{ day.day_number }}</strong>
+                            <strong class="text-primary">Day {{ day.day_number }}</strong>
                             <small class="text-muted">{{ day.distance_km }} km &bull; Overnight: {{ day.overnight_area }}</small>
                         </div>
                         <ul class="list-unstyled mb-0 small">
@@ -102,7 +102,7 @@
                 </div>
                 {% else %}
                 <div class="p-5 bg-white rounded-4 border text-center text-muted">
-                    <i class="bi bi-stars fs-1 text-success opacity-50 d-block mb-2"></i>
+                    <i class="bi bi-stars fs-1 text-primary opacity-50 d-block mb-2"></i>
                     <p class="mb-0">Submit your trip parameters on the left to build a grounded Kerala itinerary with OSRM/road distance and verified fee estimates.</p>
                 </div>
                 {% endif %}

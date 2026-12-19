@@ -42,7 +42,7 @@
             </div>
             <div class="col-md-4 d-flex gap-2">
                 <button type="submit" class="btn btn-kerala-primary btn-sm flex-fill">Inspect Quality</button>
-                <a href="{% url 'analytics:export_report' %}?type=data_quality&format=csv&district={{ selected_district }}" class="btn btn-outline-success btn-sm">Export CSV</a>
+                <a href="{% url 'analytics:export_report' %}?type=data_quality&format=csv&district={{ selected_district }}" class="btn btn-portal-outline btn-sm">Export CSV</a>
             </div>
         </form>
 
@@ -85,7 +85,7 @@
                                         <option value="{{ val }}" {% if row.destination.verification_status == val %}selected{% endif %}>{{ val }}</option>
                                         {% endfor %}
                                     </select>
-                                    <button type="submit" class="btn btn-success btn-sm py-0 px-2">Save</button>
+                                    <button type="submit" class="btn btn-portal-primary btn-sm py-0 px-2">Save</button>
                                     <a href="/admin/destinations/destination/{{ row.destination.id }}/change/" class="btn btn-outline-dark btn-sm py-0 px-2" target="_blank">Edit</a>
                                 </form>
                             </td>

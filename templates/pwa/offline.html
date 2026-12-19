@@ -5,16 +5,16 @@
 {% block content %}
 <section class="py-4">
     <div class="container">
-        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%); color: #fff;">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 portal-hero-banner">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div>
-                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2"><i class="bi bi-wifi-off me-1"></i>Progressive Web App Offline Mode</span>
+                    <span class="badge bg-info text-dark rounded-pill px-3 py-1 mb-2 fw-bold"><i class="bi bi-wifi-off me-1"></i>Progressive Web App Offline Mode</span>
                     <h1 class="font-heading fw-bold h3 mb-1">Offline Travel Library &amp; Sync Center</h1>
                     <p class="small text-white-50 mb-0">Access your cached Kerala trips, destination guides, and statutory emergency contacts anywhere.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
                     <span id="pwaNetStatusBadge" class="badge bg-light text-dark px-3 py-2">Checking connection...</span>
-                    <button type="button" id="pwaRefreshOfflineBundleBtn" class="btn btn-warning btn-sm fw-semibold text-dark">
+                    <button type="button" id="pwaRefreshOfflineBundleBtn" class="btn btn-info btn-sm fw-semibold text-dark">
                         <i class="bi bi-cloud-arrow-down me-1"></i>Download My Offline Bundle
                     </button>
                     <button type="button" id="pwaSyncNowBtn" class="btn btn-outline-light btn-sm">
@@ -52,7 +52,7 @@
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold mb-0"><i class="bi bi-signpost-split text-success me-2"></i>Cached Saved Trips</h5>
+                        <h5 class="fw-bold mb-0"><i class="bi bi-signpost-split text-primary me-2"></i>Cached Saved Trips</h5>
                         <span id="offlinePendingCount" class="badge bg-secondary">0 pending sync</span>
                     </div>
                     <div id="offlineTripsList" class="small text-muted">Loading locally saved trips from IndexedDB...</div>

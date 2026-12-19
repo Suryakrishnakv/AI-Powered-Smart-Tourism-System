@@ -48,9 +48,9 @@
         box-shadow: 0 4px 12px rgba(11, 110, 79, 0.08);
     }
     .activity-badge {
-        background: #f0fdf4;
-        color: var(--primary-dark);
-        border: 1px solid #bbf7d0;
+        background: #e9eff8;
+        color: var(--portal-navy);
+        border: 1px solid #bfdbfe;
         padding: 6px 14px;
         border-radius: 30px;
         font-size: 0.85rem;
@@ -175,9 +175,9 @@
     <div class="container small">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-success text-decoration-none">Home</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'destinations:kerala_map' %}" class="text-success text-decoration-none">Kerala Map</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'destinations:district_list' destination.district.slug %}" class="text-success text-decoration-none">{{ destination.district.name }}</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="portal-link fw-semibold">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'destinations:kerala_map' %}" class="portal-link fw-semibold">Tourism Map</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'destinations:district_list' destination.district.slug %}" class="portal-link fw-semibold">{{ destination.district.name }}</a></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ destination.name }}</li>
             </ol>
         </nav>
@@ -190,7 +190,7 @@
     <div class="dest-detail-overlay">
         <div class="container">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                <span class="badge bg-success px-3 py-1 rounded-pill">
+                <span class="badge px-3 py-1 rounded-pill" style="background: rgba(15, 76, 92, 0.92); color: #fff; border: 1px solid rgba(45, 212, 191, 0.4);">
                     <i class="bi {{ destination.category.icon }} me-1"></i>{{ destination.category.name }}
                 </span>
                 <span class="badge {{ destination.status_badge_class }} px-3 py-1 rounded-pill">
@@ -213,7 +213,7 @@
                 <a href="{% url 'destinations:kerala_map' %}?place={{ destination.slug }}" class="btn btn-warning btn-sm fw-semibold">
                     <i class="bi bi-map-fill me-1"></i>View on Kerala Interactive Map
                 </a>
-                <a href="{% url 'destinations:kerala_map' %}?place={{ destination.slug }}&add_to_trip=1" class="btn btn-success btn-sm fw-semibold">
+                <a href="{% url 'destinations:kerala_map' %}?place={{ destination.slug }}&add_to_trip=1" class="btn btn-info text-dark btn-sm fw-semibold">
                     <i class="bi bi-plus-circle me-1"></i>Add to Trip
                 </a>
                 <a href="#visitor-info" class="btn btn-outline-light btn-sm">
@@ -366,12 +366,12 @@
 
                     {% if destination.activities_list %}
                     <h5 class="fw-bold mb-3 text-dark">
-                        <i class="bi bi-stars text-success me-2"></i>Available Tourist Activities
+                        <i class="bi bi-stars text-primary me-2"></i>Available Tourist Activities
                     </h5>
                     <div class="d-flex flex-wrap gap-2 mb-4">
                         {% for act in destination.activities_list %}
                         <span class="activity-badge">
-                            <i class="bi bi-check2-circle text-success"></i>{{ act }}
+                            <i class="bi bi-check2-circle text-primary"></i>{{ act }}
                         </span>
                         {% endfor %}
                     </div>
@@ -418,7 +418,7 @@
                         {% if destination.how_to_reach or destination.nearby_places_text %}
                         <div class="col-md-6">
                             <div class="p-3 bg-light rounded-3 border h-100 small">
-                                <strong class="d-block text-dark mb-1"><i class="bi bi-signpost-2 me-1 text-success"></i>How to Reach &amp; Nearby</strong>
+                                <strong class="d-block text-dark mb-1"><i class="bi bi-signpost-2 me-1 text-primary"></i>How to Reach &amp; Nearby</strong>
                                 {% if destination.how_to_reach %}<div>{{ destination.how_to_reach }}</div>{% endif %}
                                 {% if destination.nearby_places_text %}<div class="text-muted mt-1">Nearby: {{ destination.nearby_places_text }}</div>{% endif %}
                             </div>
@@ -438,7 +438,7 @@
                         <div class="col-md-6">
                             <div class="p-3 bg-light rounded-3 border h-100">
                                 <span class="fw-bold small text-dark d-block mb-1">
-                                    <i class="bi bi-journal-text text-success me-1"></i>Visitor Guidelines & Decorum
+                                    <i class="bi bi-journal-text text-primary me-1"></i>Visitor Guidelines & Decorum
                                 </span>
                                 <p class="small text-muted mb-0">
                                     {{ destination.visitor_guidelines|default:"Modest attire recommended; maintain environmental cleanliness. Follow local site customs." }}
@@ -508,7 +508,7 @@
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-3">
                         <div>
                             <h5 class="font-heading fw-bold mb-0 text-dark">
-                                <i class="bi bi-bus-front-fill text-success me-2"></i>How to Reach This Destination
+                                <i class="bi bi-bus-front-fill text-primary me-2"></i>How to Reach This Destination
                             </h5>
                             <small class="text-muted">Verified Kerala airports, railway stations, KSRTC hubs &amp; water transport</small>
                         </div>
@@ -516,8 +516,8 @@
                             <button type="button" id="loadRoadMetricsBtn" class="btn btn-outline-primary btn-sm">
                                 <i class="bi bi-sign-turn-right me-1"></i>Load Road Distances
                             </button>
-                            <a href="{% url 'transport:how_to_reach' destination.id %}" class="btn btn-outline-success btn-sm">Full Transport Guide</a>
-                            <a href="{% url 'transport:multimodal_planner' %}?destination_id={{ destination.id }}" class="btn btn-kerala-primary btn-sm">Multi-Modal Route</a>
+                            <a href="{% url 'transport:how_to_reach' destination.id %}" class="btn btn-portal-outline btn-sm">Full Transport Guide</a>
+                            <a href="{% url 'transport:multimodal_planner' %}?destination_id={{ destination.id }}" class="btn btn-portal-primary btn-sm">Multi-Modal Route</a>
                         </div>
                     </div>
 
@@ -550,7 +550,7 @@
                                 <div class="{% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <span class="fw-semibold small text-dark">{{ h.name }}{% if h.code %} <span class="badge bg-dark font-monospace">{{ h.code }}</span>{% endif %}</span>
-                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
                                     </div>
                                     <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
                                         Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
@@ -568,7 +568,7 @@
                                 <div class="{% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <span class="fw-semibold small text-dark">{{ h.name }}{% if h.code %} <span class="badge bg-dark font-monospace">{{ h.code }}</span>{% endif %}</span>
-                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
                                     </div>
                                     <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
                                         Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
@@ -586,7 +586,7 @@
                                 <div class="mb-2 pb-2 border-bottom">
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <span class="fw-semibold small text-dark">{{ h.name }}</span>
-                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
                                     </div>
                                     <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
                                         Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
@@ -597,7 +597,7 @@
                                 <div class="{% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <span class="fw-semibold small text-dark">{{ h.name }} <span class="badge bg-light text-muted border">{{ h.hub_type_label }}</span></span>
-                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
                                     </div>
                                     <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
                                         Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
@@ -615,7 +615,7 @@
                                 <div class="mb-2 pb-2 border-bottom">
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <span class="fw-semibold small text-dark">{{ h.name }} <span class="badge bg-info-subtle text-info-emphasis">Water Metro</span></span>
-                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
                                     </div>
                                     <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
                                         Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
@@ -626,7 +626,7 @@
                                 <div class="{% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <span class="fw-semibold small text-dark">{{ h.name }}</span>
-                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
+                                        <a href="{{ h.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm py-0 px-2 text-nowrap" style="font-size:0.72rem;">Get Directions</a>
                                     </div>
                                     <div class="small text-muted mt-1 hub-distance-line" data-hub-id="{{ h.id }}">
                                         Straight-line: <strong>{{ h.straight_line_km }} km</strong>{% if h.road_distance_km %} &bull; Road: <strong>{{ h.road_distance_km }} km</strong> (~{{ h.road_duration_min }} min){% endif %}
@@ -679,7 +679,7 @@
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-3">
                         <div>
                             <h5 class="font-heading fw-bold mb-0 text-dark">
-                                <i class="bi bi-building-fill text-success me-2"></i>Places to Stay Near This Destination
+                                <i class="bi bi-building-fill text-primary me-2"></i>Places to Stay Near This Destination
                             </h5>
                             <small class="text-muted">Verified Kerala hotels, KTDC resorts, homestays &amp; eco-lodges near {{ destination.name }}</small>
                         </div>
@@ -689,7 +689,7 @@
                                 <i class="bi bi-sign-turn-right me-1"></i>Load Road Distances
                             </button>
                             {% endif %}
-                            <a href="{% url 'accommodations:search' %}?destination_id={{ destination.id }}" class="btn btn-kerala-primary btn-sm">Find All Stays</a>
+                            <a href="{% url 'accommodations:search' %}?destination_id={{ destination.id }}" class="btn btn-portal-primary btn-sm">Find All Stays</a>
                         </div>
                     </div>
                     {% if nearby_stays %}
@@ -698,7 +698,7 @@
                         <div class="col-md-6">
                             <div class="p-3 rounded-3 bg-light border h-100 d-flex flex-column">
                                 <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                    <span class="badge bg-success-subtle text-success">{{ s.category }}</span>
+                                    <span class="badge portal-badge-subtle">{{ s.category }}</span>
                                     <span class="badge bg-primary-subtle text-primary">{{ s.straight_line_km }} km</span>
                                 </div>
                                 <h6 class="fw-bold mb-1"><a href="{{ s.detail_url }}" class="text-decoration-none text-dark">{{ s.name }}</a></h6>
@@ -706,7 +706,7 @@
                                 <div class="small text-muted mb-1">Rooms: {{ s.rooms|length }} verified type(s) &bull; Tariff: <strong>{{ s.price_display }}</strong></div>
                                 <div class="small text-muted mb-2">Contact: {{ s.contact_number }}</div>
                                 <div class="mt-auto d-flex gap-1 pt-2 border-top">
-                                    <a href="{{ s.detail_url }}" class="btn btn-outline-success btn-sm py-0 px-2">Details</a>
+                                    <a href="{{ s.detail_url }}" class="btn btn-portal-outline btn-sm py-0 px-2">Details</a>
                                     <a href="{{ s.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm py-0 px-2">Directions</a>
                                     {% if s.booking_url %}
                                     <a href="{{ s.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm py-0 px-2">Booking Link</a>

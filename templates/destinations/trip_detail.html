@@ -13,9 +13,9 @@
         z-index: 1;
     }
     .day-pill-btn.active {
-        background-color: #0b6e4f !important;
+        background-color: #0b2a5b !important;
         color: #fff !important;
-        border-color: #0b6e4f !important;
+        border-color: #0b2a5b !important;
     }
 </style>
 {% endblock %}
@@ -28,7 +28,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                 <div>
                     <div class="d-flex flex-wrap gap-2 mb-2">
-                        <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill">{{ trip.get_trip_status_display }}</span>
+                        <span class="badge portal-badge-subtle px-3 py-1 rounded-pill">{{ trip.get_trip_status_display }}</span>
                         <span class="badge bg-light text-dark border">{{ trip.duration_days }} Day(s)</span>
                         <span class="badge bg-light text-dark border">{{ trip.number_of_travellers }} Traveller(s)</span>
                         <span class="badge bg-light text-dark border">{{ trip.get_travel_mode_display }}</span>
@@ -45,7 +45,7 @@
                     </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="button" id="saveTripOfflineBtn" class="btn btn-outline-success btn-sm"><i class="bi bi-cloud-arrow-down me-1"></i>Save Offline</button>
+                    <button type="button" id="saveTripOfflineBtn" class="btn btn-portal-outline btn-sm"><i class="bi bi-cloud-arrow-down me-1"></i>Save Offline</button>
                     <a href="{% url 'core:offline' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-wifi-off me-1"></i>Offline Sync</a>
                     <a href="{% url 'destinations:trip_edit' trip.id %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
                     <a href="{% url 'destinations:trip_print' trip.id %}" target="_blank" class="btn btn-outline-dark btn-sm"><i class="bi bi-printer me-1"></i>Print HTML</a>
@@ -102,11 +102,11 @@
                 <!-- Interactive Multi-Day Trip Map -->
                 <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                        <h5 class="font-heading fw-bold mb-0"><i class="bi bi-map-fill text-success me-2"></i>Interactive Multi-Day Trip Map</h5>
+                        <h5 class="font-heading fw-bold mb-0"><i class="bi bi-map-fill text-primary me-2"></i>Interactive Multi-Day Trip Map</h5>
                         <div class="d-flex flex-wrap gap-1" id="tripMapControls">
-                            <button type="button" class="btn btn-sm btn-outline-success day-pill-btn active" data-day="all">Show All Days</button>
+                            <button type="button" class="btn btn-sm btn-portal-outline day-pill-btn active" data-day="all">Show All Days</button>
                             {% for d in days %}
-                                <button type="button" class="btn btn-sm btn-outline-success day-pill-btn" data-day="{{ d.day_number }}">Day {{ d.day_number }}</button>
+                                <button type="button" class="btn btn-sm btn-portal-outline day-pill-btn" data-day="{{ d.day_number }}">Day {{ d.day_number }}</button>
                             {% endfor %}
                             <button type="button" class="btn btn-sm btn-outline-secondary" id="fitTripRouteBtn">Fit Route</button>
                             <button type="button" class="btn btn-sm btn-outline-secondary" id="resetTripMapBtn">Reset</button>
@@ -690,7 +690,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const tripData = JSON.parse(document.getElementById('trip-map-data').textContent);
-    const dayColors = ['#0b6e4f', '#0284c7', '#7c3aed', '#d97706', '#db2777', '#0f766e'];
+    const dayColors = ['#0b2a5b', '#0284c7', '#7c3aed', '#d97706', '#db2777', '#0f766e'];
 
     const map = L.map('tripInteractiveMap', { center: [10.0, 76.5], zoom: 8 });
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {

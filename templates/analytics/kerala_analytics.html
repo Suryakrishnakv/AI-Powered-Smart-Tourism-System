@@ -185,16 +185,16 @@
 document.addEventListener('DOMContentLoaded', function() {
     if (typeof Chart === 'undefined') return;
     const raw = JSON.parse(document.getElementById('kerala-analytics-data').textContent);
-    const palette = ['#0b6e4f','#0ea5e9','#eab308','#6366f1','#dc2626','#14b8a6','#f97316','#8b5cf6','#64748b'];
+    const palette = ['#0b2a5b','#0f4c5c','#2dd4bf','#2563eb','#0ea5e9','#eab308','#f97316','#8b5cf6','#64748b'];
 
     new Chart(document.getElementById('chartDistrictComparison'), {
         type: 'bar',
         data: {
             labels: raw.district_analytics.map(d => d.district),
             datasets: [
-                { label: 'Destinations', data: raw.district_analytics.map(d => d.destinations_total), backgroundColor: '#0b6e4f' },
+                { label: 'Destinations', data: raw.district_analytics.map(d => d.destinations_total), backgroundColor: '#0b2a5b' },
                 { label: 'Transport Hubs', data: raw.district_analytics.map(d => d.transport_hubs), backgroundColor: '#0ea5e9' },
-                { label: 'Verified Stays', data: raw.district_analytics.map(d => d.verified_stays), backgroundColor: '#eab308' }
+                { label: 'Verified Stays', data: raw.district_analytics.map(d => d.verified_stays), backgroundColor: '#2dd4bf' }
             ]
         },
         options: { responsive: true, scales: { y: { beginAtZero: true } } }
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
         data: {
             labels: allMonthLabels.length ? allMonthLabels : ['Current Month'],
             datasets: [
-                { label: 'New Tourists', data: allMonthLabels.map(m => regMap[m] || 0), borderColor: '#0b6e4f', tension: 0.25 },
+                { label: 'New Tourists', data: allMonthLabels.map(m => regMap[m] || 0), borderColor: '#0b2a5b', tension: 0.25 },
                 { label: 'Created Trips', data: allMonthLabels.map(m => tripMap[m] || 0), borderColor: '#0ea5e9', tension: 0.25 }
             ]
         },

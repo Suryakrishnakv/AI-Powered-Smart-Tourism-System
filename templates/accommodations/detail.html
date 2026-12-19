@@ -27,7 +27,7 @@
                     <div class="p-4">
                         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                             <div>
-                                <span class="badge bg-success-subtle text-success mb-1">{{ stay.category }}</span>
+                                <span class="badge portal-badge-subtle mb-1">{{ stay.category }}</span>
                                 <h1 class="font-heading fw-bold mb-1" style="font-size:1.75rem;">{{ stay.name }}</h1>
                                 <p class="text-muted small mb-0"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ stay.full_address }} &bull; {{ stay.district }}</p>
                             </div>
@@ -113,7 +113,7 @@
             <!-- Right Booking Portal, Add-to-Trip & Provenance Column -->
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-                    <h5 class="fw-bold mb-2"><i class="bi bi-building-check text-success me-2"></i>Booking &amp; Availability</h5>
+                    <h5 class="fw-bold mb-2"><i class="bi bi-building-check text-primary me-2"></i>Booking &amp; Availability</h5>
                     <div class="alert alert-warning small mb-3">
                         <i class="bi bi-info-circle me-1"></i>{{ stay.availability_notice }}
                     </div>
@@ -129,7 +129,7 @@
                         </a>
                         {% endif %}
                         {% if stay.official_website and stay.official_website != stay.booking_url %}
-                        <a href="{{ stay.official_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm">
+                        <a href="{{ stay.official_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm">
                             Official Property Page
                         </a>
                         {% endif %}
@@ -193,10 +193,10 @@
                     </form>
                     {% elif user.is_authenticated %}
                     <p class="small text-muted mb-2">You have no saved trips yet.</p>
-                    <a href="{% url 'destinations:trip_planner_form' %}" class="btn btn-outline-success btn-sm w-100">Create a SavedTrip First</a>
+                    <a href="{% url 'destinations:trip_planner_form' %}" class="btn btn-portal-outline btn-sm w-100">Create a SavedTrip First</a>
                     {% else %}
                     <p class="small text-muted mb-2">Sign in to attach accommodations to your SavedTrips or save favourites.</p>
-                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-success btn-sm w-100">Login to Plan Stay</a>
+                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-portal-outline btn-sm w-100">Login to Plan Stay</a>
                     {% endif %}
                 </div>
 

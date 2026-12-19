@@ -7,10 +7,10 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-                <h1 class="font-heading fw-bold h3 mb-0"><i class="bi bi-search text-success me-2"></i>All-India Destination Search</h1>
+                <h1 class="font-heading fw-bold h3 mb-0"><i class="bi bi-search text-primary me-2"></i>All-India Destination Search</h1>
                 <small class="text-muted">Filter verified &amp; curated attractions across all 28 States, 8 UTs &amp; Kerala's 14 districts ({{ total_count }} match(es)).</small>
             </div>
-            <a href="{% url 'destinations:india_map' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-map me-1"></i>Open National Map</a>
+            <a href="{% url 'destinations:india_map' %}" class="btn btn-portal-outline btn-sm"><i class="bi bi-map me-1"></i>Open National Map</a>
         </div>
 
         <form method="get" id="indiaSearchForm" class="card border-0 shadow-sm rounded-4 p-3 mb-4 row g-2 align-items-end">
@@ -98,11 +98,11 @@
             <a href="?attraction_type=LESSER_KNOWN" class="badge text-decoration-none {% if filters.attraction_type == 'LESSER_KNOWN' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Lesser-Known Places</a>
             <a href="?attraction_type=HIDDEN_GEM" class="badge text-decoration-none {% if filters.attraction_type == 'HIDDEN_GEM' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Hidden Gems</a>
             <a href="?attraction_type=LOCAL" class="badge text-decoration-none {% if filters.attraction_type == 'LOCAL' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Local Sightseeing</a>
-            <a href="?status=new" class="badge text-decoration-none {% if filters.status == 'new' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Newly Added</a>
-            <a href="?theme=nature" class="badge text-decoration-none {% if filters.theme == 'nature' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Nature</a>
-            <a href="?theme=historical" class="badge text-decoration-none {% if filters.theme == 'historical' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Historical</a>
-            <a href="?theme=religious" class="badge text-decoration-none {% if filters.theme == 'religious' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Religious</a>
-            <a href="?theme=adventure" class="badge text-decoration-none {% if filters.theme == 'adventure' %}bg-success text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Adventure</a>
+            <a href="?status=new" class="badge text-decoration-none {% if filters.status == 'new' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Newly Added</a>
+            <a href="?theme=nature" class="badge text-decoration-none {% if filters.theme == 'nature' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Nature</a>
+            <a href="?theme=historical" class="badge text-decoration-none {% if filters.theme == 'historical' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Historical</a>
+            <a href="?theme=religious" class="badge text-decoration-none {% if filters.theme == 'religious' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Religious</a>
+            <a href="?theme=adventure" class="badge text-decoration-none {% if filters.theme == 'adventure' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} py-2 px-2">Adventure</a>
         </div>
         <script>
         document.getElementById('nearMeSearchBtn')?.addEventListener('click', function () {
@@ -146,7 +146,7 @@
                     <img src="{{ dest.display_image_url }}" alt="{{ dest.name }}" style="height:145px;object-fit:cover;" onerror="this.onerror=null;this.src='{{ dest.fallback_image_url }}';">
                     <div class="p-3 d-flex flex-column flex-grow-1">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="badge bg-success-subtle text-success">{% if dest.state %}{{ dest.state.name }}{% else %}Kerala{% endif %}</span>
+                            <span class="badge portal-badge-subtle">{% if dest.state %}{{ dest.state.name }}{% else %}Kerala{% endif %}</span>
                             <span class="badge bg-primary-subtle text-primary">{{ dest.get_attraction_type_display }}</span>
                         </div>
                         <h6 class="fw-bold mb-1">{{ dest.name }}</h6>

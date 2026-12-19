@@ -15,7 +15,7 @@
                 <small class="text-muted">Showing {{ stays_count }} verified stays across all 14 districts (never plots rejected/unverified records).</small>
             </div>
             <div class="d-flex gap-2">
-                <a href="{% url 'accommodations:search' %}" class="btn btn-outline-success btn-sm">List &amp; Filter View</a>
+                <a href="{% url 'accommodations:search' %}" class="btn btn-portal-outline btn-sm">List &amp; Filter View</a>
                 <a href="{% url 'destinations:kerala_map' %}" class="btn btn-kerala-primary btn-sm">Full Destination + Transport + Stay Map</a>
             </div>
         </div>
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
         HOTEL: { color: '#1d4ed8', icon: 'bi-building' },
         RESORT: { color: '#0ea5e9', icon: 'bi-sun-fill' },
         HOMESTAY: { color: '#db2777', icon: 'bi-house-heart-fill' },
-        KTDC: { color: '#0b6e4f', icon: 'bi-award-fill' },
+        KTDC: { color: '#0f4c5c', icon: 'bi-award-fill' },
         FOREST_ECO: { color: '#15803d', icon: 'bi-tree-fill' },
         HOUSEBOAT: { color: '#0891b2', icon: 'bi-water' },
         CAMPSITE: { color: '#d97706', icon: 'bi-compass-fill' },
@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (s.lowest_price === null || s.lowest_price > maxPriceVal) return;
             }
             shown++;
-            const st = GROUP_STYLE[s.map_marker_group] || { color: '#0b6e4f', icon: 'bi-building' };
+            const st = GROUP_STYLE[s.map_marker_group] || { color: '#0b2a5b', icon: 'bi-building' };
             const icon = L.divIcon({
                 className: 'stay-map-pin',
                 html: `<div style="background:${st.color};color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-size:0.8rem;"><i class="bi ${st.icon}"></i></div>`,
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="text-muted">${s.locality}, ${s.district}</div>
                     <div class="my-1 fw-semibold">${s.price_display}</div>
                     <div class="d-flex gap-1 mt-2">
-                        <a href="${s.detail_url}" class="btn btn-success btn-sm py-0 px-2">Details</a>
+                        <a href="${s.detail_url}" class="btn btn-portal-primary btn-sm py-0 px-2">Details</a>
                         <a href="${s.directions_url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm py-0 px-2">Directions</a>
                         ${portalBtn}
                     </div>

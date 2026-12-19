@@ -7,7 +7,7 @@
     <div class="container-fluid px-lg-5">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
-                <span class="text-success fw-bold text-uppercase small">Staff Verification &amp; Audit Console</span>
+                <span class="fw-bold text-uppercase small" style="color: var(--portal-navy);">Staff Verification &amp; Audit Console</span>
                 <h1 class="font-heading fw-bold mt-1 mb-0">Kerala Transport Manager</h1>
                 <p class="text-muted small mb-0">Inspect, verify, update GPS coordinates, fares, official authority sources, and review audit logs.</p>
             </div>
@@ -59,7 +59,7 @@
 
         <!-- Add Verified Hub Form -->
         <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-            <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-success me-2"></i>Add Verified Transport Hub</h5>
+            <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Add Verified Transport Hub</h5>
             <form method="post" class="row g-2 align-items-end">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="create_hub">
@@ -125,7 +125,7 @@
         <!-- Status Filter Tabs & Hub Verification Table -->
         <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt text-success me-2"></i>Transport Hubs ({{ hubs.count }})</h5>
+                <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt text-primary me-2"></i>Transport Hubs ({{ hubs.count }})</h5>
                 <div class="btn-group btn-group-sm">
                     <a href="{% url 'transport:admin_manager' %}" class="btn {% if not selected_status %}btn-dark{% else %}btn-outline-secondary{% endif %}">All</a>
                     {% for val, label in status_choices %}

@@ -651,6 +651,17 @@ body.cinematic-inner-page .cin-navbar {
     border-radius: 8px;
     font-weight: 600;
 }
+.btn-portal-outline:hover,
+.btn-kerala-outline:hover {
+    background-color: var(--portal-navy);
+    color: #ffffff;
+    border-color: var(--portal-navy);
+}
+.portal-hero-banner {
+    background: linear-gradient(135deg, #061523 0%, #0f4c5c 100%);
+    color: #ffffff;
+    border: 1px solid rgba(45, 212, 191, 0.25);
+}
 .portal-icon-box {
     width: 44px;
     height: 44px;

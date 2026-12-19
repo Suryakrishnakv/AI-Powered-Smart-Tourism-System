@@ -42,7 +42,7 @@
                     <div class="p-3 rounded-3 bg-light border mb-3 small">
                         <div class="d-flex justify-content-between mb-1">
                             <strong>{{ n.title }}</strong>
-                            <span class="badge bg-success-subtle text-success">{{ n.get_terrain_type_display }}</span>
+                            <span class="badge portal-badge-subtle">{{ n.get_terrain_type_display }}</span>
                         </div>
                         <p class="mb-1">{{ n.safety_instructions }}</p>
                         {% if n.restricted_area_note %}<div class="text-danger"><strong>Restricted:</strong> {{ n.restricted_area_note }}</div>{% endif %}
@@ -64,9 +64,9 @@
                 <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
                     <h5 class="fw-bold mb-2">Current Weather Snapshot (Open-Meteo)</h5>
                     {% if weather.available %}
-                    <div class="fs-4 fw-bold text-success">{{ weather.current_temp_c }}&deg;C &mdash; {{ weather.weather_label }}</div>
+                    <div class="fs-4 fw-bold" style="color: var(--portal-navy);">{{ weather.current_temp_c }}&deg;C &mdash; {{ weather.weather_label }}</div>
                     <div class="small text-muted mb-2">Rain Prob: {{ weather.precipitation_prob_pct|default:"--" }}% &bull; Humidity: {{ weather.humidity_pct|default:"--" }}% &bull; Wind: {{ weather.wind_speed_kmh|default:"--" }} km/h</div>
-                    <a href="{% url 'safety:weather' %}?destination_id={{ destination.id }}" class="btn btn-outline-success btn-sm">View 7-Day Forecast</a>
+                    <a href="{% url 'safety:weather' %}?destination_id={{ destination.id }}" class="btn btn-portal-outline btn-sm">View 7-Day Forecast</a>
                     {% else %}
                     <div class="small text-muted">{{ weather.message }}</div>
                     {% endif %}

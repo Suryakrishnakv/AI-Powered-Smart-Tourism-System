@@ -10,12 +10,12 @@
                 <h2 class="font-heading fw-bold mb-1">Admin AI Recommendation & Chatbot Analytics</h2>
                 <p class="small text-muted mb-0">Monitor ranking configuration, recommendation logs, user feedback aggregates, chatbot usage, and incomplete destination metadata.</p>
             </div>
-            <a href="{% url 'destinations:admin_map_manager' %}" class="btn btn-outline-success btn-sm">Admin Map Manager</a>
+            <a href="{% url 'destinations:admin_map_manager' %}" class="btn btn-portal-outline btn-sm">Admin Map Manager</a>
         </div>
 
         <div class="row g-3 mb-4">
             <div class="col-md-3 col-6"><div class="card border-0 shadow-sm p-3 rounded-4"><small class="text-muted">Saved Preferences</small><h3 class="fw-bold mb-0">{{ total_preferences }}</h3></div></div>
-            <div class="col-md-3 col-6"><div class="card border-0 shadow-sm p-3 rounded-4"><small class="text-muted">Recommendation Logs</small><h3 class="fw-bold text-success mb-0">{{ total_reco_logs }}</h3></div></div>
+            <div class="col-md-3 col-6"><div class="card border-0 shadow-sm p-3 rounded-4"><small class="text-muted">Recommendation Logs</small><h3 class="fw-bold mb-0" style="color: var(--portal-navy);">{{ total_reco_logs }}</h3></div></div>
             <div class="col-md-3 col-6"><div class="card border-0 shadow-sm p-3 rounded-4"><small class="text-muted">Chat Sessions</small><h3 class="fw-bold text-primary mb-0">{{ total_chat_sessions }}</h3></div></div>
             <div class="col-md-3 col-6"><div class="card border-0 shadow-sm p-3 rounded-4"><small class="text-muted">Chat Messages</small><h3 class="fw-bold mb-0">{{ total_chat_messages }}</h3></div></div>
         </div>

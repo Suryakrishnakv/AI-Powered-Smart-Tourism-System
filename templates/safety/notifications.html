@@ -7,14 +7,14 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
-                <span class="text-success fw-bold text-uppercase small">Safety, Weather &amp; Festival Alerts</span>
+                <span class="fw-bold text-uppercase small" style="color: var(--portal-navy);">Safety, Weather &amp; Festival Alerts</span>
                 <h1 class="font-heading fw-bold mt-1 mb-0">Smart Notifications</h1>
                 <p class="text-muted small mb-0">Deduplicated non-promotional notifications respecting your configured categories and channels.</p>
             </div>
             <form method="post">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="mark_all_read">
-                <button type="submit" class="btn btn-outline-success btn-sm">Mark All Read ({{ unread_count }})</button>
+                <button type="submit" class="btn btn-portal-outline btn-sm">Mark All Read ({{ unread_count }})</button>
             </form>
         </div>
 
@@ -43,7 +43,7 @@
                 <div class="card border-0 shadow-sm rounded-4 p-4">
                     <h5 class="fw-bold mb-3">Recent Notifications</h5>
                     {% for n in notifications %}
-                    <div class="p-3 rounded-3 border mb-2 {% if not n.is_read %}bg-success-subtle border-success-subtle{% else %}bg-light{% endif %} small">
+                    <div class="p-3 rounded-3 border mb-2 {% if not n.is_read %}bg-info-subtle border-info-subtle{% else %}bg-light{% endif %} small">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="badge bg-dark-subtle text-dark">{{ n.get_category_display }}</span>
                             <span class="text-muted">{{ n.created_at|date:"Y-m-d H:i" }}</span>

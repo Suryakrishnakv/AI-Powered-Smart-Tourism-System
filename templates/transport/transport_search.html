@@ -5,11 +5,11 @@
 {% block content %}
 <section class="py-5">
     <div class="container">
-        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-white" style="background: linear-gradient(135deg, #074732 0%, #0b6e4f 100%);">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 portal-hero-banner">
             <div class="row align-items-center g-3">
                 <div class="col-lg-8">
-                    <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2">
-                        <i class="bi bi-bus-front me-1"></i>Multi-Modal Kerala Connectivity
+                    <span class="badge bg-info text-dark px-3 py-1 rounded-pill mb-2 fw-bold">
+                        <i class="bi bi-bus-front me-1"></i>Multi-Modal Transport Connectivity
                     </span>
                     <h1 class="font-heading fw-bold mb-1">Find Transport to Destination</h1>
                     <p class="small text-white-50 mb-0">
@@ -17,10 +17,10 @@
                     </p>
                 </div>
                 <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
-                    <a href="{% url 'transport:nearby_hubs' %}" class="btn btn-light btn-sm fw-semibold text-success">
+                    <a href="{% url 'transport:nearby_hubs' %}" class="btn btn-light btn-sm fw-semibold" style="color: var(--portal-navy);">
                         <i class="bi bi-pin-map me-1"></i>Nearby Hubs
                     </a>
-                    <a href="{% url 'transport:multimodal_planner' %}" class="btn btn-warning btn-sm fw-semibold text-dark">
+                    <a href="{% url 'transport:multimodal_planner' %}" class="btn btn-info btn-sm fw-semibold text-dark">
                         <i class="bi bi-signpost-split me-1"></i>Multi-Modal Planner
                     </a>
                     <a href="{% url 'transport:expense_calculator' %}" class="btn btn-outline-light btn-sm">

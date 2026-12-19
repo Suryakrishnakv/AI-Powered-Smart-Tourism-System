@@ -7,7 +7,7 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
-                <span class="text-success fw-bold text-uppercase small">Statewide Gateway Directory</span>
+                <span class="fw-bold text-uppercase small" style="color: var(--portal-navy);">Statewide Gateway Directory</span>
                 <h1 class="font-heading fw-bold mt-1 mb-0">Kerala Transport Hubs</h1>
                 <p class="text-muted small mb-0">Showing {{ hub_count }} verified Airports, Railway Stations, KSRTC Terminals, Ferry Jetties &amp; Water Metro Stations</p>
             </div>
@@ -54,7 +54,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <span class="badge bg-success-subtle text-success">{{ h.hub_type_label }}</span>
+                        <span class="badge portal-badge-subtle">{{ h.hub_type_label }}</span>
                         {% if h.code %}<span class="badge bg-dark font-monospace">{{ h.code }}</span>{% endif %}
                     </div>
                     <h6 class="fw-bold mb-1">{{ h.name }}</h6>

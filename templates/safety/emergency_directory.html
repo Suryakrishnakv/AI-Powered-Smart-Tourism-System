@@ -14,7 +14,7 @@
 
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
-                <span class="text-success fw-bold text-uppercase small">Verified Government &amp; District Contacts</span>
+                <span class="fw-bold text-uppercase small" style="color: var(--portal-navy);">Verified Government &amp; District Contacts</span>
                 <h1 class="font-heading fw-bold mt-1 mb-0">Kerala Emergency Directory</h1>
                 <p class="text-muted small mb-0">Police, Hospitals, Fire &amp; Rescue, Forest, Coastal Police, and District Control Rooms (1077).</p>
             </div>
@@ -74,7 +74,7 @@
                     <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small">
                         <span class="text-muted">{{ s.source_name }}</span>
                         {% if s.directions_url %}
-                        <a href="{{ s.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm py-0 px-2">Map</a>
+                        <a href="{{ s.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm py-0 px-2">Map</a>
                         {% endif %}
                     </div>
                 </div>
@@ -102,7 +102,7 @@ document.getElementById('loadEmergRoadBtn')?.addEventListener('click', async fun
             const el = document.querySelector(`.emerg-road-line[data-svc-id="${s.id}"]`);
             if (el) {
                 el.innerHTML = s.road_distance_km != null
-                    ? `<strong class="text-success">Road: ${s.road_distance_km} km</strong> (~${s.road_duration_min} min)`
+                    ? `<strong class="text-primary">Road: ${s.road_distance_km} km</strong> (~${s.road_duration_min} min)`
                     : 'Road distance unavailable';
             }
         });

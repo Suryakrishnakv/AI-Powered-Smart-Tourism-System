@@ -7,15 +7,15 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
-                <span class="text-success fw-bold text-uppercase small">Verified Kerala Hospitality</span>
-                <h1 class="font-heading fw-bold mt-1 mb-0">Find Your Stay in Kerala</h1>
-                <p class="text-muted small mb-0">Discover verified KTDC resorts, accredited homestays, houseboats, eco-lodges, and hotels across all 14 districts.</p>
+                <span class="fw-bold text-uppercase small" style="color: var(--portal-navy);">Verified Hospitality</span>
+                <h1 class="font-heading fw-bold mt-1 mb-0">Find Your Stay</h1>
+                <p class="text-muted small mb-0">Discover verified resorts, accredited homestays, houseboats, eco-lodges, and hotels.</p>
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{% url 'accommodations:compare' %}" id="compareBarBtn" class="btn btn-outline-primary btn-sm">
                     <i class="bi bi-layout-split me-1"></i>Compare (<span id="compareCount">0</span>/4)
                 </a>
-                <a href="{% url 'accommodations:map' %}" class="btn btn-outline-success btn-sm">
+                <a href="{% url 'accommodations:map' %}" class="btn btn-portal-outline btn-sm">
                     <i class="bi bi-map me-1"></i>Stay Map
                 </a>
                 <a href="{% url 'accommodations:nearby' %}" class="btn btn-outline-secondary btn-sm">
@@ -137,14 +137,14 @@
                     <h5 class="fw-bold mb-0"><i class="bi bi-stars text-warning me-2"></i>Recommended Stays for Your Travel Profile</h5>
                     <small class="text-muted">Ranked using destination proximity, travel style, accessibility, and verified hospitality metadata.</small>
                 </div>
-                <span class="badge bg-success-subtle text-success">Verified DB Engine</span>
+                <span class="badge portal-badge-subtle">Verified DB Engine</span>
             </div>
             <div class="row g-3">
                 {% for rec in ai_recommendations %}
                 <div class="col-md-6 col-lg-3">
                     <div class="p-3 rounded-3 bg-light border h-100 d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start gap-1 mb-1">
-                            <span class="badge bg-success-subtle text-success">{{ rec.category }}</span>
+                            <span class="badge portal-badge-subtle">{{ rec.category }}</span>
                             <span class="badge bg-dark-subtle text-dark">{{ rec.district }}</span>
                         </div>
                         <h6 class="fw-bold small mb-1"><a href="{{ rec.detail_url }}" class="text-decoration-none text-dark">{{ rec.name }}</a></h6>
@@ -180,7 +180,7 @@
                     </div>
                     <div class="p-3 flex-grow-1 d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="badge bg-success-subtle text-success">{{ stay.category }}</span>
+                            <span class="badge portal-badge-subtle">{{ stay.category }}</span>
                             <small class="text-muted">{{ stay.district }}</small>
                         </div>
                         <h5 class="fw-bold mb-1" style="font-size:1.02rem;">{{ stay.name }}</h5>
@@ -200,7 +200,7 @@
                                 <a href="{{ stay.detail_url }}" class="btn btn-kerala-primary btn-sm flex-fill">View Details</a>
                                 <a href="{% url 'accommodations:map' %}?focus={{ stay.id }}" class="btn btn-outline-secondary btn-sm" title="View on Map"><i class="bi bi-map"></i></a>
                                 {% if stay.booking_url %}
-                                <a href="{{ stay.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm" title="Official Booking Link"><i class="bi bi-box-arrow-up-right"></i></a>
+                                <a href="{{ stay.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-portal-outline btn-sm" title="Official Booking Link"><i class="bi bi-box-arrow-up-right"></i></a>
                                 {% endif %}
                             </div>
                             <div class="d-flex justify-content-between align-items-center pt-1 border-top small">

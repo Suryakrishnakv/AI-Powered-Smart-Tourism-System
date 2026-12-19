@@ -107,7 +107,7 @@
     }
 
     .autocomplete-item:hover {
-        background: #f0fdf4;
+        background: #eef3fa;
     }
 
     .autocomplete-thumb {
@@ -131,14 +131,14 @@
     }
 
     .dest-mini-card:hover {
-        border-color: var(--primary-emerald);
-        box-shadow: 0 4px 12px rgba(11, 110, 79, 0.08);
+        border-color: var(--portal-navy);
+        box-shadow: 0 4px 12px rgba(11, 42, 91, 0.08);
         transform: translateY(-1px);
     }
 
     .dest-mini-card.active {
-        border-color: var(--primary-emerald);
-        background-color: #f0fdf4;
+        border-color: var(--portal-navy);
+        background-color: #eef3fa;
     }
 
     .dest-mini-thumb {
@@ -419,10 +419,10 @@
         <div class="sidebar-header">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-compass text-success fs-5"></i>
-                    <h6 class="mb-0 fw-bold font-heading">Kerala Tourism Map</h6>
+                    <i class="bi bi-compass text-primary fs-5"></i>
+                    <h6 class="mb-0 fw-bold font-heading">Interactive Tourism Map</h6>
                 </div>
-                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" id="visibleCountBadge">
+                <span class="badge portal-badge-subtle border border-primary border-opacity-25" id="visibleCountBadge">
                     {{ total_destinations_count }} Places
                 </span>
             </div>
@@ -558,9 +558,9 @@
             <!-- Trip Planner & Directions Tab Pane -->
             <div class="tab-pane fade" id="pane-trip" role="tabpanel">
                 <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="fw-bold small text-dark"><i class="bi bi-signpost-2-fill text-success me-1"></i>Directions & Trip Route</span>
+                    <span class="fw-bold small text-dark"><i class="bi bi-signpost-2-fill text-primary me-1"></i>Directions & Trip Route</span>
                     <div class="d-flex gap-1">
-                        <a href="{% url 'destinations:trip_create' %}" class="btn btn-outline-success btn-sm py-0 px-2" title="Open Multi-Day Smart Planner">Full Planner</a>
+                        <a href="{% url 'destinations:trip_create' %}" class="btn btn-portal-outline btn-sm py-0 px-2" title="Open Multi-Day Smart Planner">Full Planner</a>
                         <button class="btn btn-outline-danger btn-sm py-0 px-2" id="clearTripBtn" title="Clear stops">Clear</button>
                     </div>
                 </div>
@@ -581,20 +581,20 @@
                 <!-- Mode & Actions -->
                 <div class="btn-group btn-group-sm w-100 mb-2 shadow-sm" role="group">
                     <input type="radio" class="btn-check" name="routeMode" id="modeDriving" value="driving" checked>
-                    <label class="btn btn-outline-success" for="modeDriving"><i class="bi bi-car-front-fill me-1"></i>Drive</label>
+                    <label class="btn btn-outline-primary" for="modeDriving"><i class="bi bi-car-front-fill me-1"></i>Drive</label>
                     <input type="radio" class="btn-check" name="routeMode" id="modeWalking" value="walking">
-                    <label class="btn btn-outline-success" for="modeWalking"><i class="bi bi-person-walking me-1"></i>Walk</label>
+                    <label class="btn btn-outline-primary" for="modeWalking"><i class="bi bi-person-walking me-1"></i>Walk</label>
                     <input type="radio" class="btn-check" name="routeMode" id="modeCycling" value="cycling">
-                    <label class="btn btn-outline-success" for="modeCycling"><i class="bi bi-bicycle me-1"></i>Cycle</label>
+                    <label class="btn btn-outline-primary" for="modeCycling"><i class="bi bi-bicycle me-1"></i>Cycle</label>
                     {% if map_provider_config.supports_routes_api %}
                     <input type="radio" class="btn-check" name="routeMode" id="modeTransit" value="transit">
-                    <label class="btn btn-outline-success" for="modeTransit"><i class="bi bi-bus-front me-1"></i>Transit</label>
+                    <label class="btn btn-outline-primary" for="modeTransit"><i class="bi bi-bus-front me-1"></i>Transit</label>
                     {% endif %}
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mb-2 gap-1">
                     <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="reverseRouteBtn"><i class="bi bi-arrow-down-up me-1"></i>Swap Ends</button>
-                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" id="optimizeRouteOrderBtn"><i class="bi bi-magic me-1"></i>Optimize Stop Order</button>
+                    <button type="button" class="btn btn-portal-outline btn-sm py-0 px-2" id="optimizeRouteOrderBtn"><i class="bi bi-magic me-1"></i>Optimize Stop Order</button>
                 </div>
 
                 <!-- Stops List -->
@@ -606,10 +606,10 @@
                 </div>
 
                 <!-- Route Metrics Box -->
-                <div id="tripMetricsBox" class="card border-0 bg-success bg-opacity-10 p-3 mt-3 rounded-3 d-none">
+                <div id="tripMetricsBox" class="card border-0 bg-info bg-opacity-10 p-3 mt-3 rounded-3 d-none">
                     <div class="d-flex justify-content-between mb-1">
                         <span class="small text-muted">Total Distance:</span>
-                        <strong class="text-success" id="tripDistanceVal">0 km</strong>
+                        <strong class="text-primary" id="tripDistanceVal">0 km</strong>
                     </div>
                     <div class="d-flex justify-content-between mb-1">
                         <span class="small text-muted">Est. Travel Time:</span>
@@ -649,7 +649,7 @@
         <!-- Floating Right Controls + Map Layer & Overlay Selector -->
         <div class="map-floating-bar map-floating-bar-right flex-wrap">
             <div class="map-layer-switcher" role="group" aria-label="Map Layers">
-                <button type="button" class="btn btn-sm btn-success map-layer-btn active" data-layer="road">Road</button>
+                <button type="button" class="btn btn-sm btn-portal-primary map-layer-btn active" data-layer="road">Road</button>
                 <button type="button" class="btn btn-sm btn-light map-layer-btn" data-layer="satellite">Satellite</button>
                 <button type="button" class="btn btn-sm btn-light map-layer-btn" data-layer="terrain">Terrain</button>
                 <button type="button" class="btn btn-sm btn-light map-layer-btn" data-layer="hybrid">Hybrid</button>
@@ -660,7 +660,7 @@
             </div>
             <div class="dropdown">
                 <button class="btn-map-control dropdown-toggle" type="button" id="mapOverlaysDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Toggle Map Overlays">
-                    <i class="bi bi-layers text-success"></i>
+                    <i class="bi bi-layers text-primary"></i>
                     <span class="d-none d-md-inline">Layers</span>
                 </button>
                 <div class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-2" aria-labelledby="mapOverlaysDropdown" style="min-width: 245px; max-height: 75vh; overflow-y: auto;">
@@ -797,7 +797,7 @@
             </div>
             <div class="p-4 flex-grow-1 d-flex flex-column">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="badge bg-success" id="drawerCategory">Category</span>
+                    <span class="badge portal-badge-navy" id="drawerCategory">Category</span>
                     <span class="badge bg-light text-dark border" id="drawerDistrict">District</span>
                 </div>
                 <h4 class="fw-bold font-heading mb-1 text-dark" id="drawerTitle">Destination Name</h4>
@@ -805,7 +805,7 @@
 
                 <!-- Full Address & GPS Coordinates Badge -->
                 <div class="p-2 mb-3 bg-light rounded-2 border small" style="font-size: 0.8rem;">
-                    <div class="text-muted mb-1"><i class="bi bi-pin-map text-success me-1"></i><span id="drawerAddress">Address</span></div>
+                    <div class="text-muted mb-1"><i class="bi bi-pin-map text-primary me-1"></i><span id="drawerAddress">Address</span></div>
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-secondary font-monospace" id="drawerCoords">0.0000°N, 0.0000°E</span>
                         <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" id="drawerCoordsStatus">Verified GPS</span>
@@ -902,8 +902,8 @@
                 <!-- Nearest Transport Hubs -->
                 <div class="p-2 mb-3 bg-light rounded-2 border small" style="font-size: 0.78rem;">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <strong class="text-dark"><i class="bi bi-train-front text-success me-1"></i>Nearest Transport Hubs:</strong>
-                        <button type="button" class="btn btn-link btn-sm p-0 text-success text-decoration-none" id="drawerLoadHubsBtn">Check Road Dist.</button>
+                        <strong class="text-dark"><i class="bi bi-train-front text-primary me-1"></i>Nearest Transport Hubs:</strong>
+                        <button type="button" class="btn btn-link btn-sm p-0 portal-link text-decoration-none" id="drawerLoadHubsBtn">Check Road Dist.</button>
                     </div>
                     <div id="drawerHubsList" class="text-muted">Nearest station/airport loads on selection.</div>
                 </div>
@@ -912,7 +912,7 @@
                 <div class="p-2 mb-3 bg-light rounded-2 border small" style="font-size: 0.78rem;">
                     <strong class="text-dark d-block mb-1"><i class="bi bi-radar text-primary me-1"></i>Discover Nearby Places:</strong>
                     <div class="d-flex flex-wrap gap-1 mb-2" id="drawerNearbyPills">
-                        <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 nearby-poi-btn" data-type="attractions">Attractions</button>
+                        <button type="button" class="btn btn-portal-outline btn-sm py-0 px-2 nearby-poi-btn" data-type="attractions">Attractions</button>
                         <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 nearby-poi-btn" data-type="hospitals">Hospitals</button>
                         <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 nearby-poi-btn" data-type="hotels">Hotels</button>
                         <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 nearby-poi-btn" data-type="restaurants">Restaurants</button>
@@ -928,16 +928,16 @@
                 <!-- Official Contact Channels -->
                 <div class="p-2 mb-3 bg-light rounded-2 border small" style="font-size: 0.78rem;">
                     <div class="mb-1">
-                        <strong class="text-dark"><i class="bi bi-telephone text-success me-1"></i>Help Desk:</strong>
+                        <strong class="text-dark"><i class="bi bi-telephone text-primary me-1"></i>Help Desk:</strong>
                         <span class="text-muted" id="drawerContact">+91 471 2321132</span>
                     </div>
                     <div class="mb-1" id="drawerEmailRow">
-                        <strong class="text-dark"><i class="bi bi-envelope text-success me-1"></i>Official Email:</strong>
+                        <strong class="text-dark"><i class="bi bi-envelope text-primary me-1"></i>Official Email:</strong>
                         <span class="text-muted" id="drawerEmail">info@keralatourism.org</span>
                     </div>
                     <div>
-                        <strong class="text-dark"><i class="bi bi-globe text-success me-1"></i>Official Site:</strong>
-                        <a href="#" target="_blank" rel="noopener noreferrer" class="text-success text-decoration-none" id="drawerWebsite">Visit Authority Webpage</a>
+                        <strong class="text-dark"><i class="bi bi-globe text-primary me-1"></i>Official Site:</strong>
+                        <a href="#" target="_blank" rel="noopener noreferrer" class="portal-link text-decoration-none" id="drawerWebsite">Visit Authority Webpage</a>
                     </div>
                 </div>
 
@@ -963,7 +963,7 @@
                         </a>
                     </div>
                     <div class="d-flex gap-2">
-                        <a href="#" class="btn btn-outline-success flex-fill btn-sm" id="drawerHowToReachLink" target="_blank">
+                        <a href="#" class="btn btn-portal-outline flex-fill btn-sm" id="drawerHowToReachLink" target="_blank">
                             <i class="bi bi-bus-front me-1"></i>How to Reach
                         </a>
                         <a href="#" class="btn btn-outline-info flex-fill btn-sm" id="drawerMultimodalLink" target="_blank">
@@ -1141,11 +1141,11 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.map-layer-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.map-layer-btn').forEach(b => {
-                b.classList.remove('btn-success', 'active');
+                b.classList.remove('btn-portal-primary', 'btn-success', 'active');
                 b.classList.add('btn-light');
             });
             btn.classList.remove('btn-light');
-            btn.classList.add('btn-success', 'active');
+            btn.classList.add('btn-portal-primary', 'active');
             switchBaseLayer(btn.dataset.layer);
         });
     });
@@ -1176,7 +1176,7 @@ document.addEventListener('DOMContentLoaded', function () {
         'wildlife-and-ecotourism': '#65a30d',        // Lime
         'historical-places-and-museums': '#7c3aed',  // Purple
         'parks-culture-and-entertainment': '#db2777',// Pink/Rose
-        'default': '#0b6e4f'                         // Dark emerald
+        'default': '#0b2a5b'                         // Portal navy
     };
 
     const categoryIcons = {
@@ -1251,10 +1251,10 @@ document.addEventListener('DOMContentLoaded', function () {
             districtsGeoJsonLayer = L.geoJSON(geojson, {
                 style: function (feature) {
                     return {
-                        color: '#0b6e4f',
+                        color: '#0f4c5c',
                         weight: 1.5,
                         opacity: 0.65,
-                        fillColor: '#10b981',
+                        fillColor: '#2dd4bf',
                         fillOpacity: 0.04
                     };
                 },
@@ -1269,7 +1269,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         layer.setStyle({
                             weight: 2.5,
                             fillOpacity: 0.15,
-                            color: '#074732'
+                            color: '#061523'
                         });
                     });
 
@@ -1333,12 +1333,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const popupContent = `
                 <div style="font-family: 'Plus Jakarta Sans', sans-serif; min-width: 220px;">
                     <img src="${dest.image_url}" alt="${dest.name}" referrerpolicy="no-referrer" style="width: 100%; height: 110px; object-fit: cover; border-radius: 6px; margin-bottom: 6px;" onerror="this.onerror=null;this.src='${dest.fallback_image_url || '/static/images/fallbacks/default-kerala.svg'}';">
-                    <span style="font-size: 0.72rem; background: #0b6e4f; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 600;">${dest.category}</span>
+                    <span style="font-size: 0.72rem; background: #0f4c5c; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 600;">${dest.category}</span>
                     <h6 style="margin: 6px 0 2px 0; font-weight: 700; font-size: 0.95rem;">${dest.name}</h6>
                     <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 6px;"><i class="bi bi-geo-alt text-danger me-1"></i>${dest.locality}</p>
                     <div class="d-flex gap-1">
-                        <button class="btn btn-kerala-primary btn-sm flex-grow-1 py-1" onclick="window.selectDestinationById(${dest.id})">Complete Info</button>
-                        <button class="btn btn-outline-success btn-sm py-1 px-2" onclick="window.addToTrip(${dest.id})" title="Add to trip">+ Trip</button>
+                        <button class="btn btn-portal-primary btn-sm flex-grow-1 py-1" onclick="window.selectDestinationById(${dest.id})">Complete Info</button>
+                        <button class="btn btn-portal-outline btn-sm py-1 px-2" onclick="window.addToTrip(${dest.id})" title="Add to trip">+ Trip</button>
                     </div>
                 </div>
             `;
@@ -1378,14 +1378,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     <img class="dest-mini-thumb" src="${dest.image_url}" alt="${dest.name}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${dest.fallback_image_url || '/static/images/fallbacks/default-kerala.svg'}';">
                     <div class="flex-grow-1 overflow-hidden">
                         <div class="d-flex align-items-center justify-content-between mb-1">
-                            <span class="badge bg-success bg-opacity-10 text-success" style="font-size: 0.72rem;">${dest.category}</span>
+                            <span class="badge portal-badge-subtle" style="font-size: 0.72rem;">${dest.category}</span>
                             ${distanceBadge}
                         </div>
                         <h6 class="mb-1 text-truncate fw-bold text-dark" style="font-size: 0.92rem;">${dest.name}</h6>
                         <p class="small text-muted mb-1 text-truncate"><i class="bi bi-geo-alt me-1 text-danger"></i>${dest.locality || dest.district}</p>
                         <div class="d-flex align-items-center justify-content-between">
-                            <small class="text-success fw-semibold" style="font-size: 0.75rem;">${dest.entry_fee}</small>
-                            <button class="btn btn-outline-success btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="event.stopPropagation(); window.addToTrip(${dest.id})">
+                            <small class="text-primary fw-semibold" style="font-size: 0.75rem;">${dest.entry_fee}</small>
+                            <button class="btn btn-portal-outline btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="event.stopPropagation(); window.addToTrip(${dest.id})">
                                 + Trip
                             </button>
                         </div>
@@ -1808,7 +1808,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <img class="dest-mini-thumb" src="${dest.image_url}" alt="${dest.name}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${dest.fallback_image_url || '/static/images/fallbacks/default-kerala.svg'}';">
                     <div class="flex-grow-1 overflow-hidden">
                         <div class="d-flex align-items-center justify-content-between mb-1">
-                            <span class="badge bg-success bg-opacity-10 text-success" style="font-size: 0.72rem;">${dest.category}</span>
+                            <span class="badge portal-badge-subtle" style="font-size: 0.72rem;">${dest.category}</span>
                             <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="font-size: 0.72rem;">
                                 <i class="bi bi-cursor me-1"></i>${dest.distance_km} km
                             </span>
@@ -1816,8 +1816,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         <h6 class="mb-1 text-truncate fw-bold text-dark" style="font-size: 0.92rem;">${dest.name}</h6>
                         <p class="small text-muted mb-1 text-truncate"><i class="bi bi-geo-alt me-1 text-danger"></i>${dest.locality}</p>
                         <div class="d-flex align-items-center justify-content-between">
-                            <small class="text-success fw-semibold" style="font-size: 0.75rem;">${dest.entry_fee}</small>
-                            <button class="btn btn-outline-success btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="event.stopPropagation(); window.addToTrip(${dest.id})">
+                            <small class="text-primary fw-semibold" style="font-size: 0.75rem;">${dest.entry_fee}</small>
+                            <button class="btn btn-portal-outline btn-sm py-0 px-2" style="font-size: 0.75rem;" onclick="event.stopPropagation(); window.addToTrip(${dest.id})">
                                 + Trip
                             </button>
                         </div>
@@ -1954,7 +1954,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const latLngs = routeData.geometry.coordinates.map(c => [c[1], c[0]]);
 
         currentRoutePolyline = L.polyline(latLngs, {
-            color: '#0b6e4f',
+            color: '#0b2a5b',
             weight: 5,
             opacity: 0.88,
             lineJoin: 'round'
@@ -2011,7 +2011,7 @@ document.addEventListener('DOMContentLoaded', function () {
         tripStops.forEach((stop, idx) => {
             const wpIcon = L.divIcon({
                 className: 'waypoint-pin',
-                html: `<div style="background: #074732; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${idx + 1}</div>`,
+                html: `<div style="background: #061523; color: #fff; border: 2px solid #2dd4bf; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${idx + 1}</div>`,
                 iconSize: [28, 28],
                 iconAnchor: [14, 14]
             });
@@ -2265,7 +2265,7 @@ document.addEventListener('DOMContentLoaded', function () {
         HOTEL: { color: '#1d4ed8', icon: 'bi-building' },
         RESORT: { color: '#0ea5e9', icon: 'bi-sun-fill' },
         HOMESTAY: { color: '#db2777', icon: 'bi-house-heart-fill' },
-        KTDC: { color: '#0b6e4f', icon: 'bi-award-fill' },
+        KTDC: { color: '#0f4c5c', icon: 'bi-award-fill' },
         FOREST_ECO: { color: '#15803d', icon: 'bi-tree-fill' },
         HOUSEBOAT: { color: '#0891b2', icon: 'bi-water' },
         CAMPSITE: { color: '#d97706', icon: 'bi-compass-fill' },
@@ -2285,7 +2285,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         allAccommodations.forEach(s => {
             if (!enabledGroups.has(s.map_marker_group)) return;
-            const st = STAY_STYLE[s.map_marker_group] || { color: '#0b6e4f', icon: 'bi-building' };
+            const st = STAY_STYLE[s.map_marker_group] || { color: '#0b2a5b', icon: 'bi-building' };
             const icon = L.divIcon({
                 className: 'stay-overlay-pin',
                 html: `<div style="background:${st.color};color:#fff;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-size:0.75rem;"><i class="bi ${st.icon}"></i></div>`,
@@ -2497,7 +2497,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const data = await resp.json();
             if (data.status === 'success' && data.trip) {
                 const days = data.trip.days || [];
-                const dayColors = ['#0b6e4f', '#0284c7', '#7c3aed', '#d97706', '#db2777'];
+                const dayColors = ['#0b2a5b', '#0284c7', '#7c3aed', '#d97706', '#db2777'];
                 const renderTripOverlay = (filterDay) => {
                     clearRouteGraphics();
                     const allPts = [];
@@ -2524,8 +2524,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (allPts.length > 0) map.fitBounds(L.latLngBounds(allPts), { padding: [45, 45] });
                 };
                 if (bar) {
-                    bar.innerHTML = `<button type="button" class="btn btn-success btn-sm py-0 px-2" data-d="all">All Days</button>` +
-                        days.map(d => `<button type="button" class="btn btn-outline-success btn-sm py-0 px-2" data-d="${d.day_number}">Day ${d.day_number}</button>`).join('');
+                    bar.innerHTML = `<button type="button" class="btn btn-portal-primary btn-sm py-0 px-2" data-d="all">All Days</button>` +
+                        days.map(d => `<button type="button" class="btn btn-portal-outline btn-sm py-0 px-2" data-d="${d.day_number}">Day ${d.day_number}</button>`).join('');
                     bar.classList.remove('d-none');
                     bar.querySelectorAll('button').forEach(b => b.onclick = () => renderTripOverlay(b.dataset.d));
                 }

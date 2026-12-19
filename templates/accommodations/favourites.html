@@ -7,7 +7,7 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
-                <span class="text-success fw-bold text-uppercase small">Saved Hospitality Shortlist</span>
+                <span class="fw-bold text-uppercase small" style="color: var(--portal-navy);">Saved Hospitality Shortlist</span>
                 <h1 class="font-heading fw-bold mt-1 mb-0">My Favourite Stays</h1>
                 <p class="text-muted small mb-0">Private list of verified Kerala accommodations saved to your tourist account.</p>
             </div>
@@ -22,14 +22,14 @@
             <div class="col-md-6 col-lg-4" id="favCard-{{ s.id }}">
                 <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                        <span class="badge bg-success-subtle text-success">{{ s.category }}</span>
+                        <span class="badge portal-badge-subtle">{{ s.category }}</span>
                         <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 remove-fav-stay-btn" data-id="{{ s.id }}">Remove</button>
                     </div>
                     <h6 class="fw-bold mb-1"><a href="{{ s.detail_url }}" class="text-decoration-none text-dark">{{ s.name }}</a></h6>
                     <div class="small text-muted mb-2">{{ s.locality }}, {{ s.district }}</div>
                     <div class="small fw-semibold mb-3">{{ s.price_display }}</div>
                     <div class="mt-auto d-flex gap-2">
-                        <a href="{{ s.detail_url }}" class="btn btn-outline-success btn-sm flex-fill">Open Details</a>
+                        <a href="{{ s.detail_url }}" class="btn btn-portal-outline btn-sm flex-fill">Open Details</a>
                         {% if s.booking_url %}
                         <a href="{{ s.booking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-kerala-primary btn-sm">Booking Portal</a>
                         {% endif %}
